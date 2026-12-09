@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const email = 'mirilkikani@gmail.com';
+const updated = 'December 2026';
+---
+
+<BaseLayout
+  title="Datenschutz / Privacy - Miril Kikani"
+  description="Privacy policy (Datenschutzerklärung) for this portfolio website."
+>
+  <article class="legal">
+    <h1>Datenschutz / Privacy policy</h1>
+    <p class="updated">Last updated: {updated}</p>
+
+    <section>
+      <h2>1. Who is responsible</h2>
+      <p>
+        Responsible for this website under the GDPR (DSGVO) is Miril Kikani, Essen, Germany.
+        Contact: <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. What this website does not do</h2>
+      <ul>
+        <li>No cookies.</li>
+        <li>No analytics or tracking tools.</li>
+        <li>No contact forms, no newsletter, no user accounts.</li>
+        <li>No external fonts, scripts or embedded videos: everything loads from this website.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Hosting and server logs</h2>
+      <p>
+        This website is hosted by Vercel Inc., USA. When you open a page, your browser sends
+        technical data that Vercel's servers record in log files, for example your IP address, the
+        date and time, the page you opened, your browser and operating system. This is needed to
+        deliver the website and keep it secure.
+      </p>
+      <p>
+        Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a working and secure website). Vercel
+        processes this data on my behalf. Data may be transferred to the USA; Vercel is certified
+        under the EU-U.S. Data Privacy Framework. More information:
+        <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel privacy notice</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Contact by email</h2>
+      <p>
+        If you write to me by email, I use your email address and message only to answer you, for
+        example to send my CV. Legal basis: Art. 6(1)(b) GDPR (steps before a possible contract,
+        such as an application) or Art. 6(1)(f) GDPR (answering your message). I delete the emails
+        when they are no longer needed, unless the law requires me to keep them.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Links to other websites</h2>
+      <p>
+        This website links to GitHub, LinkedIn and live demos on Streamlit. No data is sent to these
+        services until you click a link. After that, their own privacy policies apply.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Your rights</h2>
+      <p>
+        You have the right to access (Art. 15 GDPR), correction (Art. 16), deletion (Art. 17),
+        restriction of processing (Art. 18), data portability (Art. 20) and to object to processing
+        based on legitimate interest (Art. 21). To use these rights, write to
+        <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+      <p>
+        You can also complain to a data protection supervisory authority, for example the authority
+        in North Rhine-Westphalia (Landesbeauftragte für Datenschutz und Informationsfreiheit NRW).
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    max-width: 760px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    margin: 0 0 0.3rem;
+  }
+
+  .updated {
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+
+  section {
+    margin-top: 2rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin: 0 0 0.6rem;
+  }
+
+  p,
+  li {
+    color: var(--muted);
+  }
+
+  ul {
+    padding-left: 1.2rem;
+  }
+</style>

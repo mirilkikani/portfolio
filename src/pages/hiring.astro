@@ -21,7 +21,7 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
       <li><span>Hours</span><strong>Up to 20 h/week</strong></li>
       <li><span>Fields</span><strong>Data analytics · BI · AI/NLP</strong></li>
       <li><span>Location</span><strong>NRW (based in Essen) or remote</strong></li>
-      <li><span>Start</span><strong>By arrangement</strong></li>
+      <li><span>Start</span><strong>Immediately</strong></li>
       <li><span>Languages</span><strong>English C1 · German A2, learning B1</strong></li>
     </ul>
 
@@ -51,10 +51,12 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
     <section id="cv" class="cv">
       <h2>CV and contact</h2>
       <p>
-        To protect my privacy, my full CV is not public. Write to me and I will send it to you.
+        Download my CV as a PDF (one page). It leaves out my phone number and photo for privacy;
+        I am happy to send the full version by email.
       </p>
       <div class="buttons">
-        <a class="btn primary" href={cvMail}>Ask for my CV</a>
+        <a class="btn primary" href="/cv/Miril_Kikani_CV.pdf" download>Download CV (PDF)</a>
+        <a class="btn" href={cvMail}>Ask for the full CV</a>
         <a class="btn" href="https://www.linkedin.com/in/mirilkikani" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" href="https://github.com/mirilkikani" target="_blank" rel="noopener">GitHub</a>
       </div>
