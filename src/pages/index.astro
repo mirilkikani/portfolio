@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
@@ -25,31 +26,9 @@ const email = 'mirilkikani@gmail.com';
   <section>
     <h2>Featured projects</h2>
     <div class="grid">
-      {featured.map((p) => (
-        <article class="card">
-          <p class="type">{p.type}</p>
-          <h3><a href={`/work/${p.slug}`}>{p.title}</a></h3>
-          <p class="summary">{p.summary}</p>
-          <ul class="stats">
-            {p.stats.map((s) => (
-              <li>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </li>
-            ))}
-          </ul>
-          <p class="tools">{p.tools.join(' · ')}</p>
-          <div class="links">
-            <a href={`/work/${p.slug}`}>Case study</a>
-            {p.demo && (
-              <a href={p.demo} target="_blank" rel="noopener">Live demo</a>
-            )}
-            <a href={p.github} target="_blank" rel="noopener">Code</a>
-          </div>
-        </article>
-      ))}
+      {featured.map((p) => <ProjectCard project={p} />)}
     </div>
-    <p class="all"><a href="/work">All projects →</a></p>
+    <p class="all"><a href="/work">All {projects.length} projects →</a></p>
   </section>
 </BaseLayout>
 
@@ -113,72 +92,6 @@ const email = 'mirilkikani@gmail.com';
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 1.25rem;
-  }
-
-  .card {
-    background: var(--navy-800);
-    border: 1px solid var(--navy-700);
-    border-radius: 12px;
-    padding: 1.4rem;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .card:hover {
-    border-color: var(--teal);
-  }
-
-  .type {
-    color: var(--teal);
-    font-size: 0.85rem;
-    margin: 0;
-  }
-
-  .card h3 {
-    margin: 0.3rem 0 0.5rem;
-  }
-
-  .card h3 a {
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .summary {
-    color: var(--muted);
-    margin: 0 0 1rem;
-  }
-
-  .stats {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem;
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .stats strong {
-    display: block;
-    font-size: 1.4rem;
-    color: var(--teal);
-    line-height: 1.1;
-  }
-
-  .stats span {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  .tools {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin: auto 0 0.75rem;
-  }
-
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    font-weight: 600;
   }
 
   .all {

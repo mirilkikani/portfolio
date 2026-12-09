@@ -168,9 +168,93 @@ export const projects: Project[] = [
       { value: "69.1%", label: "of revenue from Champions (25.1% of customers)" },
       { value: "~23%", label: "of customers buy again after 1 month" },
     ],
-    tools: ["SQL (DuckDB)", "Python", "pandas", "matplotlib"],
+    tools: ["Python", "DuckDB", "SQL", "pandas", "matplotlib", "Jupyter"],
     github: "https://github.com/mirilkikani/online-retail-analysis",
     featured: true,
+    caseStudy: {
+      question:
+        "How does revenue develop over the year, what drives the peaks, and which customers bring the money and come back?",
+      data: [
+        "Online Retail II (UCI Machine Learning Repository, CC BY 4.0): 1,067,371 transactions of a UK online gift shop, 1 Dec 2009 – 9 Dec 2011. The raw data is not in the repo.",
+        "Removed in SQL: rows without a customer ID (243,007), duplicates (34,335), returns with quantity ≤ 0 (22,950), cancelled invoices (19,494), zero prices (6,207) and non-product codes such as postage. The counts overlap.",
+        "After cleaning: 776,577 rows (72.8%), 5,852 customers, 36,594 orders, 4,619 products, 41 countries, £17.07M revenue.",
+      ],
+      steps: [
+        "Load the raw Excel file into DuckDB and clean it with SQL rules.",
+        "Compare monthly revenue and active customers for 2010 and 2011 (December 2011 left out, because the data ends on the 9th).",
+        "Rank countries and products by revenue.",
+        "Score every customer from 1 to 5 on recency, frequency and money (RFM) and group them into six segments.",
+        "Group customers by the month of their first order (cohorts) and measure how many order again later.",
+        "Save the charts and write the findings into the README automatically from the notebook.",
+      ],
+      decision: {
+        title: "Keep only rows with a customer ID",
+        text: "22.8% of the raw rows had no customer ID. Segments and retention need to know who bought, so I removed those rows, even though it means the customer results do not cover all sales.",
+      },
+      results: [
+        { value: "36–37%", label: "of yearly revenue comes in September to November" },
+        { value: "£1.16M", label: "peak month (November 2010); November 2011 £1.14M" },
+        { value: "-1.3%", label: "revenue Dec 2010 – Nov 2011 vs the year before (£8.23M vs £8.33M)" },
+        { value: "757 → 1,660", label: "active customers from February to November 2011: peaks come from more buyers" },
+        { value: "84%", label: "of revenue from the United Kingdom" },
+        { value: "69.1%", label: "of revenue from Champions, who are 25.1% of customers" },
+        { value: "14.2%", label: "of customers are At risk (bought often, not recently), with 9.4% of revenue" },
+        { value: "~23%", label: "of customers order again in the next month" },
+      ],
+      limitations: [
+        "Rows without a customer ID (22.8% of the raw data) are excluded, so the customer results do not cover all sales.",
+        "December 2011 is incomplete (data ends on the 9th) and left out of monthly comparisons.",
+        "Customers whose first order is in December 2009 may have bought before the data starts, so that cohort is not purely new customers.",
+        "The findings are descriptive: they show what happened, not why.",
+      ],
+    },
+  },
+  {
+    slug: "plant-co-power-bi",
+    title: "Plant Co. Sales Dashboard",
+    type: "Power BI · DAX",
+    summary:
+      "Interactive Power BI dashboard on two years of plant sales across 50 countries, with YTD vs prior-year comparisons.",
+    stats: [
+      { value: "$30.08M", label: "sales tracked" },
+      { value: "2,440", label: "sales transactions" },
+      { value: "50", label: "countries with sales" },
+    ],
+    tools: ["Power BI Desktop", "Power Query", "DAX", "Excel"],
+    github: "https://github.com/mirilkikani/Plant-Co-PowerBI-Dashboard",
+    featured: false,
+    caseStudy: {
+      question:
+        "How is Plant Co. doing this year compared with last year, and which countries, product types and accounts drive sales and profit?",
+      data: [
+        "Plant_DTS.xls: a sales table with 2,440 transactions (sales, quantity, price, cost of goods, date, product, account) and lookup tables for accounts, countries and products.",
+        "January 2022 – April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
+        "The dataset is for academic, non-commercial use.",
+      ],
+      steps: [
+        "Clean and shape the tables in Power Query and connect the lookup tables to the sales table.",
+        "Write DAX measures for year-to-date (YTD) and prior-year-to-date (PYTD).",
+        "Add a SWITCH measure so one slicer changes every visual between sales, quantity and gross profit.",
+        "Build KPI cards, a country treemap, a monthly YTD vs PYTD waterfall, a quarterly product-type chart and an account profitability scatter plot.",
+      ],
+      decision: {
+        title: "Count from the sales table, not the lookup lists",
+        text: "The lookup tables list 1,744 accounts, 1,000 products and 54 countries, but only 948 accounts, 915 products and 50 countries actually appear in the sales. I report the numbers from the sales, so the dashboard does not overstate the business.",
+      },
+      results: [
+        { value: "$30.08M", label: "total sales" },
+        { value: "2,440", label: "sales transactions" },
+        { value: "1,242,744", label: "units sold" },
+        { value: "948", label: "accounts with sales" },
+        { value: "915", label: "products sold" },
+        { value: "50", label: "countries with sales" },
+      ],
+      limitations: [
+        "2024 has only January to April, so it cannot be compared directly with full years.",
+        "It is a teaching dataset for academic use, not real company data.",
+        "The dashboard is descriptive: it shows what happened, not why.",
+      ],
+    },
   },
   {
     slug: "ai-email-triage",

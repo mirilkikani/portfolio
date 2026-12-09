@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+
+// Featured projects first, then the rest, each group in list order.
+const sorted = [
+  ...projects.filter((p) => p.featured),
+  ...projects.filter((p) => !p.featured),
+];
+---
+
+<BaseLayout
+  title="Work - Miril Kikani"
+  description="Case studies: RAG, NLP, automation, SQL analysis and Power BI, with real numbers and honest limitations."
+>
+  <h1>Work</h1>
+  <p class="intro">
+    {sorted.length} projects. Each case study shows the question, the data, how it works, the
+    results with real numbers, and what went wrong.
+  </p>
+  <div class="grid">
+    {sorted.map((p) => <ProjectCard project={p} />)}
+  </div>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .intro {
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 0 2rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+</style>
