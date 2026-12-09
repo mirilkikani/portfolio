@@ -60,10 +60,28 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
         <a class="btn" href="https://www.linkedin.com/in/mirilkikani" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" href="https://github.com/mirilkikani" target="_blank" rel="noopener">GitHub</a>
       </div>
-      <p class="mail">Email: <a href={`mailto:${email}`}>{email}</a></p>
+      <p class="mail">
+        Email: <a href={`mailto:${email}`}>{email}</a>
+        <button type="button" class="copy" data-email={email}>Copy email</button>
+        <span class="copied" aria-live="polite"></span>
+      </p>
     </section>
   </article>
 </BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.copy');
+  const note = document.querySelector<HTMLSpanElement>('.copied');
+  button?.addEventListener('click', async () => {
+    const email = button.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      if (note) note.textContent = 'Copied!';
+    } catch {
+      if (note) note.textContent = 'Please copy it by hand.';
+    }
+  });
+</script>
 
 <style>
   .hiring {
@@ -165,5 +183,29 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
   .mail {
     color: var(--muted);
     margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .copy {
+    background: transparent;
+    border: 1px solid var(--navy-700);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0.3rem 0.7rem;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--teal);
+  }
+
+  .copied {
+    color: var(--teal);
+    font-size: 0.85rem;
   }
 </style>
