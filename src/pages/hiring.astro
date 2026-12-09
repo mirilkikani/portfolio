@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const email = 'mirilkikani@gmail.com';
+const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from your portfolio')}`;
+---
+
+<BaseLayout
+  title="Hiring - Miril Kikani"
+  description="Looking for a working student role (Werkstudent) in data analytics, BI or AI/NLP, up to 20 hours a week, in NRW or remote."
+>
+  <article class="hiring">
+    <h1>Hiring?</h1>
+    <p class="lead">
+      I am looking for a <strong>working student role (Werkstudent)</strong> in data analytics,
+      business intelligence or AI/NLP.
+    </p>
+
+    <ul class="facts">
+      <li><span>Role</span><strong>Werkstudent</strong></li>
+      <li><span>Hours</span><strong>Up to 20 h/week</strong></li>
+      <li><span>Fields</span><strong>Data analytics · BI · AI/NLP</strong></li>
+      <li><span>Location</span><strong>NRW (based in Essen) or remote</strong></li>
+      <li><span>Start</span><strong>By arrangement</strong></li>
+      <li><span>Languages</span><strong>English C1 · German A2, learning B1</strong></li>
+    </ul>
+
+    <section>
+      <h2>What I bring</h2>
+      <ul class="bring">
+        <li>
+          <strong>Reporting that people use:</strong> 9 months as a data analyst, 5+ Power BI
+          dashboards, about 30% less manual reporting time.
+        </li>
+        <li>
+          <strong>Clean data first:</strong> SQL and pandas pipelines with every cleaning step
+          counted, for example 1,067,371 → 776,577 rows in the
+          <a href="/work/online-retail-analysis">Online Retail analysis</a>.
+        </li>
+        <li>
+          <strong>AI with measured quality:</strong> a bilingual RAG app with 91% correct page in the
+          top 5 (<a href="/work/ask-the-rules">Ask the rules</a>) and an NLP classifier compared
+          against hand labels (<a href="/work/conflict-news-radar">Conflict News Radar</a>).
+        </li>
+        <li>
+          <strong>Honest results:</strong> every case study has a "what went wrong" section.
+        </li>
+      </ul>
+    </section>
+
+    <section id="cv" class="cv">
+      <h2>CV and contact</h2>
+      <p>
+        To protect my privacy, my full CV is not public. Write to me and I will send it to you.
+      </p>
+      <div class="buttons">
+        <a class="btn primary" href={cvMail}>Ask for my CV</a>
+        <a class="btn" href="https://www.linkedin.com/in/mirilkikani" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/mirilkikani" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="mail">Email: <a href={`mailto:${email}`}>{email}</a></p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .hiring {
+    max-width: 760px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    margin: 0 0 0.75rem;
+  }
+
+  .lead {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0 0 2rem;
+  }
+
+  .lead strong {
+    color: var(--text);
+  }
+
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .facts li {
+    background: var(--navy-800);
+    border: 1px solid var(--navy-700);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .facts span {
+    display: block;
+    color: var(--teal);
+    font-size: 0.85rem;
+  }
+
+  section {
+    margin-top: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+  }
+
+  .bring {
+    padding-left: 1.2rem;
+    margin: 0;
+  }
+
+  .bring li {
+    margin-bottom: 0.75rem;
+  }
+
+  .cv {
+    background: var(--navy-800);
+    border: 1px solid var(--navy-700);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .cv p {
+    margin: 0 0 1rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--teal);
+    border-radius: 8px;
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .btn:hover {
+    background: var(--navy-700);
+  }
+
+  .btn.primary {
+    background: var(--teal);
+    color: var(--navy-900);
+  }
+
+  .mail {
+    color: var(--muted);
+    margin: 0;
+  }
+</style>
