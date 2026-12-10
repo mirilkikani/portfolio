@@ -77,44 +77,69 @@ const certificates = [
 const faq = [
   {
     q: 'Who is Miril Kikani?',
-    a: 'A data analyst from India, now studying for an M.Sc. in Big Data & Business Analytics at FOM in Essen, Germany.',
+    a: 'Someone who works on analytics, BI and LLM apps. Miril comes from Surat, India, and is now studying for an M.Sc. in Big Data &amp; Business Analytics at FOM in Essen, Germany. Before that: a BCA and 9 months as a data analyst at Keylogic Infotech.',
   },
   {
     q: 'What does Miril build?',
-    a: `Data analyses in SQL and Python, Power BI dashboards, an n8n automation, and two live AI apps: a bilingual RAG assistant for the EU AI Act and GDPR, and an NLP news radar. All ${projects.length} have case studies with real numbers.`,
+    a: `Three kinds of work: <a href="/work/online-retail-analysis">data analyses in SQL and Python</a>, <a href="/work/plant-co-power-bi">Power BI dashboards</a>, and AI apps such as <a href="/work/ask-the-rules">Ask the rules</a> (a bilingual RAG assistant for the EU AI Act and GDPR) and <a href="/work/conflict-news-radar">Conflict News Radar</a> (an NLP news radar). All ${projects.length} projects have a case study with real numbers and a list of what went wrong.`,
+  },
+  {
+    q: 'Which project should I look at first?',
+    a: 'For AI and NLP roles: <a href="/work/ask-the-rules">Ask the rules</a>, which finds the correct page in the top 5 for 91% of test questions and is live online. For analytics and BI roles: <a href="/work/online-retail-analysis">Online Retail Analysis</a>, with 776,577 cleaned rows, customer segments and retention.',
   },
   {
     q: 'What work experience does Miril have?',
-    a: '9 months at Keylogic Infotech in Surat, India: first as an intern, then as a junior data analyst building Power BI dashboards and SQL reports.',
+    a: '9 months at Keylogic Infotech in Surat, India (Feb – Oct 2025): first as an intern, then as a junior data analyst. Built 5+ Power BI dashboards that cut manual reporting time by about 30%, wrote SQL queries and automated reports that saved about 5 hours a week.',
+  },
+  {
+    q: 'Which tools does Miril use most?',
+    a: 'Python, SQL and Power BI for analysis and reporting; the Gemini API, spaCy and scikit-learn for AI and NLP; Streamlit, pytest and GitHub Actions to ship and test apps. The <a href="/stack">Stack page</a> counts every tool and shows which project uses it.',
+  },
+  {
+    q: 'Is the data in the projects real?',
+    a: 'Only public or synthetic data, never personal data, to stay GDPR-safe. For example: official EU texts from EUR-Lex, the public UCI Online Retail dataset, public GDELT news headlines, and 15 made-up emails for the email triage demo.',
   },
   {
     q: 'What kind of role is Miril looking for?',
-    a: 'A working student (Werkstudent) role in data analytics, BI or AI/NLP, up to 20 hours a week, in NRW or remote. Start: immediately.',
+    a: 'A working student (Werkstudent) role in data analytics, BI or AI/NLP, up to 20 hours a week, in NRW or remote. Start: immediately. Details are on the <a href="/hiring">Hiring page</a>.',
   },
   {
     q: 'Which languages does Miril speak?',
-    a: 'English at C1 level. German at A2, currently learning B1.',
+    a: 'English at C1 level, used for all project documentation. German at A2, currently learning B1.',
   },
   {
     q: 'How can I contact Miril?',
-    a: 'By email at mirilkikani@gmail.com or on LinkedIn. The CV can be downloaded on the Hiring page.',
+    a: 'By email at mirilkikani@gmail.com or on <a href="https://www.linkedin.com/in/mirilkikani" target="_blank" rel="noopener">LinkedIn</a>. The CV can be <a href="/cv/Miril_Kikani_CV.pdf" download>downloaded as a PDF</a>.',
   },
 ];
 ---
 
 <BaseLayout
   title="About - Miril Kikani"
-  description="Miril Kikani: data analyst from India, M.Sc. student at FOM Essen. Path, way of working, education, languages and certificates."
+  description="Miril Kikani: analytics, BI and LLM apps. M.Sc. student at FOM Essen. Path, way of working, education, languages and certificates."
 >
   <header class="head" data-reveal>
     <p class="eyebrow">About</p>
     <h1>Miril Kikani</h1>
-    <p class="lead">
-      I'm a data analyst who likes questions with a clear answer. I came from Surat, India, to
-      Essen for my master's, after 9 months of building dashboards and SQL reports. Now I build
-      projects that go further, from customer segmentation to a RAG assistant that has to prove
-      every sentence with a page number.
-    </p>
+    <div class="lead">
+      <p>
+        I like turning messy data into one clear answer someone can act on. My work sits between
+        analytics, BI and LLM apps: SQL and Python to clean and question data, Power BI to report
+        it, and language models where they really help, measured against tests I write by hand.
+      </p>
+      <p>
+        I studied Computer Applications in Surat, India. At Keylogic Infotech I then spent 9 months,
+        first as an intern and then as a junior data analyst, building 5+ Power BI dashboards that
+        cut manual reporting time by about 30%. In October 2025 I moved to Essen for an M.Sc. in
+        Big Data &amp; Business Analytics at FOM.
+      </p>
+      <p>
+        Next to my studies I build projects that go further than dashboards: a bilingual RAG
+        assistant that has to back every sentence with a page number, an NLP radar that sorts
+        thousands of news headlines, and customer segments built from 776,577 cleaned transactions.
+        Each one lists what went wrong, because that is usually where I learned the most.
+      </p>
+    </div>
   </header>
 
   <dl class="facts" data-reveal>
@@ -206,7 +231,7 @@ const faq = [
       {faq.map((f) => (
         <details>
           <summary>{f.q}</summary>
-          <p>{f.a}</p>
+          <p set:html={f.a} />
         </details>
       ))}
     </div>
@@ -238,9 +263,17 @@ const faq = [
 
   .lead {
     color: var(--muted);
-    font-size: 1.15rem;
-    max-width: 720px;
-    margin: 0;
+    font-size: 1.12rem;
+    max-width: 740px;
+  }
+
+  .lead p {
+    margin: 0 0 1rem;
+  }
+
+  .lead p:first-child {
+    color: var(--text);
+    font-size: 1.25rem;
   }
 
   .facts {
@@ -506,6 +539,10 @@ const faq = [
 
   details[open] summary::after {
     transform: rotate(45deg);
+  }
+
+  details p :global(a) {
+    color: var(--accent);
   }
 
   details p {
