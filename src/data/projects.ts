@@ -3,11 +3,25 @@ export interface Stat {
   label: string;
 }
 
+export interface Stage {
+  title: string;
+  tool: string;
+  note?: string;
+}
+
+export interface Decision {
+  title: string;
+  text: string;
+  cost?: string;
+}
+
 export interface CaseStudy {
   question: string;
   data: string[];
   steps: string[];
-  decision?: { title: string; text: string };
+  stages: Stage[];
+  decisions: Decision[];
+  learned?: string[];
   results: Stat[];
   limitations: string[];
 }
@@ -17,7 +31,9 @@ export type GroupId = "live" | "analysis" | "dashboards" | "automation";
 export interface Project {
   slug: string;
   group: GroupId;
-  sketch: string[];
+  hook: string;
+  image: string;
+  imageAlt: string;
   title: string;
   type: string;
   summary: string;
@@ -40,7 +56,9 @@ export const projects: Project[] = [
   {
     slug: "ask-the-rules",
     group: "live",
-    sketch: ["PDFs", "Chunks", "Search", "Answer"],
+    hook: "Can a free RAG app cite the right page, in English and German?",
+    image: "/projects/ask-the-rules.webp",
+    imageAlt: "Ask the rules app: question box, example buttons and an answer card",
     title: "Ask the rules",
     type: "RAG · LLM evaluation",
     summary:
@@ -72,6 +90,55 @@ export const projects: Project[] = [
         "EU texts from EUR-Lex (CC BY 4.0). The DSK papers are only linked: the app downloads them live and does not store copies.",
         "Evaluation set: 70 answerable questions plus 10 questions with no answer in the documents.",
       ],
+      stages: [
+        {
+          "title": "Read the PDFs",
+          "tool": "pdfplumber",
+          "note": "0 broken German words on a test page, vs 6 with pypdf"
+        },
+        {
+          "title": "Cut into chunks",
+          "tool": "500 characters, 15% overlap",
+          "note": "never across a page, so each chunk has one page number"
+        },
+        {
+          "title": "Turn into vectors",
+          "tool": "multilingual-e5-small",
+          "note": "German and English, runs on a laptop CPU"
+        },
+        {
+          "title": "Search both languages",
+          "tool": "Gemini translation + ChromaDB / NumPy",
+          "note": "keeps the 5 best chunks"
+        },
+        {
+          "title": "Answer with citations",
+          "tool": "Gemini, temperature 0",
+          "note": "only from the 5 sources, or a fixed I don't know"
+        }
+      ],
+      decisions: [
+        {
+          "title": "pdfplumber instead of pypdf",
+          "text": "On the same German page, pypdf broke 6 words and pdfplumber none, so pdfplumber reads all documents."
+        },
+        {
+          "title": "500-character chunks instead of 1,000 or 1,500",
+          "text": "The correct page was in the top 5 for 86% of questions with 500 characters, 78% with 1,000 and 74% with 1,500.",
+          "cost": "more chunks to store and search"
+        },
+        {
+          "title": "Translate every question",
+          "text": "Searching with the question and its translation raised cross-language hits from 3 of 26 to 24 of 26.",
+          "cost": "an extra Gemini call per question, and at first 10 of 63 answers came in the wrong language until the answer language was set in the prompt"
+        }
+      ],
+      learned: [
+        "Fixing one thing can break another: translation fixed search but made some answers switch language.",
+        "A wrong page leads to a confident wrong answer, so search quality matters more than the prompt.",
+        "The evaluator needs checking too: an LLM judge changes between runs, so I report a range from two runs.",
+        "I found a bug in my own evaluation: citations like [1, 2] were not counted at first. Fixing it raised correct page cited from 31/50 to 37/50."
+      ],
       steps: [
         "Extract and clean the text of each PDF page with pdfplumber.",
         "Split each page into chunks of 500 characters with 15% overlap, so every chunk keeps its page number.",
@@ -79,10 +146,6 @@ export const projects: Project[] = [
         "Translate the question (English ↔ German), search with both versions, merge the results and keep the top 5 chunks.",
         "Gemini (temperature 0) answers only from those 5 chunks, cites a page for every sentence, and answers in the language of the question. If the documents do not contain the answer, it refuses.",
       ],
-      decision: {
-        title: "Why 500-character chunks",
-        text: "I tested three chunk sizes on 50 questions. The correct page was in the top 5 for 86% of questions with 500 characters, 78% with 1,000 and 74% with 1,500. Smaller chunks kept each piece on one topic, so the search found the right page more often.",
-      },
       results: [
         { value: "91%", label: "correct page in the top 5 search results (64/70)" },
         { value: "3 → 24 of 26", label: "cross-language questions found after adding query translation" },
@@ -105,7 +168,9 @@ export const projects: Project[] = [
   {
     slug: "conflict-news-radar",
     group: "live",
-    sketch: ["Headlines", "Labels", "Countries", "Index"],
+    hook: "Can news headlines become a daily risk signal per country?",
+    image: "/projects/conflict-news-radar.webp",
+    imageAlt: "Conflict News Radar dashboard: countries ranked by severity points",
     title: "Conflict News Radar",
     type: "NLP · text classification",
     summary:
@@ -140,6 +205,59 @@ export const projects: Project[] = [
         "Test set: 200 random headlines labelled by hand with a written guide, 5 labels (not_conflict, protest, armed_violence, threat_coercion, diplomacy). 72% are not about conflict at all.",
         "For comparison: the daily Geopolitical Risk (GPR) Index by Caldara and Iacoviello (CC BY).",
       ],
+      stages: [
+        {
+          "title": "Collect headlines",
+          "tool": "GDELT DOC 2.0 API",
+          "note": "12-hour windows, retries, saved per window"
+        },
+        {
+          "title": "Clean",
+          "tool": "pandas",
+          "note": "6,963 → 4,685 headlines"
+        },
+        {
+          "title": "Label event type",
+          "tool": "Gemini zero-shot",
+          "note": "embeddings + logistic regression as fallback"
+        },
+        {
+          "title": "Find countries",
+          "tool": "spaCy + country list",
+          "note": "cities, capitals and leaders mapped to countries"
+        },
+        {
+          "title": "Score and index",
+          "tool": "severity 0-10",
+          "note": "points per 100 headlines per country and day"
+        },
+        {
+          "title": "Show and update",
+          "tool": "Streamlit + GitHub Actions",
+          "note": "refreshes every morning"
+        }
+      ],
+      decisions: [
+        {
+          "title": "Gemini for the index, the small model as fallback",
+          "text": "On the same 200 hand labels Gemini reached macro F1 0.77, embeddings + logistic regression 0.60. The gap was biggest on threat_coercion (0.69 vs 0.24).",
+          "cost": "needs a key and internet; 3 of 10 requests got 503 busy, and it over-calls conflict (24 of 144 not_conflict headlines)"
+        },
+        {
+          "title": "Add a country list to spaCy",
+          "text": "The small spaCy model missed places and read Kyiv as a person. With the list, a hand check of 30 headlines went from 47% to 80% fully correct."
+        },
+        {
+          "title": "Points per 100 headlines",
+          "text": "The index divides by how many headlines were seen that day, so days with more or fewer downloads stay comparable.",
+          "cost": "it measures how violent conflict news is, not how much there is, which is why it did not match the GPR Index"
+        }
+      ],
+      learned: [
+        "Label by meaning, not by keywords: a verbal attack or a Black Friday deal is not conflict.",
+        "Saving every download window lets reruns fill only the gaps when an API blocks you.",
+        "Checking against an official index showed a design flaw that no unit test would find."
+      ],
       steps: [
         "Download headlines in 12-hour windows, with retries and per-window saving because the API often blocks requests.",
         "Clean the titles and remove duplicates.",
@@ -148,10 +266,6 @@ export const projects: Project[] = [
         "Give each headline a severity score from 0 to 10 and build a daily index per country: severity points per 100 headlines that day.",
         "Show it in a Streamlit dashboard and check it against the GPR Index.",
       ],
-      decision: {
-        title: "Gemini for the index, the small model as fallback",
-        text: "Both classifiers were tested on the same 200 hand labels. Gemini reached macro F1 0.77 (accuracy 0.85), the embeddings model 0.60. The gap was biggest on rare labels like threat_coercion (0.69 vs 0.24). So Gemini labels the index, and the free, offline model takes over when Gemini is busy.",
-      },
       results: [
         { value: "4,685", label: "clean headlines over 24 days (from 6,963)" },
         { value: "0.77", label: "macro F1, Gemini zero-shot (accuracy 0.85)" },
@@ -175,7 +289,9 @@ export const projects: Project[] = [
   {
     slug: "online-retail-analysis",
     group: "analysis",
-    sketch: ["Raw data", "SQL clean", "RFM", "Cohorts"],
+    hook: "Which customers bring the money, and do they come back?",
+    image: "/projects/online-retail-analysis.webp",
+    imageAlt: "Bar chart: share of customers vs share of revenue per RFM segment",
     title: "Online Retail Analysis",
     type: "SQL · customer segmentation",
     summary:
@@ -196,6 +312,49 @@ export const projects: Project[] = [
         "Removed in SQL: rows without a customer ID (243,007), duplicates (34,335), returns with quantity ≤ 0 (22,950), cancelled invoices (19,494), zero prices (6,207) and non-product codes such as postage. The counts overlap.",
         "After cleaning: 776,577 rows (72.8%), 5,852 customers, 36,594 orders, 4,619 products, 41 countries, £17.07M revenue.",
       ],
+      stages: [
+        {
+          "title": "Load",
+          "tool": "DuckDB",
+          "note": "1,067,371 raw rows from Excel"
+        },
+        {
+          "title": "Clean",
+          "tool": "SQL rules",
+          "note": "776,577 rows kept (72.8%)"
+        },
+        {
+          "title": "Explore",
+          "tool": "pandas + matplotlib",
+          "note": "monthly revenue, countries, products"
+        },
+        {
+          "title": "Segment",
+          "tool": "RFM scores 1-5",
+          "note": "six customer segments"
+        },
+        {
+          "title": "Retention",
+          "tool": "monthly cohorts",
+          "note": "who orders again after 1, 3, 6, 12 months"
+        }
+      ],
+      decisions: [
+        {
+          "title": "Keep only rows with a customer ID",
+          "text": "Segments and retention need to know who bought, so rows without a customer ID were removed.",
+          "cost": "22.8% of the raw rows, so the customer results do not cover all sales"
+        },
+        {
+          "title": "Leave out December 2011",
+          "text": "The data ends on 9 December 2011, so that month is excluded from monthly comparisons.",
+          "cost": "the last month is missing from the trend charts"
+        }
+      ],
+      learned: [
+        "Most of the work was cleaning: one row can have several problems, so the removal counts overlap.",
+        "Peaks came from more customers, not bigger baskets: a question worth asking before looking at averages."
+      ],
       steps: [
         "Load the raw Excel file into DuckDB and clean it with SQL rules.",
         "Compare monthly revenue and active customers for 2010 and 2011 (December 2011 left out, because the data ends on the 9th).",
@@ -204,10 +363,6 @@ export const projects: Project[] = [
         "Group customers by the month of their first order (cohorts) and measure how many order again later.",
         "Save the charts and write the findings into the README automatically from the notebook.",
       ],
-      decision: {
-        title: "Keep only rows with a customer ID",
-        text: "22.8% of the raw rows had no customer ID. Segments and retention need to know who bought, so I removed those rows, even though it means the customer results do not cover all sales.",
-      },
       results: [
         { value: "36–37%", label: "of yearly revenue comes in September to November" },
         { value: "£1.16M", label: "peak month (November 2010); November 2011 £1.14M" },
@@ -229,7 +384,9 @@ export const projects: Project[] = [
   {
     slug: "plant-co-power-bi",
     group: "dashboards",
-    sketch: ["Excel", "Power Query", "DAX", "Dashboard"],
+    hook: "How does this year compare with last year, and who drives profit?",
+    image: "/projects/plant-co-power-bi.webp",
+    imageAlt: "Plant Co. Power BI dashboard with KPI cards, treemap and YTD waterfall",
     title: "Plant Co. Sales Dashboard",
     type: "Power BI · DAX",
     summary:
@@ -250,16 +407,40 @@ export const projects: Project[] = [
         "January 2022 – April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
         "The dataset is for academic, non-commercial use.",
       ],
+      stages: [
+        {
+          "title": "Load",
+          "tool": "Excel (Plant_DTS.xls)",
+          "note": "sales table + account, country, product lists"
+        },
+        {
+          "title": "Shape",
+          "tool": "Power Query",
+          "note": "clean tables, link lists to sales"
+        },
+        {
+          "title": "Measure",
+          "tool": "DAX",
+          "note": "YTD, PYTD and a SWITCH measure"
+        },
+        {
+          "title": "Report",
+          "tool": "Power BI",
+          "note": "KPI cards, treemap, waterfall, scatter plot"
+        }
+      ],
+      decisions: [
+        {
+          "title": "Count from the sales table, not the lookup lists",
+          "text": "The lookup tables list 1,744 accounts, 1,000 products and 54 countries, but only 948, 915 and 50 appear in the sales. I report the sales numbers so the dashboard does not overstate the business."
+        }
+      ],
       steps: [
         "Clean and shape the tables in Power Query and connect the lookup tables to the sales table.",
         "Write DAX measures for year-to-date (YTD) and prior-year-to-date (PYTD).",
         "Add a SWITCH measure so one slicer changes every visual between sales, quantity and gross profit.",
         "Build KPI cards, a country treemap, a monthly YTD vs PYTD waterfall, a quarterly product-type chart and an account profitability scatter plot.",
       ],
-      decision: {
-        title: "Count from the sales table, not the lookup lists",
-        text: "The lookup tables list 1,744 accounts, 1,000 products and 54 countries, but only 948 accounts, 915 products and 50 countries actually appear in the sales. I report the numbers from the sales, so the dashboard does not overstate the business.",
-      },
       results: [
         { value: "$30.08M", label: "total sales" },
         { value: "2,440", label: "sales transactions" },
@@ -278,7 +459,9 @@ export const projects: Project[] = [
   {
     slug: "flink-grocery-power-bi",
     group: "dashboards",
-    sketch: ["Excel", "Power Query", "KPIs", "Filters"],
+    hook: "Which outlets and categories drive grocery sales?",
+    image: "/projects/flink-grocery-power-bi.webp",
+    imageAlt: "Flink grocery Power BI dashboard with KPI cards, filters and outlet charts",
     title: "Flink Grocery Sales Dashboard",
     type: "Power BI · KPI dashboard",
     summary:
@@ -298,6 +481,28 @@ export const projects: Project[] = [
         "One Excel file with 8,523 sales records and 12 columns: item type (16 categories), fat content, weight, visibility, outlet ID, type, size, location tier, establishment year, sales in EUR and rating.",
         "Outlets established between 2011 and 2022. The dataset is for academic, non-commercial analysis only.",
       ],
+      stages: [
+        {
+          "title": "Load",
+          "tool": "Excel",
+          "note": "8,523 records, 12 columns"
+        },
+        {
+          "title": "Clean",
+          "tool": "Power Query"
+        },
+        {
+          "title": "KPIs",
+          "tool": "Power BI cards",
+          "note": "sales, items, average sales, rating"
+        },
+        {
+          "title": "Explore",
+          "tool": "charts + quick filters",
+          "note": "location, outlet size, item type"
+        }
+      ],
+      decisions: [],
       steps: [
         "Load the Excel data into Power BI and clean it with Power Query.",
         "Build KPI cards for total sales, number of items, average sales and average rating.",
@@ -323,7 +528,9 @@ export const projects: Project[] = [
   {
     slug: "ai-email-triage",
     group: "automation",
-    sketch: ["Gmail", "Gemini", "Sheets", "Alert"],
+    hook: "Can a free AI model sort a support inbox in two languages?",
+    image: "/projects/ai-email-triage.webp",
+    imageAlt: "n8n workflow: Gmail, Gemini, loop with wait, Code node, Google Sheets and alert",
     title: "AI Email Triage",
     type: "Automation · n8n + LLM",
     summary:
@@ -351,6 +558,44 @@ export const projects: Project[] = [
         "Mix: 4 complaints, 4 questions, 4 orders, 3 spam, with edge cases on purpose (spam that says URGENT, a complaint that also asks a question).",
         "Expected labels written by hand to measure accuracy.",
       ],
+      stages: [
+        {
+          "title": "Read emails",
+          "tool": "Gmail label",
+          "note": "one email at a time in a loop"
+        },
+        {
+          "title": "Classify",
+          "tool": "Gemini",
+          "note": "returns JSON: category, urgency, language, sender, summary"
+        },
+        {
+          "title": "Wait",
+          "tool": "5 seconds",
+          "note": "stays inside the free-tier limit"
+        },
+        {
+          "title": "Log",
+          "tool": "Code node + Google Sheets",
+          "note": "one row per email"
+        },
+        {
+          "title": "Alert",
+          "tool": "If node + Gmail",
+          "note": "only for high-urgency complaints"
+        },
+        {
+          "title": "Dashboard",
+          "tool": "Looker Studio"
+        }
+      ],
+      decisions: [
+        {
+          "title": "One email every 5 seconds",
+          "text": "The free Gemini tier allows 15 requests per minute and the first runs failed with too many requests. A loop with a 5-second wait made every run finish.",
+          "cost": "slower runs; a big inbox would need a paid plan or batching"
+        }
+      ],
       steps: [
         "Read the emails from a Gmail label and loop over them one at a time.",
         "Gemini reads subject and body and returns only JSON: category, urgency, language, sender name and a one-sentence summary.",
@@ -359,10 +604,6 @@ export const projects: Project[] = [
         "An If node sends an alert email for every complaint with high urgency.",
         "A Looker Studio dashboard shows totals, categories, languages and urgent complaints.",
       ],
-      decision: {
-        title: "One email every 5 seconds",
-        text: "The free Gemini tier allows 15 requests per minute. My first runs failed with too many requests errors. Sending one email at a time with a 5-second wait made every run finish, at the cost of speed.",
-      },
       results: [
         { value: "15/15", label: "category correct" },
         { value: "15/15", label: "urgency correct" },

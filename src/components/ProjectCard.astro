@@ -1,6 +1,5 @@
 ---
 import type { Project } from '../data/projects';
-import Sketch from './Sketch.astro';
 
 interface Props {
   project: Project;
@@ -10,7 +9,9 @@ const { project: p } = Astro.props;
 ---
 
 <article class="card lift" data-reveal>
-  <Sketch steps={p.sketch} />
+  <div class="shot">
+    <img src={p.image} alt={p.imageAlt} loading="lazy" decoding="async" width="1400" height="700" />
+  </div>
   <p class="type">{p.type}</p>
   <h3>
     {p.caseStudy ? <a href={`/work/${p.slug}`}>{p.title}</a> : p.title}
@@ -44,6 +45,28 @@ const { project: p } = Astro.props;
     padding: 1.4rem;
     display: flex;
     flex-direction: column;
+  }
+
+  .shot {
+    margin: -0.4rem -0.4rem 1.1rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .card:hover .shot img {
+    transform: scale(1.04);
   }
 
   .card:hover {
