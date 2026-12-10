@@ -34,6 +34,8 @@ const { project: p } = Astro.props;
 
 <style>
   .card {
+    position: relative;
+    cursor: pointer;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -59,6 +61,24 @@ const { project: p } = Astro.props;
   h3 a {
     color: var(--text);
     text-decoration: none;
+  }
+
+  /* The title link stretches over the whole card, so a click anywhere opens the case study */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+  }
+
+  .card:hover h3 a {
+    color: var(--accent);
+  }
+
+  /* Live demo and Code stay clickable on their own, above the stretched link */
+  .links a {
+    position: relative;
+    z-index: 1;
   }
 
   .summary {

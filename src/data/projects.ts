@@ -7,7 +7,7 @@ export interface CaseStudy {
   question: string;
   data: string[];
   steps: string[];
-  decision: { title: string; text: string };
+  decision?: { title: string; text: string };
   results: Stat[];
   limitations: string[];
 }
@@ -253,6 +253,49 @@ export const projects: Project[] = [
         "2024 has only January to April, so it cannot be compared directly with full years.",
         "It is a teaching dataset for academic use, not real company data.",
         "The dashboard is descriptive: it shows what happened, not why.",
+      ],
+    },
+  },
+  {
+    slug: "flink-grocery-power-bi",
+    title: "Flink Grocery Sales Dashboard",
+    type: "Power BI · KPI dashboard",
+    summary:
+      "Power BI dashboard on 8,523 grocery sales records, comparing outlets, product categories and ratings.",
+    stats: [
+      { value: "€1.20M", label: "total sales analysed" },
+      { value: "8,523", label: "sales records (12 columns)" },
+      { value: "3.9", label: "average rating" },
+    ],
+    tools: ["Power BI Desktop", "Power Query", "Excel"],
+    github: "https://github.com/mirilkikani/Flink-Grocery-PowerBI-Dashboard",
+    featured: false,
+    caseStudy: {
+      question:
+        "Which outlets, product categories and store types bring the most grocery sales, and how do ratings compare?",
+      data: [
+        "One Excel file with 8,523 sales records and 12 columns: item type (16 categories), fat content, weight, visibility, outlet ID, type, size, location tier, establishment year, sales in EUR and rating.",
+        "Outlets established between 2011 and 2022. The dataset is for academic, non-commercial analysis only.",
+      ],
+      steps: [
+        "Load the Excel data into Power BI and clean it with Power Query.",
+        "Build KPI cards for total sales, number of items, average sales and average rating.",
+        "Add charts by fat content, item type, outlet tier, outlet size, outlet location and establishment year, plus an outlet type summary table.",
+        "Add quick filters for outlet location type, outlet size and item type, so every visual can be sliced at once.",
+      ],
+      results: [
+        { value: "€1.20M", label: "total sales" },
+        { value: "€141", label: "average sales per item" },
+        { value: "€0.79M", label: "from Supermarket Type 1 (5,577 items), the strongest outlet type" },
+        { value: "~€0.18M", label: "each for Fruits & Vegetables and Snack Foods, the top categories" },
+        { value: "€472K", label: "from Tier 3 locations, ahead of Tier 2 (€393K) and Tier 1 (€336K)" },
+        { value: "€776K vs €425K", label: "regular vs low-fat products" },
+      ],
+      limitations: [
+        "The trend chart uses the year an outlet opened, not a sales date, so it shows sales by outlet age, not sales over time.",
+        "Some figures in the dashboard are rounded (for example ~€0.18M).",
+        "It is a practice dataset for academic use, not real company data.",
+        "The dashboard is descriptive: it shows where sales come from, not why.",
       ],
     },
   },

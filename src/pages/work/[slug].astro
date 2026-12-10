@@ -49,10 +49,12 @@ const cs = project.caseStudy!;
       </ol>
     </section>
 
-    <section class="decision">
-      <h2>Key decision: {cs.decision.title}</h2>
-      <p>{cs.decision.text}</p>
-    </section>
+    {cs.decision && (
+      <section class="decision">
+        <h2>Key decision: {cs.decision.title}</h2>
+        <p>{cs.decision.text}</p>
+      </section>
+    )}
 
     <section>
       <h2>Results</h2>
