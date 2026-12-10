@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projects } from '../data/projects';
+import { projects, groups } from '../data/projects';
 
-const featured = projects.filter((p) => p.featured);
 
 // Hero numbers: the first stat of these four projects (so the numbers live in one place).
 const heroSlugs = ['ask-the-rules', 'conflict-news-radar', 'online-retail-analysis', 'ai-email-triage'];
@@ -96,12 +95,38 @@ const paths = [
     </div>
   </section>
 
-  <section class="block" data-reveal>
-    <h2>Featured projects</h2>
-    <div class="grid">
-      {featured.map((p) => <ProjectCard project={p} />)}
+  <section class="block">
+    <h2 data-reveal>Projects</h2>
+    {groups.map((g) => {
+      const list = projects.filter((p) => p.group === g.id);
+      return list.length > 0 && (
+        <div class="group">
+          <div class="group-head" data-reveal>
+            <h3>{g.title} <span>{list.length}</span></h3>
+            <p>{g.text}</p>
+          </div>
+          <div class="grid">
+            {list.map((p) => <ProjectCard project={p} />)}
+          </div>
+        </div>
+      );
+    })}
+    <p class="all"><a href="/work">All {projects.length} projects in one list <span class="arrow">→</span></a></p>
+  </section>
+
+  <section class="now" data-reveal>
+    <p class="now-label">Right now</p>
+    <h2>Studying in Essen, ready to start</h2>
+    <p class="now-text">
+      M.Sc. Big Data &amp; Business Analytics at FOM Essen, with portfolio projects built alongside.
+      Open to Werkstudent roles in data analytics, BI and AI/NLP, up to 20 hours a week, in NRW or
+      remote. I can start immediately.
+    </p>
+    <div class="buttons">
+      <a class="btn primary" href="/hiring#cv">Email me</a>
+      <a class="btn" href="/hiring">For recruiters</a>
+      <a class="btn" href="/about">More about me</a>
     </div>
-    <p class="all"><a href="/work">All {projects.length} projects →</a></p>
   </section>
 </BaseLayout>
 
@@ -360,7 +385,74 @@ const paths = [
     gap: 1.25rem;
   }
 
+  .group {
+    margin-top: 2.25rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .group-head h3 span {
+    display: inline-block;
+    min-width: 1.6rem;
+    margin-left: 0.4rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .group-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
   .all {
-    margin-top: 1.5rem;
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+
+  .now {
+    margin-top: 4.5rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .now-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .now h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    margin: 0.5rem 0 0.8rem;
+  }
+
+  .now-text {
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 0 1.5rem;
   }
 </style>

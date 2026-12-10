@@ -12,8 +12,12 @@ export interface CaseStudy {
   limitations: string[];
 }
 
+export type GroupId = "live" | "analysis" | "dashboards" | "automation";
+
 export interface Project {
   slug: string;
+  group: GroupId;
+  sketch: string[];
   title: string;
   type: string;
   summary: string;
@@ -25,9 +29,18 @@ export interface Project {
   caseStudy?: CaseStudy;
 }
 
+export const groups: { id: GroupId; title: string; text: string }[] = [
+  { id: "live", title: "Live AI apps", text: "Running apps you can try in your browser." },
+  { id: "analysis", title: "Data analysis", text: "SQL and Python analyses with every cleaning step counted." },
+  { id: "dashboards", title: "Dashboards", text: "Power BI reports with KPIs and filters." },
+  { id: "automation", title: "Automation", text: "Workflows that sort and log data on their own." },
+];
+
 export const projects: Project[] = [
   {
     slug: "ask-the-rules",
+    group: "live",
+    sketch: ["PDFs", "Chunks", "Search", "Answer"],
     title: "Ask the rules",
     type: "RAG · LLM evaluation",
     summary:
@@ -91,6 +104,8 @@ export const projects: Project[] = [
   },
   {
     slug: "conflict-news-radar",
+    group: "live",
+    sketch: ["Headlines", "Labels", "Countries", "Index"],
     title: "Conflict News Radar",
     type: "NLP · text classification",
     summary:
@@ -159,6 +174,8 @@ export const projects: Project[] = [
   },
   {
     slug: "online-retail-analysis",
+    group: "analysis",
+    sketch: ["Raw data", "SQL clean", "RFM", "Cohorts"],
     title: "Online Retail Analysis",
     type: "SQL · customer segmentation",
     summary:
@@ -211,6 +228,8 @@ export const projects: Project[] = [
   },
   {
     slug: "plant-co-power-bi",
+    group: "dashboards",
+    sketch: ["Excel", "Power Query", "DAX", "Dashboard"],
     title: "Plant Co. Sales Dashboard",
     type: "Power BI · DAX",
     summary:
@@ -258,6 +277,8 @@ export const projects: Project[] = [
   },
   {
     slug: "flink-grocery-power-bi",
+    group: "dashboards",
+    sketch: ["Excel", "Power Query", "KPIs", "Filters"],
     title: "Flink Grocery Sales Dashboard",
     type: "Power BI · KPI dashboard",
     summary:
@@ -301,6 +322,8 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-email-triage",
+    group: "automation",
+    sketch: ["Gmail", "Gemini", "Sheets", "Alert"],
     title: "AI Email Triage",
     type: "Automation · n8n + LLM",
     summary:

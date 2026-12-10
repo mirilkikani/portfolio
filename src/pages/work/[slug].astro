@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { projects, type Project } from '../../data/projects';
+import Sketch from '../../components/Sketch.astro';
 
 export function getStaticPaths() {
   return projects
@@ -44,6 +45,7 @@ const cs = project.caseStudy!;
 
     <section>
       <h2>How it works</h2>
+      <Sketch steps={project.sketch} />
       <ol class="steps">
         {cs.steps.map((s) => <li>{s}</li>)}
       </ol>

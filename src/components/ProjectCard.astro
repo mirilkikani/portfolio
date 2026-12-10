@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../data/projects';
+import Sketch from './Sketch.astro';
 
 interface Props {
   project: Project;
@@ -9,6 +10,7 @@ const { project: p } = Astro.props;
 ---
 
 <article class="card lift" data-reveal>
+  <Sketch steps={p.sketch} />
   <p class="type">{p.type}</p>
   <h3>
     {p.caseStudy ? <a href={`/work/${p.slug}`}>{p.title}</a> : p.title}
