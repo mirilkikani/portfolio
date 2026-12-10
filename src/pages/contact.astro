@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const email = 'mirilkikani@gmail.com';
+const profiles = [
+  { label: 'LinkedIn', text: 'Experience, education and messages', href: 'https://www.linkedin.com/in/mirilkikani' },
+  { label: 'GitHub', text: 'Code, READMEs and tests of every project', href: 'https://github.com/mirilkikani' },
+  { label: 'CV (PDF)', text: 'One page, ready to download', href: '/cv/Miril_Kikani_CV.pdf', download: true },
+];
+const helps = [
+  'The role and team, with a link to the job ad if there is one',
+  'Hours per week and whether it is on site, hybrid or remote',
+  'A possible start date',
+];
+---
+
+<BaseLayout
+  title="Contact - Miril Kikani"
+  description="Contact Miril Kikani by email or LinkedIn about working student roles in analytics, BI and LLM apps."
+>
+  <header class="head" data-reveal>
+    <p class="eyebrow">Contact</p>
+    <h1>Let's talk about data</h1>
+    <p class="lead">
+      The best way to reach me is email. I'm open to working student roles in analytics, BI and
+      AI/NLP, up to 20 hours a week, in NRW or remote, and I can start immediately.
+    </p>
+  </header>
+
+  <section class="mail-card" data-reveal>
+    <p class="label">Email</p>
+    <p class="address">{email}</p>
+    <div class="buttons">
+      <button type="button" class="btn primary copy" data-email={email}>Copy email</button>
+      <a class="btn" href={`mailto:${email}`}>Open in mail app</a>
+      <span class="copied" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="block" data-reveal>
+    <h2>Elsewhere</h2>
+    <ul class="profiles">
+      {profiles.map((p) => (
+        <li>
+          <a
+            class="lift"
+            href={p.href}
+            target={p.download ? undefined : '_blank'}
+            rel={p.download ? undefined : 'noopener'}
+            download={p.download ? true : undefined}
+          >
+            <strong>{p.label}</strong>
+            <span>{p.text}</span>
+            <em>{p.download ? '↓' : '↗'}</em>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block two" data-reveal>
+    <div class="box">
+      <h2>What helps in your message</h2>
+      <ul>
+        {helps.map((h) => <li>{h}</li>)}
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Hiring?</h2>
+      <p>Role, hours, location, what I bring and my CV are all on one page.</p>
+      <a class="more" href="/hiring">Go to the Hiring page <span class="arrow">→</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.copy');
+  const note = document.querySelector<HTMLSpanElement>('.copied');
+  button?.addEventListener('click', async () => {
+    const email = button.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      if (note) note.textContent = 'Copied!';
+      button.textContent = 'Copied ✓';
+      setTimeout(() => {
+        button.textContent = 'Copy email';
+        if (note) note.textContent = '';
+      }, 2000);
+    } catch {
+      if (note) note.textContent = 'Please copy it by hand.';
+    }
+  });
+</script>
+
+<style>
+  .eyebrow {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
+    margin: 0.3rem 0 0.8rem;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 1.15rem;
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .mail-card {
+    margin-top: 2.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .address {
+    margin: 0.4rem 0 1.4rem;
+    font-size: clamp(1.4rem, 4.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    background: var(--bg);
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .copied {
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .block {
+    margin-top: 3.5rem;
+  }
+
+  h2 {
+    margin: 0 0 1.1rem;
+  }
+
+  .profiles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+
+  .profiles a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 2.4rem 1.1rem 1.1rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .profiles a:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .profiles span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .profiles em {
+    position: absolute;
+    right: 1.1rem;
+    top: 1.1rem;
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem;
+  }
+
+  .box h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .box ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--muted);
+  }
+
+  .box li {
+    margin-bottom: 0.4rem;
+  }
+
+  .box p {
+    color: var(--muted);
+    margin: 0 0 0.9rem;
+  }
+
+  .more {
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>
