@@ -1,44 +1,209 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { projects } from '../../data/projects';
+import { projects, groups } from '../../data/projects';
 
-// Featured projects first, then the rest, each group in list order.
-const sorted = [
-  ...projects.filter((p) => p.featured),
-  ...projects.filter((p) => !p.featured),
+const toolCount = new Set(projects.flatMap((p) => p.tools)).size;
+const liveCount = projects.filter((p) => p.demo).length;
+const numbers = [
+  { value: String(projects.length), label: 'projects, each with a case study' },
+  { value: String(liveCount), label: 'live apps you can try' },
+  { value: String(groups.length), label: 'kinds of work' },
+  { value: String(toolCount), label: 'tools used', href: '/stack' },
 ];
+const filters = groups
+  .map((g) => ({ ...g, n: projects.filter((p) => p.group === g.id).length }))
+  .filter((g) => g.n > 0);
 ---
 
 <BaseLayout
   title="Work - Miril Kikani"
   description="Case studies: RAG, NLP, automation, SQL analysis and Power BI, with real numbers and honest limitations."
 >
-  <h1>Work</h1>
-  <p class="intro">
-    {sorted.length} projects. Each case study shows the question, the data, how it works, the
-    results with real numbers, and what went wrong.
-  </p>
+  <header class="head" data-reveal>
+    <h1>Work</h1>
+    <p class="intro">
+      Every project answers one question. Each case study shows the data, how it is built, the
+      results with real numbers, and what went wrong.
+    </p>
+  </header>
+
+  <ul class="numbers" data-reveal>
+    {numbers.map((n) => (
+      <li>
+        {n.href ? (
+          <a href={n.href}><strong data-count={n.value}>{n.value}</strong><span>{n.label} →</span></a>
+        ) : (
+          <><strong data-count={n.value}>{n.value}</strong><span>{n.label}</span></>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <div class="filters" role="group" aria-label="Filter projects" data-reveal>
+    <button type="button" class="chip active" data-filter="all" aria-pressed="true">
+      All <span>{projects.length}</span>
+    </button>
+    {filters.map((g) => (
+      <button type="button" class="chip" data-filter={g.id} aria-pressed="false">
+        {g.title} <span>{g.n}</span>
+      </button>
+    ))}
+  </div>
+
   <div class="grid">
-    {sorted.map((p) => <ProjectCard project={p} />)}
+    {projects.map((p) => (
+      <div class="item" data-group={p.group}>
+        <ProjectCard project={p} />
+      </div>
+    ))}
   </div>
 </BaseLayout>
 
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const items = document.querySelectorAll<HTMLElement>('.item');
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const want = chip.dataset.filter;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      items.forEach((item) => {
+        const show = want === 'all' || item.dataset.group === want;
+        item.hidden = !show;
+        if (show) {
+          item.classList.remove('pop');
+          void item.offsetWidth;
+          item.classList.add('pop');
+        }
+      });
+    });
+  });
+</script>
+
 <style>
   h1 {
-    font-size: clamp(2rem, 5vw, 2.8rem);
-    margin: 0 0 0.5rem;
+    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
+    margin: 0 0 0.6rem;
   }
 
   .intro {
     color: var(--muted);
-    max-width: 640px;
-    margin: 0 0 2rem;
+    font-size: 1.1rem;
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .numbers {
+    list-style: none;
+    padding: 0;
+    margin: 2.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+  }
+
+  .numbers li,
+  .numbers a {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .numbers li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .numbers a {
+    text-decoration: none;
+  }
+
+  .numbers strong {
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .numbers span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .numbers a span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2.5rem 0 1.25rem;
+  }
+
+  .chip {
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.4rem 0.95rem;
+    transition:
+      background-color var(--d-fast) var(--ease-out),
+      color var(--d-fast) var(--ease-out),
+      border-color var(--d-fast) var(--ease-out);
+  }
+
+  .chip span {
+    margin-left: 0.3rem;
+    opacity: 0.8;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: 1.25rem;
+  }
+
+  .item {
+    display: flex;
+  }
+
+  .item > :global(*) {
+    flex: 1;
+  }
+
+  .item[hidden] {
+    display: none;
+  }
+
+  .pop {
+    animation: pop 380ms var(--ease-out);
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
   }
 </style>

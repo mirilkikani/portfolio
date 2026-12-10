@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+
+// Which area each tool belongs to. A tool that is not listed lands in "Other".
+const areaOf: Record<string, string> = {
+  Python: 'Languages and data',
+  SQL: 'Languages and data',
+  pandas: 'Languages and data',
+  NumPy: 'Languages and data',
+  SciPy: 'Languages and data',
+  DuckDB: 'Languages and data',
+  Jupyter: 'Languages and data',
+  JavaScript: 'Languages and data',
+  'Gemini API': 'AI and NLP',
+  spaCy: 'AI and NLP',
+  'scikit-learn': 'AI and NLP',
+  'sentence-transformers (MiniLM)': 'AI and NLP',
+  'multilingual-e5-small': 'AI and NLP',
+  ChromaDB: 'AI and NLP',
+  pdfplumber: 'AI and NLP',
+  'Power BI Desktop': 'BI and charts',
+  'Power Query': 'BI and charts',
+  DAX: 'BI and charts',
+  Excel: 'BI and charts',
+  'Looker Studio': 'BI and charts',
+  matplotlib: 'BI and charts',
+  Altair: 'BI and charts',
+  Streamlit: 'Apps and automation',
+  n8n: 'Apps and automation',
+  Gmail: 'Apps and automation',
+  'Google Sheets': 'Apps and automation',
+  pytest: 'Quality and delivery',
+  'GitHub Actions': 'Quality and delivery',
+};
+const areaOrder = ['Languages and data', 'AI and NLP', 'BI and charts', 'Apps and automation', 'Quality and delivery', 'Other'];
+
+// Count every tool and remember which projects use it.
+type Tool = { name: string; area: string; used: typeof projects };
+const map = new Map<string, Tool>();
+for (const p of projects) {
+  for (const name of p.tools) {
+    if (!map.has(name)) map.set(name, { name, area: areaOf[name] ?? 'Other', used: [] });
+    map.get(name)!.used.push(p);
+  }
+}
+const tools = [...map.values()].sort((a, b) => b.used.length - a.used.length || a.name.localeCompare(b.name));
+const most = tools.filter((t) => t.used.length > 1);
+const once = tools.filter((t) => t.used.length === 1);
+const total = projects.length;
+const areas = areaOrder
+  .map((area) => ({ area, list: tools.filter((t) => t.area === area) }))
+  .filter((a) => a.list.length > 0);
+const top = tools[0];
+---
+
+<BaseLayout
+  title="Stack - Miril Kikani"
+  description="The tools behind my projects: how often each one is used and in which project."
+>
+  <header class="head" data-reveal>
+    <h1>Stack</h1>
+    <p class="intro">
+      The tools behind my {total} projects, counted from the projects themselves. Each tool links to
+      the case studies that use it.
+    </p>
+  </header>
+
+  <ul class="numbers" data-reveal>
+    <li><strong data-count={String(tools.length)}>{tools.length}</strong><span>different tools</span></li>
+    <li><strong data-count={String(most.length)}>{most.length}</strong><span>used in more than one project</span></li>
+    <li><strong>{top.name}</strong><span>most used, in {top.used.length} of {total} projects</span></li>
+  </ul>
+
+  <section class="block" data-reveal>
+    <h2>Most used</h2>
+    <ul class="bars">
+      {most.map((t) => (
+        <li>
+          <div class="bar-head">
+            <strong>{t.name}</strong>
+            <span>{t.used.length} of {total} projects</span>
+          </div>
+          <div class="track"><div class="fill" style={`--w: ${(t.used.length / total) * 100}%`}></div></div>
+          <p class="used-in">
+            {t.used.map((p, i) => (
+              <>{i > 0 && ' · '}<a href={`/work/${p.slug}`}>{p.title}</a></>
+            ))}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block" data-reveal>
+    <h2>By area</h2>
+    <div class="areas">
+      {areas.map((a) => (
+        <div class="area">
+          <h3>{a.area} <span>{a.list.length}</span></h3>
+          <ul class="pills">
+            {a.list.map((t) => (
+              <li>{t.name}{t.used.length > 1 && <b>×{t.used.length}</b>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="block" data-reveal>
+    <h2>Used once</h2>
+    <p class="sub">Picked for one job, where it was the right fit.</p>
+    <ul class="once">
+      {once.map((t) => (
+        <li>
+          <span>{t.name}</span>
+          <a href={`/work/${t.used[0].slug}`}>{t.used[0].title} →</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
+    margin: 0 0 0.6rem;
+  }
+
+  .intro {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .numbers {
+    list-style: none;
+    padding: 0;
+    margin: 2.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .numbers li {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .numbers strong {
+    font-size: 1.9rem;
+    line-height: 1.15;
+  }
+
+  .numbers span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .block {
+    margin-top: 3.5rem;
+  }
+
+  h2 {
+    margin: 0 0 1.25rem;
+  }
+
+  .sub {
+    color: var(--muted);
+    margin: -0.75rem 0 1.25rem;
+  }
+
+  .bars {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem 2rem;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .bar-head span {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .track {
+    height: 8px;
+    margin: 0.45rem 0;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 1s var(--ease-out) 150ms;
+  }
+
+  .in .fill,
+  :global(html:not(.js)) .fill {
+    width: var(--w);
+  }
+
+  .used-in {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .used-in a {
+    text-decoration: none;
+  }
+
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+  }
+
+  .area h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+  }
+
+  .area h3 span {
+    color: var(--accent);
+    margin-left: 0.3rem;
+  }
+
+  .pills {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pills li {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .pills b {
+    color: var(--accent);
+    margin-left: 0.35rem;
+  }
+
+  .once {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    border-top: 1px solid var(--border);
+  }
+
+  .once li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+
+  .once a {
+    text-decoration: none;
+    font-size: 0.85rem;
+    text-align: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      width: var(--w);
+      transition: none;
+    }
+  }
+</style>
