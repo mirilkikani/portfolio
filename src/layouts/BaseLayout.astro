@@ -162,7 +162,13 @@ const ogImage = new URL('/og.png', Astro.site);
         },
         { threshold: 0.15 },
       );
-      document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+      // On Home, wait for the intro animation to finish before revealing the page.
+      const startReveal = () => document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+      if (document.documentElement.classList.contains('intro-on')) {
+        document.addEventListener('intro:done', startReveal, { once: true });
+      } else {
+        startReveal();
+      }
     </script>
   </body>
 </html>

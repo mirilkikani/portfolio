@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Intro from '../components/Intro.astro';
 import { projects, groups } from '../data/projects';
 
 
@@ -32,6 +33,7 @@ const paths = [
 ---
 
 <BaseLayout title="Miril Kikani - Analytics, BI and LLM apps">
+  <Intro />
   <section class="hero">
     <p class="eyebrow" data-reveal>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
     <h1 data-reveal style="--delay: 80ms">
@@ -165,7 +167,14 @@ const paths = [
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
-    animation: sweep 900ms var(--ease-out) 700ms forwards;
+  }
+
+  .in .mark::after {
+    animation: sweep 900ms var(--ease-out) 500ms forwards;
+  }
+
+  :global(html:not(.js)) .mark::after {
+    transform: scaleX(1);
   }
 
   @keyframes sweep {
