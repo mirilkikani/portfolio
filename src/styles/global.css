@@ -201,3 +201,139 @@ main {
     text-align: center;
   }
 }
+
+/* ---------- Motion ---------- */
+:root {
+  --d-fast: 160ms;
+  --d-norm: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Smooth fade between pages (browsers that support it; others just load normally) */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root) {
+  animation: page-out 180ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 320ms var(--ease-out) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Buttons and links: small press and hover feedback */
+.btn,
+.theme-toggle {
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    background-color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+}
+
+.btn:active,
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+.nav ul a,
+.footer-row a {
+  transition: color var(--d-fast) var(--ease-out);
+}
+
+.logo span {
+  display: inline-block;
+  transition: transform var(--d-norm) var(--ease-spring);
+}
+
+.logo:hover span {
+  transform: translateY(-3px) scale(1.3);
+}
+
+.theme-toggle.spin {
+  animation: toggle-spin 450ms var(--ease-out);
+}
+
+@keyframes toggle-spin {
+  from {
+    transform: rotate(-180deg) scale(0.6);
+  }
+}
+
+/* Cards lift on hover */
+.lift {
+  transition:
+    transform var(--d-norm) var(--ease-spring),
+    border-color var(--d-norm) var(--ease-out),
+    box-shadow var(--d-norm) var(--ease-out);
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.6);
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.lift:hover .arrow,
+a:hover > .arrow {
+  transform: translateX(4px);
+}
+
+/* Reveal on scroll: only hidden when JavaScript runs, so content never gets lost */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+
+.js [data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Everyone who asks their system for less motion gets none */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
+}

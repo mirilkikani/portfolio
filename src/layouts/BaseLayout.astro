@@ -32,6 +32,7 @@ const year = new Date().getFullYear();
     <title>{title}</title>
     <script is:inline>
       // Apply the saved theme before the page is drawn, so it does not flash.
+      document.documentElement.classList.add('js');
       try {
         if (localStorage.getItem('theme') === 'light') {
           document.documentElement.dataset.theme = 'light';
@@ -99,9 +100,54 @@ const year = new Date().getFullYear();
           localStorage.setItem('theme', light ? 'light' : 'dark');
         } catch (e) {}
         show();
+        toggle.classList.remove('spin');
+        void toggle.offsetWidth;
+        toggle.classList.add('spin');
       });
 
       show();
+
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Count numbers up from 0, e.g. "776,577" or "0.77" or "91%".
+      function countUp(el: HTMLElement) {
+        const text = el.dataset.count ?? el.textContent ?? '';
+        const m = text.match(/^([^0-9]*)([0-9][0-9,]*\.?[0-9]*)(.*)$/);
+        if (!m || calm) return;
+        const [, before, num, after] = m;
+        const target = parseFloat(num.replace(/,/g, ''));
+        const decimals = num.includes('.') ? num.split('.')[1].length : 0;
+        const commas = num.includes(',');
+        const start = performance.now();
+        const ms = 1200;
+        const fmt = (v: number) =>
+          commas
+            ? v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+            : v.toFixed(decimals);
+        function frame(now: number) {
+          const t = Math.min((now - start) / ms, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = before + fmt(target * eased) + after;
+          if (t < 1) requestAnimationFrame(frame);
+          else el.textContent = text;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // Reveal sections and start counters when they scroll into view.
+      const seen = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target as HTMLElement;
+            el.classList.add('in');
+            el.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+            seen.unobserve(el);
+          }
+        },
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
     </script>
   </body>
 </html>

@@ -8,7 +8,7 @@ interface Props {
 const { project: p } = Astro.props;
 ---
 
-<article class="card">
+<article class="card lift" data-reveal>
   <p class="type">{p.type}</p>
   <h3>
     {p.caseStudy ? <a href={`/work/${p.slug}`}>{p.title}</a> : p.title}
@@ -24,7 +24,7 @@ const { project: p } = Astro.props;
   </ul>
   <p class="tools">{p.tools.join(' · ')}</p>
   <div class="links">
-    {p.caseStudy && <a href={`/work/${p.slug}`}>Case study</a>}
+    {p.caseStudy && <a href={`/work/${p.slug}`}>Case study <span class="arrow">→</span></a>}
     {p.demo && (
       <a href={p.demo} target="_blank" rel="noopener">Live demo</a>
     )}

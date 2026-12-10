@@ -19,9 +19,10 @@ for (const p of projects) {
     counts.set(tool, (counts.get(tool) ?? 0) + 1);
   }
 }
-const topTools = [...counts.entries()]
-  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .slice(0, 14);
+const allTools = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+// Two rows for the moving tool strip.
+const half = Math.ceil(allTools.length / 2);
+const rows = [allTools.slice(0, half), allTools.slice(half)];
 
 const paths = [
   { q: 'Hiring a working student?', text: 'Role, hours, start date and my CV.', href: '/hiring', cta: 'Hiring details' },
@@ -33,58 +34,69 @@ const paths = [
 
 <BaseLayout title="Miril Kikani - Data Analyst">
   <section class="hero">
-    <p class="eyebrow">Data analyst · M.Sc. student at FOM Essen · open to Werkstudent roles</p>
-    <h1>From raw data to a <span class="mark">decision</span>, with the numbers to prove it.</h1>
-    <p class="bio">
+    <p class="eyebrow" data-reveal>Data analyst · M.Sc. student at FOM Essen · open to Werkstudent roles</p>
+    <h1 data-reveal style="--delay: 80ms">
+      From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
+    </h1>
+    <p class="bio" data-reveal style="--delay: 160ms">
       I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
       Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
       reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
       right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
       Every project shows its numbers and what went wrong.
     </p>
-    <div class="buttons">
+    <div class="buttons" data-reveal style="--delay: 240ms">
       <a class="btn primary" href="/work">See the work</a>
       <a class="btn" href="/hiring#cv">Get in touch</a>
       <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
     </div>
 
     <ul class="metrics">
-      {heroStats.map((s) => (
-        <li>
-          <a href={`/work/${s.slug}`}>
-            <strong>{s.value}</strong>
+      {heroStats.map((s, i) => (
+        <li data-reveal style={`--delay: ${320 + i * 90}ms`}>
+          <a class="lift" href={`/work/${s.slug}`}>
+            <strong data-count={s.value}>{s.value}</strong>
             <span class="label">{s.label}</span>
-            <span class="from">{s.title} →</span>
+            <span class="from">{s.title} <span class="arrow">→</span></span>
           </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section class="block">
+  <section class="block" data-reveal>
     <h2>Tools I use</h2>
-    <ul class="tools">
-      {topTools.map(([tool, n]) => (
-        <li>{tool}<span>×{n}</span></li>
+    <div class="marquees">
+      {rows.map((row, r) => (
+        <div class={`marquee ${r === 1 ? 'reverse' : ''}`}>
+          <ul class="track">
+            {row.map(([tool, n]) => (
+              <li>{tool}<span>×{n}</span></li>
+            ))}
+            {row.map(([tool, n]) => (
+              <li aria-hidden="true" class="dup">{tool}<span>×{n}</span></li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
-    <p class="hint">×n = number of projects that use the tool.</p>
+    </div>
+    <p class="hint">×n = number of my {projects.length} projects that use the tool. Hover to pause.</p>
   </section>
 
-  <section class="block">
+  <section class="block" data-reveal>
     <h2>What brings you here?</h2>
     <div class="paths">
       {paths.map((p) => (
-        <a class="path" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
+        <a class="path lift" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
           <strong>{p.q}</strong>
           <span>{p.text}</span>
-          <em>{p.cta} →</em>
+          <em>{p.cta} <span class="arrow">→</span></em>
         </a>
       ))}
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" data-reveal>
     <h2>Featured projects</h2>
     <div class="grid">
       {featured.map((p) => <ProjectCard project={p} />)}
@@ -112,7 +124,29 @@ const paths = [
   }
 
   .mark {
+    position: relative;
     color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.02em;
+    height: 0.12em;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: sweep 900ms var(--ease-out) 700ms forwards;
+  }
+
+  @keyframes sweep {
+    to {
+      transform: scaleX(1);
+    }
   }
 
   .bio {
@@ -203,27 +237,79 @@ const paths = [
     margin: 0 0 1.25rem;
   }
 
-  .tools {
+  .marquees {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .track {
     list-style: none;
     padding: 0;
     margin: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    width: max-content;
+    animation: slide 45s linear infinite;
   }
 
-  .tools li {
+  .marquee.reverse .track {
+    animation-direction: reverse;
+    animation-duration: 55s;
+  }
+
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+
+  .track li {
+    margin-right: 0.6rem;
+    white-space: nowrap;
     border: 1px solid var(--border);
     background: var(--surface);
     border-radius: 999px;
-    padding: 0.35rem 0.9rem;
+    padding: 0.4rem 1rem;
     font-size: 0.9rem;
+    transition:
+      border-color var(--d-fast) var(--ease-out),
+      transform var(--d-fast) var(--ease-out);
   }
 
-  .tools span {
+  .track li:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .track span {
     color: var(--accent);
     margin-left: 0.4rem;
     font-weight: 600;
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      mask-image: none;
+    }
+
+    .track {
+      flex-wrap: wrap;
+      width: auto;
+      animation: none;
+      row-gap: 0.6rem;
+    }
+
+    .dup {
+      display: none;
+    }
   }
 
   .hint {
