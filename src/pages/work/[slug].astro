@@ -66,10 +66,12 @@ const toc = [
     </div>
   </header>
 
-  <figure class="hero-shot" data-reveal>
-    <img src={project.image} alt={project.imageAlt} width="1400" height="700" decoding="async" />
-    <figcaption>{project.imageAlt}</figcaption>
-  </figure>
+  {project.image && project.imageWhere !== 'results' && (
+    <figure class="hero-shot" data-reveal>
+      <img src={project.image} alt={project.imageAlt} decoding="async" />
+      <figcaption>{project.imageAlt}</figcaption>
+    </figure>
+  )}
 
   <div class="layout">
     <aside class="toc" aria-label="On this page">
@@ -138,6 +140,12 @@ const toc = [
             </li>
           ))}
         </ul>
+        {project.image && project.imageWhere === 'results' && (
+          <figure class="result-shot">
+            <img src={project.image} alt={project.imageAlt} loading="lazy" decoding="async" />
+            <figcaption>{project.imageAlt}</figcaption>
+          </figure>
+        )}
       </section>
 
       <section id="wrong" data-reveal>
@@ -167,15 +175,21 @@ const toc = [
 
   <section id="related" class="related" data-reveal>
     <h2>Related work</h2>
-    <div class="related-grid">
+    <ul class="rows">
       {related.map((r) => (
-        <a class="rel lift" href={`/work/${r.slug}`}>
-          <img src={r.image} alt="" loading="lazy" width="1400" height="700" />
-          <span class="rel-type">{r.type}</span>
-          <strong>{r.title} <span class="arrow">→</span></strong>
-        </a>
+        <li>
+          <a href={`/work/${r.slug}`}>
+            <span class="row-num">{pad(projects.findIndex((x) => x.slug === r.slug) + 1)}</span>
+            <span class="row-main">
+              <strong>{r.title}</strong>
+              <span>{r.type}</span>
+            </span>
+            <span class="row-stat">{r.stats[0].value}</span>
+            <span class="arrow">→</span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 
   <nav class="pager" aria-label="More projects">
@@ -265,6 +279,19 @@ const toc = [
     height: auto;
     border-radius: 14px;
     border: 1px solid var(--border);
+  }
+
+  .result-shot {
+    margin: 1.5rem 0 0;
+  }
+
+  .result-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
   }
 
   figcaption {
@@ -476,41 +503,54 @@ const toc = [
     border-top: 1px solid var(--border);
   }
 
-  .related-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
   }
 
-  .rel {
+  .rows a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--d-fast) var(--ease-out);
+  }
+
+  .rows a:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .row-num {
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row-main {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0.8rem;
-    text-decoration: none;
-    color: var(--text);
   }
 
-  .rel:hover {
-    border-color: var(--accent);
-    color: var(--text);
+  .row-main span {
+    color: var(--muted);
+    font-size: 0.85rem;
   }
 
-  .rel img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: top left;
-    border-radius: 8px;
-    margin-bottom: 0.4rem;
-  }
-
-  .rel-type {
+  .row-stat {
     color: var(--accent);
-    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .rows .arrow {
+    color: var(--muted);
   }
 
   .pager {

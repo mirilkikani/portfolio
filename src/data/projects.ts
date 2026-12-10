@@ -32,8 +32,9 @@ export interface Project {
   slug: string;
   group: GroupId;
   hook: string;
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
+  imageWhere?: "top" | "results";
   title: string;
   type: string;
   summary: string;
@@ -57,8 +58,6 @@ export const projects: Project[] = [
     slug: "ask-the-rules",
     group: "live",
     hook: "Can a free RAG app cite the right page, in English and German?",
-    image: "/projects/ask-the-rules.webp",
-    imageAlt: "Ask the rules app: question box, example buttons and an answer card",
     title: "Ask the rules",
     type: "RAG · LLM evaluation",
     summary:
@@ -291,6 +290,7 @@ export const projects: Project[] = [
     group: "analysis",
     hook: "Which customers bring the money, and do they come back?",
     image: "/projects/online-retail-analysis.webp",
+    imageWhere: "results",
     imageAlt: "Bar chart: share of customers vs share of revenue per RFM segment",
     title: "Online Retail Analysis",
     type: "SQL · customer segmentation",
