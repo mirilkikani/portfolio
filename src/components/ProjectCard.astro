@@ -34,8 +34,8 @@ const { project: p } = Astro.props;
 
 <style>
   .card {
-    background: var(--navy-800);
-    border: 1px solid var(--navy-700);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.4rem;
     display: flex;
@@ -43,11 +43,11 @@ const { project: p } = Astro.props;
   }
 
   .card:hover {
-    border-color: var(--teal);
+    border-color: var(--accent);
   }
 
   .type {
-    color: var(--teal);
+    color: var(--accent);
     font-size: 0.85rem;
     margin: 0;
   }
@@ -77,7 +77,7 @@ const { project: p } = Astro.props;
   .stats strong {
     display: block;
     font-size: 1.4rem;
-    color: var(--teal);
+    color: var(--accent);
     line-height: 1.1;
   }
 

@@ -113,15 +113,15 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
   }
 
   .facts li {
-    background: var(--navy-800);
-    border: 1px solid var(--navy-700);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1rem;
   }
 
   .facts span {
     display: block;
-    color: var(--teal);
+    color: var(--accent);
     font-size: 0.85rem;
   }
 
@@ -144,8 +144,8 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
   }
 
   .cv {
-    background: var(--navy-800);
-    border: 1px solid var(--navy-700);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.5rem;
   }
@@ -164,20 +164,20 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
   .btn {
     display: inline-block;
     padding: 0.6rem 1.2rem;
-    border: 1px solid var(--teal);
+    border: 1px solid var(--accent);
     border-radius: 8px;
-    color: var(--teal);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
   }
 
   .btn:hover {
-    background: var(--navy-700);
+    background: var(--border);
   }
 
   .btn.primary {
-    background: var(--teal);
-    color: var(--navy-900);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .mail {
@@ -191,7 +191,7 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
 
   .copy {
     background: transparent;
-    border: 1px solid var(--navy-700);
+    border: 1px solid var(--border);
     border-radius: 6px;
     color: var(--text);
     padding: 0.3rem 0.7rem;
@@ -201,11 +201,11 @@ const cvMail = `mailto:${email}?subject=${encodeURIComponent('CV request from yo
   }
 
   .copy:hover {
-    border-color: var(--teal);
+    border-color: var(--accent);
   }
 
   .copied {
-    color: var(--teal);
+    color: var(--accent);
     font-size: 0.85rem;
   }
 </style>

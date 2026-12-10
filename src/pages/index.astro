@@ -4,26 +4,87 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
-const email = 'mirilkikani@gmail.com';
+
+// Hero numbers: the first stat of these four projects (so the numbers live in one place).
+const heroSlugs = ['ask-the-rules', 'conflict-news-radar', 'online-retail-analysis', 'ai-email-triage'];
+const heroStats = heroSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p) => p !== undefined)
+  .map((p) => ({ ...p.stats[0], title: p.title, slug: p.slug }));
+
+// Tool strip: count how many projects use each tool.
+const counts = new Map<string, number>();
+for (const p of projects) {
+  for (const tool of p.tools) {
+    counts.set(tool, (counts.get(tool) ?? 0) + 1);
+  }
+}
+const topTools = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 14);
+
+const paths = [
+  { q: 'Hiring a working student?', text: 'Role, hours, start date and my CV.', href: '/hiring', cta: 'Hiring details' },
+  { q: 'Want to see what I built?', text: 'Five case studies with real numbers.', href: '/work', cta: 'See the work' },
+  { q: 'Checking the code?', text: 'Repos with tests, READMEs and pull requests.', href: 'https://github.com/mirilkikani', cta: 'Open GitHub', external: true },
+  { q: 'Who is Miril?', text: 'My path from India to Essen, skills and languages.', href: '/about', cta: 'About me' },
+];
 ---
 
 <BaseLayout title="Miril Kikani - Data Analyst">
   <section class="hero">
-    <p class="eyebrow">Data Analyst · M.Sc. student at FOM Essen</p>
-    <h1>Miril Kikani</h1>
-    <p class="pitch">
-      I turn messy data into clear answers with Python, SQL and Power BI, and I build AI tools
-      whose quality I measure.
+    <p class="eyebrow">Data analyst · M.Sc. student at FOM Essen · open to Werkstudent roles</p>
+    <h1>From raw data to a <span class="mark">decision</span>, with the numbers to prove it.</h1>
+    <p class="bio">
+      I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
+      Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
+      reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
+      right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
+      Every project shows its numbers and what went wrong.
     </p>
     <div class="buttons">
-      <a class="btn primary" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
-      <a class="btn" href="https://github.com/mirilkikani" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="https://www.linkedin.com/in/mirilkikani" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="/hiring#cv">Email</a>
+      <a class="btn primary" href="/work">See the work</a>
+      <a class="btn" href="/hiring#cv">Get in touch</a>
+      <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
+    </div>
+
+    <ul class="metrics">
+      {heroStats.map((s) => (
+        <li>
+          <a href={`/work/${s.slug}`}>
+            <strong>{s.value}</strong>
+            <span class="label">{s.label}</span>
+            <span class="from">{s.title} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Tools I use</h2>
+    <ul class="tools">
+      {topTools.map(([tool, n]) => (
+        <li>{tool}<span>×{n}</span></li>
+      ))}
+    </ul>
+    <p class="hint">×n = number of projects that use the tool.</p>
+  </section>
+
+  <section class="block">
+    <h2>What brings you here?</h2>
+    <div class="paths">
+      {paths.map((p) => (
+        <a class="path" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
+          <strong>{p.q}</strong>
+          <span>{p.text}</span>
+          <em>{p.cta} →</em>
+        </a>
+      ))}
     </div>
   </section>
 
-  <section>
+  <section class="block">
     <h2>Featured projects</h2>
     <div class="grid">
       {featured.map((p) => <ProjectCard project={p} />)}
@@ -34,24 +95,30 @@ const email = 'mirilkikani@gmail.com';
 
 <style>
   .hero {
-    padding: 1rem 0 3rem;
+    padding: 1rem 0 1rem;
   }
 
   .eyebrow {
-    color: var(--teal);
+    color: var(--accent);
     font-weight: 600;
+    font-size: 0.9rem;
     margin: 0;
   }
 
   .hero h1 {
-    font-size: clamp(2.2rem, 6vw, 3.4rem);
-    margin: 0.3rem 0 0.8rem;
+    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    max-width: 900px;
+    margin: 0.5rem 0 1rem;
   }
 
-  .pitch {
-    font-size: 1.2rem;
+  .mark {
+    color: var(--accent);
+  }
+
+  .bio {
+    font-size: 1.1rem;
     color: var(--muted);
-    max-width: 640px;
+    max-width: 720px;
     margin: 0 0 1.75rem;
   }
 
@@ -64,28 +131,141 @@ const email = 'mirilkikani@gmail.com';
   .btn {
     display: inline-block;
     padding: 0.6rem 1.2rem;
-    border: 1px solid var(--teal);
+    border: 1px solid var(--accent);
     border-radius: 8px;
-    color: var(--teal);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
   }
 
   .btn:hover {
-    background: var(--navy-700);
+    background: var(--surface);
   }
 
   .btn.primary {
-    background: var(--teal);
-    color: var(--navy-900);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .btn.primary:hover {
-    background: var(--teal-light);
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  .metrics {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .metrics a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+    text-decoration: none;
+  }
+
+  .metrics a:hover {
+    border-color: var(--accent);
+  }
+
+  .metrics strong {
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .metrics .label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.3rem 0 0.75rem;
+  }
+
+  .metrics .from {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .block {
+    margin-top: 4rem;
   }
 
   h2 {
     margin: 0 0 1.25rem;
+  }
+
+  .tools {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tools li {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  .tools span {
+    color: var(--accent);
+    margin-left: 0.4rem;
+    font-weight: 600;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0.75rem 0 0;
+  }
+
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .path {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .path:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .path span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .path em {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   .grid {
