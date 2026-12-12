@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+
+const featured = projects.filter((p) => p.featured);
+---
+
+<BaseLayout title="Page not found - Miril Kikani" description="This page does not exist.">
+  <section class="nf" data-reveal>
+    <p class="code">404</p>
+    <h1>This page doesn't exist.</h1>
+    <p class="lead">
+      The link may be old or have a typo. Here is where you probably wanted to go, or press
+      <kbd>Ctrl K</kbd> to search.
+    </p>
+    <div class="buttons">
+      <a class="btn primary" href="/">Go to Home</a>
+      <a class="btn" href="/work">See all projects</a>
+      <a class="btn" href="/contact">Contact</a>
+    </div>
+
+    <p class="label">Popular projects</p>
+    <ul class="rows">
+      {featured.map((p) => (
+        <li>
+          <a href={`/work/${p.slug}`}>
+            <span>{p.title}</span>
+            <strong>{p.stats[0].value}</strong>
+            <em>→</em>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    max-width: 680px;
+    padding: 2rem 0;
+  }
+
+  .code {
+    margin: 0;
+    font-size: clamp(4rem, 14vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-text);
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    margin: 0.5rem 0 0.8rem;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin: 0 0 1.6rem;
+  }
+
+  kbd {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent-text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .btn:hover {
+    background: var(--surface);
+  }
+
+  .btn.primary {
+    background: var(--btn-bg);
+    border-color: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .label {
+    margin: 3rem 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .rows a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .rows a:hover {
+    background: var(--surface);
+  }
+
+  .rows span {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .rows strong {
+    color: var(--text);
+  }
+
+  .rows em {
+    font-style: normal;
+    color: var(--muted);
+  }
+</style>

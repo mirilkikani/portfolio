@@ -29,6 +29,24 @@ const links = [
 const year = new Date().getFullYear();
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
+
+// Structured data for Google on the Home page: who this site is about.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Miril Kikani',
+  url: new URL('/', Astro.site).href,
+  image: ogImage.href,
+  jobTitle: 'Analytics, BI and LLM apps',
+  description: 'M.Sc. student in Big Data & Business Analytics at FOM Essen, open to Werkstudent roles and internships.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Essen', addressCountry: 'DE' },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'FOM University of Applied Sciences' },
+    { '@type': 'CollegeOrUniversity', name: 'Veer Narmad South Gujarat University' },
+  ],
+  knowsAbout: ['SQL', 'Python', 'Power BI', 'Data analysis', 'Business intelligence', 'NLP', 'Retrieval-augmented generation'],
+  sameAs: ['https://github.com/mirilkikani', 'https://www.linkedin.com/in/mirilkikani'],
+};
 ---
 
 <!doctype html>
@@ -51,6 +69,8 @@ const ogImage = new URL('/og.png', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f6f1e8" />
     <Analytics />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <script is:inline>
       // Apply the saved theme before the page is drawn, so it does not flash.
       document.documentElement.classList.add('js');
