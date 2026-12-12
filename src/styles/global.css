@@ -6,9 +6,10 @@
   --border: #e3dacb;
   --text: #1f1b16;
   --muted: #5e564b;
-  --accent: #b04a22;
+  --accent: #e07a4f;
+  --accent-text: #b04a22;
   --accent-hover: #8f3a1a;
-  --on-accent: #ffffff;
+  --on-accent: #1f1b16;
   --btn-bg: #1f1b16;
   --btn-fg: #f6f1e8;
   --btn-bg-hover: #3a332b;
@@ -21,17 +22,18 @@
 /* Warm dark theme, switched on by the button in the header */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #1a1714;
-  --surface: #23201c;
-  --border: #36312b;
-  --text: #efe7da;
-  --muted: #a99f91;
+  --bg: #181716;
+  --surface: #222120;
+  --border: #33312e;
+  --text: #ece6dc;
+  --muted: #a39d94;
   --accent: #e07a4f;
-  --accent-hover: #eb9472;
-  --on-accent: #1a1714;
-  --btn-bg: #efe7da;
-  --btn-fg: #1a1714;
-  --btn-bg-hover: #d9cfbf;
+  --accent-text: #ec916a;
+  --accent-hover: #f4ad8c;
+  --on-accent: #181716;
+  --btn-bg: #ece6dc;
+  --btn-fg: #181716;
+  --btn-bg-hover: #d6cfc4;
   --shadow: rgba(0, 0, 0, 0.5);
 }
 
@@ -52,7 +54,7 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 a:hover {
@@ -112,7 +114,7 @@ a {
 }
 
 .logo span {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nav-right {
@@ -137,7 +139,7 @@ a {
 
 .nav ul a:hover,
 .nav ul a[aria-current='page'] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .theme-toggle {
@@ -193,7 +195,7 @@ main {
 }
 
 .footer-row a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Phones */
