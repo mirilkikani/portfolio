@@ -1,0 +1,357 @@
+---
+// Quick menu: press Ctrl+K (or Cmd+K, or /) to jump to any page, project or tool.
+import { projects } from '../data/projects';
+
+type Item = { group: string; label: string; hint: string; href?: string; action?: string; external?: boolean };
+
+const pages: Item[] = [
+  { group: 'Pages', label: 'Home', hint: 'Start page', href: '/' },
+  { group: 'Pages', label: 'Work', hint: `All ${projects.length} projects`, href: '/work' },
+  { group: 'Pages', label: 'Stack', hint: 'Tools and how often I use them', href: '/stack' },
+  { group: 'Pages', label: 'About', hint: 'Path, how I work, FAQ', href: '/about' },
+  { group: 'Pages', label: 'Hiring', hint: 'Role, hours, start date, CV', href: '/hiring' },
+  { group: 'Pages', label: 'Contact', hint: 'Email and profiles', href: '/contact' },
+  { group: 'Pages', label: 'Datenschutz', hint: 'Privacy policy', href: '/datenschutz' },
+];
+
+const projectItems: Item[] = projects.map((p) => ({
+  group: 'Projects',
+  label: p.title,
+  hint: `${p.type} · ${p.stats[0].value} ${p.stats[0].label}`,
+  href: `/work/${p.slug}`,
+}));
+
+const toolMap = new Map<string, typeof projects>();
+for (const p of projects) {
+  for (const t of p.tools) {
+    if (!toolMap.has(t)) toolMap.set(t, []);
+    toolMap.get(t)!.push(p);
+  }
+}
+const toolItems: Item[] = [...toolMap.entries()]
+  .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+  .map(([t, used]) => ({
+    group: 'Tools',
+    label: t,
+    hint: used.length === 1 ? `Used in ${used[0].title}` : `Used in ${used.length} projects`,
+    href: used.length === 1 ? `/work/${used[0].slug}` : '/stack',
+  }));
+
+const actions: Item[] = [
+  { group: 'Actions', label: 'Download CV', hint: 'PDF, one page', href: '/cv/Miril_Kikani_CV.pdf' },
+  { group: 'Actions', label: 'Copy email address', hint: 'mirilkikani@gmail.com', action: 'copy-email' },
+  { group: 'Actions', label: 'Switch light / dark theme', hint: 'Changes the colours', action: 'theme' },
+  { group: 'Actions', label: 'Open GitHub', hint: 'github.com/mirilkikani', href: 'https://github.com/mirilkikani', external: true },
+  { group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com/in/mirilkikani', href: 'https://www.linkedin.com/in/mirilkikani', external: true },
+];
+
+const items = [...pages, ...projectItems, ...actions, ...toolItems];
+---
+
+<button type="button" class="cmd-open" aria-label="Open quick menu (Ctrl+K)" aria-haspopup="dialog">
+  <span class="cmd-icon" aria-hidden="true">⌕</span>
+  <span class="cmd-text">Search</span>
+  <kbd>Ctrl K</kbd>
+</button>
+
+<dialog class="cmd" aria-label="Quick menu">
+  <div class="cmd-box">
+    <input
+      class="cmd-input"
+      type="text"
+      placeholder="Jump to a page, project or tool…"
+      aria-label="Search"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <ul class="cmd-list" role="listbox">
+      {items.map((it) => (
+        <li
+          role="option"
+          class="cmd-item"
+          data-group={it.group}
+          data-text={`${it.label} ${it.hint} ${it.group}`.toLowerCase()}
+          data-href={it.href}
+          data-action={it.action}
+          data-external={it.external ? '1' : undefined}
+        >
+          <span class="cmd-label">{it.label}</span>
+          <span class="cmd-hint">{it.hint}</span>
+          <span class="cmd-group">{it.group}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="cmd-empty" hidden>Nothing found. Try "python" or "dashboard".</p>
+    <p class="cmd-foot"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
+  </div>
+</dialog>
+
+<script>
+  const openBtn = document.querySelector<HTMLButtonElement>('.cmd-open');
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.cmd');
+  const input = dialog?.querySelector<HTMLInputElement>('.cmd-input');
+  const all = [...(dialog?.querySelectorAll<HTMLLIElement>('.cmd-item') ?? [])];
+  const empty = dialog?.querySelector<HTMLElement>('.cmd-empty');
+  let shown: HTMLLIElement[] = [];
+  let active = 0;
+
+  function filter() {
+    const q = (input?.value ?? '').trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    shown = [];
+    for (const li of all) {
+      const text = li.dataset.text ?? '';
+      // With no search text, hide tools so the list stays short.
+      const ok = words.length === 0 ? li.dataset.group !== 'Tools' : words.every((w) => text.includes(w));
+      li.hidden = !ok;
+      if (ok) shown.push(li);
+    }
+    if (empty) empty.hidden = shown.length > 0;
+    setActive(0);
+  }
+
+  function setActive(i: number) {
+    shown.forEach((li) => li.classList.remove('active'));
+    if (shown.length === 0) return;
+    active = (i + shown.length) % shown.length;
+    const li = shown[active];
+    li.classList.add('active');
+    li.scrollIntoView({ block: 'nearest' });
+  }
+
+  function open() {
+    if (!dialog || dialog.open) return;
+    if (input) input.value = '';
+    filter();
+    dialog.showModal();
+    input?.focus();
+  }
+
+  function close() {
+    dialog?.close();
+  }
+
+  async function run(li: HTMLLIElement) {
+    const action = li.dataset.action;
+    if (action === 'theme') {
+      close();
+      document.querySelector<HTMLButtonElement>('.theme-toggle')?.click();
+      return;
+    }
+    if (action === 'copy-email') {
+      try {
+        await navigator.clipboard.writeText('mirilkikani@gmail.com');
+        const hint = li.querySelector('.cmd-hint');
+        if (hint) hint.textContent = 'Copied!';
+        setTimeout(close, 600);
+      } catch {
+        close();
+      }
+      return;
+    }
+    const href = li.dataset.href;
+    if (!href) return;
+    close();
+    if (li.dataset.external) {
+      window.open(href, '_blank', 'noopener');
+    } else {
+      window.location.href = href;
+    }
+  }
+
+  openBtn?.addEventListener('click', open);
+  input?.addEventListener('input', filter);
+
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog?.open) close();
+      else open();
+    } else if (e.key === '/' && !typing && !dialog?.open) {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive(active + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(active - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (shown[active]) run(shown[active]);
+    }
+  });
+
+  all.forEach((li) => {
+    li.addEventListener('click', () => run(li));
+    li.addEventListener('mousemove', () => {
+      const i = shown.indexOf(li);
+      if (i >= 0 && i !== active) setActive(i);
+    });
+  });
+
+  // Click on the dark background closes the menu.
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) close();
+  });
+</script>
+
+<style>
+  .cmd-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.2rem;
+    padding: 0 0.6rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      border-color var(--d-fast) var(--ease-out),
+      color var(--d-fast) var(--ease-out);
+  }
+
+  .cmd-open:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .cmd-icon {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  kbd {
+    font: inherit;
+    font-size: 0.72rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .cmd {
+    width: min(640px, calc(100vw - 2rem));
+    max-height: min(70vh, 560px);
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 30px 80px -30px var(--shadow);
+  }
+
+  .cmd[open] {
+    animation: cmd-in 200ms var(--ease-out);
+  }
+
+  .cmd::backdrop {
+    background: rgba(31, 27, 22, 0.35);
+    backdrop-filter: blur(3px);
+  }
+
+  @keyframes cmd-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+
+  .cmd-box {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+
+  .cmd-input {
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 1rem 1.2rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    outline: none;
+  }
+
+  .cmd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    overflow-y: auto;
+  }
+
+  .cmd-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .cmd-item[hidden] {
+    display: none;
+  }
+
+  .cmd-item.active {
+    background: var(--bg);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .cmd-label {
+    font-weight: 600;
+  }
+
+  .cmd-hint {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .cmd-group {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .cmd-empty {
+    margin: 0;
+    padding: 1.2rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .cmd-foot {
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .cmd-foot kbd {
+    margin-right: 0.2rem;
+  }
+
+  @media (max-width: 600px) {
+    .cmd-text,
+    .cmd-open kbd {
+      display: none;
+    }
+  }
+</style>

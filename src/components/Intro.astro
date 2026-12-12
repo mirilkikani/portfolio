@@ -10,7 +10,9 @@
     try {
       var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var seen = sessionStorage.getItem('introSeen') === '1';
-      if (!calm && !seen) {
+      // Add ?intro to the address to force the intro (for testing).
+      var force = /[?&]intro\b/.test(window.location.search);
+      if (force || (!calm && !seen)) {
         document.documentElement.classList.add('intro-on');
         sessionStorage.setItem('introSeen', '1');
       }

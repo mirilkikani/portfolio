@@ -152,7 +152,7 @@ const paths = [
 
   .mark {
     position: relative;
-    color: var(--accent);
+    color: var(--text);
     white-space: nowrap;
   }
 
@@ -211,13 +211,14 @@ const paths = [
   }
 
   .btn.primary {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--btn-bg);
+    border-color: var(--btn-bg);
+    color: var(--btn-fg);
   }
 
   .btn.primary:hover {
-    background: var(--accent-hover);
-    color: var(--on-accent);
+    background: var(--btn-bg-hover);
+    color: var(--btn-fg);
   }
 
   .metrics {
@@ -245,6 +246,7 @@ const paths = [
   }
 
   .metrics strong {
+    font-family: var(--font-head);
     font-size: 2rem;
     color: var(--text);
     line-height: 1.1;

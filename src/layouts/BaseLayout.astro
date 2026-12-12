@@ -1,6 +1,9 @@
 ---
 import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import CommandMenu from '../components/CommandMenu.astro';
 
 interface Props {
   title: string;
@@ -44,13 +47,14 @@ const ogImage = new URL('/og.png', Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#111315" />
+    <meta name="theme-color" content="#f6f1e8" />
+    <Analytics />
     <script is:inline>
       // Apply the saved theme before the page is drawn, so it does not flash.
       document.documentElement.classList.add('js');
       try {
-        if (localStorage.getItem('theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
         }
       } catch (e) {}
     </script>
@@ -72,7 +76,8 @@ const ogImage = new URL('/og.png', Astro.site);
               );
             })}
           </ul>
-          <button class="theme-toggle" type="button" aria-label="Switch to light theme">☀</button>
+          <CommandMenu />
+          <button class="theme-toggle" type="button" aria-label="Switch to dark theme">☾</button>
         </div>
       </nav>
     </header>
@@ -98,23 +103,29 @@ const ogImage = new URL('/og.png', Astro.site);
       const root = document.documentElement;
 
       function show() {
-        const light = root.dataset.theme === 'light';
+        const dark = root.dataset.theme === 'dark';
         if (!toggle) return;
-        toggle.textContent = light ? '☾' : '☀';
-        toggle.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+        toggle.textContent = dark ? '☀' : '☾';
+        toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
       }
 
       toggle?.addEventListener('click', () => {
-        const light = root.dataset.theme !== 'light';
-        if (light) {
-          root.dataset.theme = 'light';
+        const dark = root.dataset.theme !== 'dark';
+        if (dark) {
+          root.dataset.theme = 'dark';
         } else {
           delete root.dataset.theme;
         }
         try {
-          localStorage.setItem('theme', light ? 'light' : 'dark');
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
         } catch (e) {}
         show();
+        toggle.classList.remove('spin');
+        void toggle.offsetWidth;
+        toggle.classList.add('spin');
+      });
+
+      show();
         toggle.classList.remove('spin');
         void toggle.offsetWidth;
         toggle.classList.add('spin');
