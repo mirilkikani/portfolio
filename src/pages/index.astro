@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Intro from '../components/Intro.astro';
+import LiveRadar from '../components/LiveRadar.astro';
 import { projects, groups } from '../data/projects';
 
 
@@ -126,6 +127,8 @@ const paths = [
     })}
     <p class="all"><a href="/work">All {projects.length} projects in one list <span class="arrow">→</span></a></p>
   </section>
+
+  <LiveRadar />
 
   <section class="now" data-reveal>
     <p class="now-label">Status</p>

@@ -1,0 +1,411 @@
+---
+// "Query my portfolio with SQL": a real SQLite engine (sql.js, WebAssembly) that runs in the
+// browser. It is loaded only when the visitor opens the console, so the page stays fast.
+import { projects, groups } from '../data/projects';
+
+const groupTitle = (id: string) => groups.find((g) => g.id === id)?.title ?? id;
+
+// The data that goes into the database, built from projects.ts at build time.
+const data = {
+  projects: projects.map((p, i) => ({
+    id: i + 1,
+    title: p.title,
+    category: groupTitle(p.group),
+    type: p.type,
+    key_result: `${p.stats[0].value} ${p.stats[0].label}`,
+    live: p.demo ? 1 : 0,
+    tools_count: p.tools.length,
+    url: `/work/${p.slug}`,
+  })),
+  tools: projects.flatMap((p, i) => p.tools.map((t) => ({ project_id: i + 1, tool: t }))),
+  results: projects.flatMap((p, i) =>
+    (p.caseStudy?.results ?? p.stats).map((r) => ({ project_id: i + 1, value: r.value, label: r.label })),
+  ),
+};
+
+const examples = [
+  { label: 'Live apps', sql: 'SELECT title, key_result\nFROM projects\nWHERE live = 1;' },
+  {
+    label: 'Most used tools',
+    sql: 'SELECT tool, COUNT(*) AS projects\nFROM tools\nGROUP BY tool\nORDER BY projects DESC, tool\nLIMIT 8;',
+  },
+  {
+    label: 'Projects using Python',
+    sql: "SELECT p.title, p.category\nFROM projects p\nJOIN tools t ON t.project_id = p.id\nWHERE t.tool = 'Python';",
+  },
+  {
+    label: 'Results of one project',
+    sql: "SELECT r.value, r.label\nFROM results r\nJOIN projects p ON p.id = r.project_id\nWHERE p.title = 'Ask the rules';",
+  },
+  { label: 'Projects per category', sql: 'SELECT category, COUNT(*) AS n\nFROM projects\nGROUP BY category\nORDER BY n DESC;' },
+];
+---
+
+<section class="sqlc" data-reveal>
+  <details class="sqlc-box">
+    <summary>
+      <span class="sqlc-tag">SQL</span>
+      <span class="sqlc-title">Query my portfolio with SQL</span>
+      <span class="sqlc-sub">A real SQLite database in your browser. Try it.</span>
+    </summary>
+
+    <div class="sqlc-body">
+      <p class="sqlc-schema">
+        Tables: <code>projects</code>(id, title, category, type, key_result, live, tools_count, url) ·
+        <code>tools</code>(project_id, tool) · <code>results</code>(project_id, value, label)
+      </p>
+
+      <div class="sqlc-examples">
+        {examples.map((e) => (
+          <button type="button" class="sqlc-ex" data-sql={e.sql}>{e.label}</button>
+        ))}
+      </div>
+
+      <label class="sr" for="sqlc-input">SQL query</label>
+      <textarea id="sqlc-input" class="sqlc-input" rows="5" spellcheck="false">{examples[0].sql}</textarea>
+
+      <div class="sqlc-actions">
+        <button type="button" class="sqlc-run">Run query ▶</button>
+        <span class="sqlc-help">Ctrl + Enter to run · only SELECT</span>
+        <span class="sqlc-status" aria-live="polite"></span>
+      </div>
+
+      <div class="sqlc-out" aria-live="polite"></div>
+    </div>
+  </details>
+  <script type="application/json" id="sqlc-data" set:html={JSON.stringify(data)} />
+</section>
+
+<script>
+  type Row = Record<string, string | number>;
+  type SqlJs = {
+    Database: new () => {
+      run: (sql: string, params?: unknown[]) => void;
+      exec: (sql: string) => { columns: string[]; values: (string | number | null)[][] }[];
+    };
+  };
+
+  const box = document.querySelector<HTMLDetailsElement>('.sqlc-box');
+  const input = document.querySelector<HTMLTextAreaElement>('.sqlc-input');
+  const runBtn = document.querySelector<HTMLButtonElement>('.sqlc-run');
+  const status = document.querySelector<HTMLElement>('.sqlc-status');
+  const out = document.querySelector<HTMLElement>('.sqlc-out');
+  let db: InstanceType<SqlJs['Database']> | null = null;
+  let loading: Promise<void> | null = null;
+
+  function loadScript(src: string) {
+    return new Promise<void>((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Could not load the SQL engine.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function init() {
+    if (db) return;
+    if (!loading) {
+      loading = (async () => {
+        if (status) status.textContent = 'Loading SQLite…';
+        await loadScript('/sql/sql-wasm.js');
+        const initSqlJs = (window as unknown as { initSqlJs: (c: object) => Promise<SqlJs> }).initSqlJs;
+        const SQL = await initSqlJs({ locateFile: (f: string) => `/sql/${f}` });
+        const data = JSON.parse(document.getElementById('sqlc-data')?.textContent ?? '{}');
+        db = new SQL.Database();
+        db.exec(`CREATE TABLE projects (id INTEGER PRIMARY KEY, title TEXT, category TEXT, type TEXT,
+                key_result TEXT, live INTEGER, tools_count INTEGER, url TEXT);
+                CREATE TABLE tools (project_id INTEGER, tool TEXT);
+                CREATE TABLE results (project_id INTEGER, value TEXT, label TEXT);`);
+        for (const p of data.projects as Row[]) {
+          db.run('INSERT INTO projects VALUES (?,?,?,?,?,?,?,?)', [
+            p.id, p.title, p.category, p.type, p.key_result, p.live, p.tools_count, p.url,
+          ]);
+        }
+        for (const t of data.tools as Row[]) db.run('INSERT INTO tools VALUES (?,?)', [t.project_id, t.tool]);
+        for (const r of data.results as Row[]) db.run('INSERT INTO results VALUES (?,?,?)', [r.project_id, r.value, r.label]);
+        if (status) status.textContent = 'Ready';
+      })();
+    }
+    await loading;
+  }
+
+  function show(columns: string[], values: (string | number | null)[][], ms: number) {
+    if (!out) return;
+    out.textContent = '';
+    const table = document.createElement('table');
+    const head = table.createTHead().insertRow();
+    columns.forEach((c) => {
+      const th = document.createElement('th');
+      th.textContent = c;
+      head.appendChild(th);
+    });
+    const body = table.createTBody();
+    values.forEach((row) => {
+      const tr = body.insertRow();
+      row.forEach((v) => {
+        const td = tr.insertCell();
+        td.textContent = v === null ? 'NULL' : String(v);
+      });
+    });
+    const wrap = document.createElement('div');
+    wrap.className = 'sqlc-tablewrap';
+    wrap.appendChild(table);
+    out.appendChild(wrap);
+    const meta = document.createElement('p');
+    meta.className = 'sqlc-meta';
+    meta.textContent = `${values.length} row${values.length === 1 ? '' : 's'} · ${ms.toFixed(1)} ms`;
+    out.appendChild(meta);
+  }
+
+  function error(msg: string) {
+    if (!out) return;
+    out.textContent = '';
+    const p = document.createElement('p');
+    p.className = 'sqlc-error';
+    p.textContent = msg;
+    out.appendChild(p);
+  }
+
+  async function run() {
+    const sql = (input?.value ?? '').trim();
+    if (!/^(select|with)\b/i.test(sql)) {
+      error('Only SELECT queries, please. This database is read-only for fun.');
+      return;
+    }
+    try {
+      await init();
+      const t0 = performance.now();
+      const res = db!.exec(sql);
+      const ms = performance.now() - t0;
+      if (res.length === 0) {
+        show(['result'], [], ms);
+      } else {
+        show(res[0].columns, res[0].values, ms);
+      }
+    } catch (e) {
+      error(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  box?.addEventListener('toggle', () => {
+    if (box.open) init().then(run).catch((e) => error(e.message));
+  });
+  runBtn?.addEventListener('click', run);
+  input?.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      run();
+    }
+  });
+  document.querySelectorAll<HTMLButtonElement>('.sqlc-ex').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (input) input.value = b.dataset.sql ?? '';
+      run();
+    }),
+  );
+</script>
+
+<style>
+  .sqlc {
+    margin-top: 3.5rem;
+  }
+
+  .sqlc-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.25rem 0.9rem;
+    padding: 1.1rem 1.3rem;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-size: 1.4rem;
+    color: var(--accent-text);
+    transition: transform var(--d-norm) var(--ease-out);
+  }
+
+  .sqlc-box[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .sqlc-tag {
+    grid-row: 1 / span 2;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 7px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .sqlc-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .sqlc-sub {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .sqlc-body {
+    padding: 0 1.3rem 1.3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sqlc-schema {
+    margin: 1rem 0 0.8rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  code,
+  .sqlc-input,
+  .sqlc-out table {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  code {
+    color: var(--text);
+  }
+
+  .sqlc-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .sqlc-ex {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .sqlc-ex:hover {
+    border-color: var(--accent);
+  }
+
+  .sqlc-input {
+    width: 100%;
+    resize: vertical;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .sqlc-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .sqlc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.7rem 0 1rem;
+  }
+
+  .sqlc-run {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    cursor: pointer;
+  }
+
+  .sqlc-run:hover {
+    background: var(--btn-bg-hover);
+  }
+
+  .sqlc-help,
+  .sqlc-status {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .sqlc-status {
+    margin-left: auto;
+  }
+
+  .sqlc-out :global(.sqlc-tablewrap) {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+
+  .sqlc-out :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .sqlc-out :global(th) {
+    text-align: left;
+    padding: 0.55rem 0.8rem;
+    border-bottom: 2px solid var(--text);
+    white-space: nowrap;
+  }
+
+  .sqlc-out :global(td) {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sqlc-out :global(.sqlc-meta) {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .sqlc-out :global(.sqlc-error) {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.85rem;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+</style>
