@@ -55,7 +55,7 @@ const nice = latest
     <h2>Conflict News Radar, latest day</h2>
     <p class="r-sub">
       {latest
-        ? `Updated automatically from my radar's daily pipeline. Data for ${nice}${globalHeadlines ? `, ${globalHeadlines} headlines` : ''}.`
+        ? `From my radar's daily pipeline. Latest data: ${nice}${globalHeadlines ? `, ${globalHeadlines} headlines` : ''}.`
         : 'The radar updates itself every morning with GitHub Actions.'}
     </p>
   </div>
@@ -75,7 +75,7 @@ const nice = latest
 
   <p class="r-foot">
     {globalIndex !== null && <span>Global index {globalIndex.toFixed(1)} · </span>}
-    Severity points per 100 headlines. Measures news coverage, not real events.
+    Severity points per 100 headlines. Measures news coverage, not real events.{' '}
     <a href="/work/conflict-news-radar">How it works <span class="arrow">→</span></a>
     · <a href="https://conflict-news-radar.streamlit.app/" target="_blank" rel="noopener">Open the dashboard ↗</a>
   </p>

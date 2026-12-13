@@ -1,43 +1,71 @@
-# Astro Starter Kit: Minimal
+# mirilkikani.com
 
-```sh
-npm create astro@latest -- --template minimal
+My portfolio website: **https://www.mirilkikani.com**
+
+**Goal:** show recruiters in under a minute what I can do with data, and let them check every number.
+Each project page has the question, the data, the pipeline, trade-offs, results with real numbers and what went wrong.
+
+![Preview of the home page](public/og.png)
+
+## What is on the site
+
+| Page | What it shows |
+|---|---|
+| Home | Headline, a "data receipt" (raw data → decision, from my Online Retail project), top tools, project groups, live data from Conflict News Radar |
+| Work | 6 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
+| Case studies | Question, data, pipeline, step by step, trade-offs, results, what went wrong, what I learned |
+| Stack | Every tool, counted from the projects, with the projects that use it |
+| About · Hiring · Contact | Path from Surat to Essen, how I work, quick answers, role and availability, CV download |
+
+## How it works
+
+- **One data file drives the site.** `src/data/projects.ts` holds every project, number and tool. The Home page, Work views, Stack page, Ctrl+K search, SQL database and sitemap are all built from it, so a number can never differ between pages.
+- **SQL console:** [sql.js](https://github.com/sql-js/sql.js) (SQLite compiled to WebAssembly, MIT licence). It loads only when a visitor opens the console.
+- **Live radar card:** at build time the site reads the latest results of my [Conflict News Radar](https://github.com/mirilkikani/conflict-news-radar) from its public repo. Visitors' browsers never contact GitHub.
+- **Static site:** Astro builds plain HTML; Vercel deploys every push to `main`.
+
+## Design decisions
+
+- **Paper and ink** colours with a light default and a warm dark mode; one orange accent. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast.
+- **IBM Plex Sans**, self-hosted (no Google Fonts).
+- **Animations** (intro line graph, scroll reveal, count-up numbers) are short, skippable and switched off for visitors who ask their system for reduced motion.
+- **Privacy:** no cookies, no tracking across sites. Visitor counts use cookieless Vercel Web Analytics; details on the [Datenschutz page](https://www.mirilkikani.com/datenschutz). No phone number or address on the site.
+
+## What went wrong
+
+- My first colour scheme (dark navy, then charcoal with bright teal) looked like a generic AI template. I moved to warm paper and ink.
+- A broken edit in the theme script stopped one build. Vercel kept the previous version online, so visitors never saw it; I now check the dev server for errors before every push.
+- An editor saved an old open copy of a file over a newer version. Lesson: close changed files without saving before pulling in new changes.
+- The live radar data stopped at 10 Dec 2026: the radar's daily job runs, but the news API returns no new data to GitHub's servers. The card always shows the date of its data.
+
+## Project structure
+
+```
+src/
+  data/projects.ts        all projects, numbers, tools, case studies
+  layouts/BaseLayout.astro header, footer, theme switch, scripts, SEO tags
+  components/             ProjectCard, Intro, CommandMenu (Ctrl+K), SqlConsole, LiveRadar
+  pages/                  index, work/, stack, about, hiring, contact, datenschutz, 404, sitemap.xml
+  styles/global.css       colours (light/dark), motion
+public/
+  cv/                     web CV (PDF, without phone and photo)
+  projects/               screenshots (WebP)
+  sql/                    sql.js engine
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Run it locally
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Tools
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Astro, TypeScript, CSS, sql.js (SQLite/WebAssembly), Vercel, Vercel Web Analytics, Cloudflare (domain and DNS), Git and GitHub.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Credits
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Project data: my own projects; public datasets are credited on each case study page.
+- sql.js: MIT licence (`public/sql/LICENSE.txt`). IBM Plex Sans and IBM Plex Mono: SIL Open Font License.
