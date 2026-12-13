@@ -36,9 +36,9 @@ const related = [
 const toc = [
   { id: 'question', label: 'The question' },
   { id: 'data', label: 'The data' },
-  { id: 'built', label: 'How it is put together' },
+  { id: 'built', label: 'The pipeline' },
   { id: 'steps', label: 'Step by step' },
-  ...(cs.decisions.length > 0 ? [{ id: 'decisions', label: 'Decisions' }] : []),
+  ...(cs.decisions.length > 0 ? [{ id: 'decisions', label: 'Trade-offs' }] : []),
   { id: 'results', label: 'Results' },
   { id: 'wrong', label: 'What went wrong' },
   ...(cs.learned && cs.learned.length > 0 ? [{ id: 'learned', label: 'What I learned' }] : []),
@@ -95,7 +95,7 @@ const toc = [
       </section>
 
       <section id="built" data-reveal>
-        <h2>How it is put together</h2>
+        <h2>The pipeline</h2>
         <ol class="stages">
           {cs.stages.map((st, i) => (
             <li style={`--delay: ${i * 80}ms`}>
@@ -117,7 +117,7 @@ const toc = [
 
       {cs.decisions.length > 0 && (
         <section id="decisions" data-reveal>
-          <h2>Decisions, and what they cost</h2>
+          <h2>Trade-offs</h2>
           <div class="decisions">
             {cs.decisions.map((d) => (
               <div class="decision">

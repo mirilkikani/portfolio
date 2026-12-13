@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { projects, groups } from '../../data/projects';
 
+const pad = (n: number) => String(n).padStart(2, '0');
 const toolCount = new Set(projects.flatMap((p) => p.tools)).size;
 const liveCount = projects.filter((p) => p.demo).length;
 const numbers = [
@@ -14,6 +15,23 @@ const numbers = [
 const filters = groups
   .map((g) => ({ ...g, n: projects.filter((p) => p.group === g.id).length }))
   .filter((g) => g.n > 0);
+const groupTitle = (id: string) => groups.find((g) => g.id === id)?.title ?? id;
+
+// Skills matrix columns: tools used in 2+ projects, plus a few key single-use tools.
+const counts = new Map<string, number>();
+for (const p of projects) for (const t of p.tools) counts.set(t, (counts.get(t) ?? 0) + 1);
+const keySingles = ['SQL', 'DAX', 'spaCy', 'scikit-learn', 'n8n'];
+const matrixTools = [
+  ...[...counts.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t),
+  ...keySingles.filter((t) => counts.has(t)),
+];
+const short: Record<string, string> = {
+  'Gemini API': 'Gemini',
+  'GitHub Actions': 'GH Actions',
+  'Power BI Desktop': 'Power BI',
+  'Power Query': 'Power Query',
+  'scikit-learn': 'sklearn',
+};
 ---
 
 <BaseLayout
@@ -40,30 +58,101 @@ const filters = groups
     ))}
   </ul>
 
-  <div class="filters" role="group" aria-label="Filter projects" data-reveal>
-    <button type="button" class="chip active" data-filter="all" aria-pressed="true">
-      All <span>{projects.length}</span>
-    </button>
-    {filters.map((g) => (
-      <button type="button" class="chip" data-filter={g.id} aria-pressed="false">
-        {g.title} <span>{g.n}</span>
+  <div class="bar" data-reveal>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" class="chip active" data-filter="all" aria-pressed="true">
+        All <span>{projects.length}</span>
       </button>
-    ))}
+      {filters.map((g) => (
+        <button type="button" class="chip" data-filter={g.id} aria-pressed="false">
+          {g.title} <span>{g.n}</span>
+        </button>
+      ))}
+    </div>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" class="view active" data-view="cards" aria-pressed="true">Cards</button>
+      <button type="button" class="view" data-view="table" aria-pressed="false">Table</button>
+      <button type="button" class="view" data-view="matrix" aria-pressed="false">Matrix</button>
+    </div>
   </div>
 
-  <div class="grid">
-    {projects.map((p) => (
-      <div class="item" data-group={p.group}>
-        <ProjectCard project={p} />
-      </div>
-    ))}
+  <!-- Cards -->
+  <div class="panel" data-panel="cards">
+    <div class="grid">
+      {projects.map((p) => (
+        <div class="item" data-group={p.group}>
+          <ProjectCard project={p} />
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="panel" data-panel="table" hidden>
+    <div class="scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="0" data-type="num">#</button></th>
+            <th><button type="button" data-sort="1">Project</button></th>
+            <th><button type="button" data-sort="2">Type</button></th>
+            <th><button type="button" data-sort="3">Key result</button></th>
+            <th><button type="button" data-sort="4" data-type="num">Tools</button></th>
+            <th><button type="button" data-sort="5">Live</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          {projects.map((p, i) => (
+            <tr class="item" data-group={p.group}>
+              <td data-v={i + 1} class="num">{pad(i + 1)}</td>
+              <td data-v={p.title}><a href={`/work/${p.slug}`}>{p.title}</a></td>
+              <td data-v={groupTitle(p.group)}>{groupTitle(p.group)}<span class="sub">{p.type}</span></td>
+              <td data-v={p.stats[0].label}><strong>{p.stats[0].value}</strong> <span class="sub-inline">{p.stats[0].label}</span></td>
+              <td data-v={p.tools.length} class="num">{p.tools.length}</td>
+              <td data-v={p.demo ? 'a' : 'b'}>
+                {p.demo ? <a class="live" href={p.demo} target="_blank" rel="noopener">Live ↗</a> : <span class="dash">—</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Click a column name to sort.</p>
+  </div>
+
+  <!-- Matrix -->
+  <div class="panel" data-panel="matrix" hidden>
+    <div class="scroll">
+      <table class="mtx">
+        <thead>
+          <tr>
+            <th class="corner">Project</th>
+            {matrixTools.map((t) => <th><span>{short[t] ?? t}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {projects.map((p) => (
+            <tr class="item" data-group={p.group}>
+              <th scope="row"><a href={`/work/${p.slug}`}>{p.title}</a></th>
+              {matrixTools.map((t) =>
+                p.tools.includes(t) ? (
+                  <td><span class="dot" title={`${p.title} uses ${t}`}></span><span class="sr">yes</span></td>
+                ) : (
+                  <td><span class="ring" aria-hidden="true"></span><span class="sr">no</span></td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">● = the project uses this tool. Full list on the <a href="/stack">Stack page</a>.</p>
   </div>
 </BaseLayout>
 
 <script>
+  // Filters (work in all three views)
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
-  const items = document.querySelectorAll<HTMLElement>('.item');
-
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const want = chip.dataset.filter;
@@ -72,7 +161,7 @@ const filters = groups
         c.classList.toggle('active', on);
         c.setAttribute('aria-pressed', String(on));
       });
-      items.forEach((item) => {
+      document.querySelectorAll<HTMLElement>('.item').forEach((item) => {
         const show = want === 'all' || item.dataset.group === want;
         item.hidden = !show;
         if (show) {
@@ -81,6 +170,57 @@ const filters = groups
           item.classList.add('pop');
         }
       });
+    });
+  });
+
+  // View switch: Cards | Table | Matrix
+  const views = document.querySelectorAll<HTMLButtonElement>('.view');
+  const panels = document.querySelectorAll<HTMLElement>('.panel');
+  function showView(name: string) {
+    views.forEach((v) => {
+      const on = v.dataset.view === name;
+      v.classList.toggle('active', on);
+      v.setAttribute('aria-pressed', String(on));
+    });
+    panels.forEach((p) => {
+      p.hidden = p.dataset.panel !== name;
+      if (!p.hidden) {
+        p.classList.remove('pop');
+        void p.offsetWidth;
+        p.classList.add('pop');
+      }
+    });
+    try {
+      localStorage.setItem('workView', name);
+    } catch (e) {}
+  }
+  views.forEach((v) => v.addEventListener('click', () => showView(v.dataset.view ?? 'cards')));
+  try {
+    const saved = localStorage.getItem('workView');
+    if (saved && saved !== 'cards') showView(saved);
+  } catch (e) {}
+
+  // Sortable table
+  const tbody = document.querySelector<HTMLTableSectionElement>('.tbl tbody');
+  let lastCol = -1;
+  let asc = true;
+  document.querySelectorAll<HTMLButtonElement>('.tbl th button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!tbody) return;
+      const col = Number(btn.dataset.sort);
+      const num = btn.dataset.type === 'num';
+      asc = col === lastCol ? !asc : true;
+      lastCol = col;
+      const rows = [...tbody.querySelectorAll('tr')];
+      rows.sort((a, b) => {
+        const x = a.children[col].getAttribute('data-v') ?? '';
+        const y = b.children[col].getAttribute('data-v') ?? '';
+        const r = num ? Number(x) - Number(y) : x.localeCompare(y);
+        return asc ? r : -r;
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+      document.querySelectorAll('.tbl th').forEach((th) => th.removeAttribute('aria-sort'));
+      btn.parentElement?.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
     });
   });
 </script>
@@ -141,11 +281,19 @@ const filters = groups
     font-weight: 600;
   }
 
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0 1.25rem;
+  }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin: 2.5rem 0 1.25rem;
   }
 
   .chip {
@@ -179,22 +327,225 @@ const filters = groups
     color: var(--on-accent);
   }
 
+  .views {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .view {
+    font: inherit;
+    font-size: 0.88rem;
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .view + .view {
+    border-left: 1px solid var(--border);
+  }
+
+  .view.active {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .panel[hidden],
+  .item[hidden] {
+    display: none;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: 1.25rem;
   }
 
-  .item {
+  .grid .item {
     display: flex;
   }
 
-  .item > :global(*) {
+  .grid .item > :global(*) {
     flex: 1;
   }
 
-  .item[hidden] {
-    display: none;
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .tbl th {
+    text-align: left;
+    padding: 0;
+    border-bottom: 2px solid var(--text);
+    white-space: nowrap;
+  }
+
+  .tbl th button {
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    padding: 0.8rem 0.9rem;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+  }
+
+  .tbl th button::after {
+    content: ' ↕';
+    opacity: 0.45;
+  }
+
+  .tbl th[aria-sort='ascending'] button::after {
+    content: ' ↑';
+    opacity: 1;
+    color: var(--accent-text);
+  }
+
+  .tbl th[aria-sort='descending'] button::after {
+    content: ' ↓';
+    opacity: 1;
+    color: var(--accent-text);
+  }
+
+  .tbl td {
+    padding: 0.8rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .tbl tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .tbl tbody tr:hover {
+    background: var(--bg);
+  }
+
+  .tbl td a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tbl td a:hover {
+    color: var(--accent-text);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .sub {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .sub-inline {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .live {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent) !important;
+    font-size: 0.8rem;
+  }
+
+  .dash {
+    color: var(--muted);
+  }
+
+  .mtx th,
+  .mtx td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .mtx thead th {
+    vertical-align: bottom;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    border-bottom: 2px solid var(--text);
+  }
+
+  .mtx .corner,
+  .mtx tbody th {
+    text-align: left;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+  }
+
+  .mtx tbody th a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .mtx tbody tr:last-child th,
+  .mtx tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .mtx tbody tr:hover th,
+  .mtx tbody tr:hover td {
+    background: var(--bg);
+  }
+
+  .dot,
+  .ring {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot {
+    background: var(--accent);
+  }
+
+  .ring {
+    border: 1px solid var(--border);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0.75rem 0 0;
   }
 
   .pop {
@@ -204,7 +555,7 @@ const filters = groups
   @keyframes pop {
     from {
       opacity: 0;
-      transform: translateY(10px) scale(0.98);
+      transform: translateY(10px);
     }
   }
 </style>

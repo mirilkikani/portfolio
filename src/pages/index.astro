@@ -5,12 +5,22 @@ import Intro from '../components/Intro.astro';
 import { projects, groups } from '../data/projects';
 
 
-// Hero numbers: the first stat of these four projects (so the numbers live in one place).
-const heroSlugs = ['ask-the-rules', 'conflict-news-radar', 'online-retail-analysis', 'ai-email-triage'];
-const heroStats = heroSlugs
-  .map((slug) => projects.find((p) => p.slug === slug))
-  .filter((p) => p !== undefined)
-  .map((p) => ({ ...p.stats[0], title: p.title, slug: p.slug }));
+// "Data receipt" in the hero: the headline told as real data.
+// Source: Online Retail Analysis README (UCI Online Retail II).
+const receipt = {
+  href: '/work/online-retail-analysis',
+  source: 'Online Retail Analysis',
+  lines: [
+    { k: 'RAW', v: '1,067,371 rows' },
+    { k: 'CLEAN', v: '776,577 rows' },
+    { k: 'KEPT', v: '72.8%' },
+    { sep: true },
+    { k: 'INSIGHT', v: '25.1% of customers' },
+    { k: '', v: '= 69.1% of revenue' },
+    { sep: true },
+    { k: 'DECISION', v: 'Protect the Champions', strong: true },
+  ],
+};
 
 // Tool strip: count how many projects use each tool.
 const counts = new Map<string, number>();
@@ -20,9 +30,8 @@ for (const p of projects) {
   }
 }
 const allTools = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-// Two rows for the moving tool strip.
-const half = Math.ceil(allTools.length / 2);
-const rows = [allTools.slice(0, half), allTools.slice(half)];
+// Top tools for the small bar chart.
+const topTools = allTools.slice(0, 8);
 
 const paths = [
   { q: 'Hiring a working student?', text: 'Role, hours, start date and my CV.', href: '/hiring', cta: 'Hiring details' },
@@ -35,57 +44,59 @@ const paths = [
 <BaseLayout title="Miril Kikani - Analytics, BI and LLM apps">
   <Intro />
   <section class="hero">
-    <p class="eyebrow" data-reveal>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
-    <h1 data-reveal style="--delay: 80ms">
-      From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
-    </h1>
-    <p class="bio" data-reveal style="--delay: 160ms">
-      I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
-      Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
-      reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
-      right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
-      Every project shows its numbers and what went wrong.
-    </p>
-    <div class="buttons" data-reveal style="--delay: 240ms">
-      <a class="btn primary" href="/work">See the work</a>
-      <a class="btn" href="/contact">Get in touch</a>
-      <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
+    <div class="hero-text">
+      <p class="eyebrow" data-reveal>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
+      <h1 data-reveal style="--delay: 80ms">
+        From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
+      </h1>
+      <p class="bio" data-reveal style="--delay: 160ms">
+        I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
+        Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
+        reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
+        right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
+        Every project shows its numbers and what went wrong.
+      </p>
+      <div class="buttons" data-reveal style="--delay: 240ms">
+        <a class="btn primary" href="/work">See the work</a>
+        <a class="btn" href="/contact">Get in touch</a>
+        <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
+      </div>
     </div>
 
-    <ul class="metrics">
-      {heroStats.map((s, i) => (
-        <li data-reveal style={`--delay: ${320 + i * 90}ms`}>
-          <a class="lift" href={`/work/${s.slug}`}>
-            <strong data-count={s.value}>{s.value}</strong>
-            <span class="label">{s.label}</span>
-            <span class="from">{s.title} <span class="arrow">→</span></span>
-          </a>
+    <a class="receipt" href={receipt.href} data-reveal style="--delay: 320ms" aria-label={`Data receipt from ${receipt.source}`}>
+      <p class="r-title">Data receipt</p>
+      <ul>
+        {receipt.lines.map((l, i) =>
+          l.sep ? (
+            <li class="r-sep" aria-hidden="true" style={`--i: ${i}`}></li>
+          ) : (
+            <li class={l.strong ? 'r-strong' : ''} style={`--i: ${i}`}>
+              <span>{l.k}</span>
+              <span>{l.v}</span>
+            </li>
+          ),
+        )}
+      </ul>
+      <p class="r-foot">{receipt.source} <span class="arrow">→</span></p>
+    </a>
+  </section>
+
+  <section class="block" data-reveal>
+    <h2>Tools I use most</h2>
+    <ul class="toolbars">
+      {topTools.map(([tool, n]) => (
+        <li>
+          <span class="tb-name">{tool}</span>
+          <span class="tb-track"><span class="tb-fill" style={`--w: ${(n / projects.length) * 100}%`}></span></span>
+          <span class="tb-n">{n} of {projects.length}</span>
         </li>
       ))}
     </ul>
+    <p class="hint">Number of my {projects.length} projects that use each tool. <a href="/stack">All {allTools.length} tools <span class="arrow">→</span></a></p>
   </section>
 
   <section class="block" data-reveal>
-    <h2>Tools I use</h2>
-    <div class="marquees">
-      {rows.map((row, r) => (
-        <div class={`marquee ${r === 1 ? 'reverse' : ''}`}>
-          <ul class="track">
-            {row.map(([tool, n]) => (
-              <li>{tool}<span>×{n}</span></li>
-            ))}
-            {row.map(([tool, n]) => (
-              <li aria-hidden="true" class="dup">{tool}<span>×{n}</span></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-    <p class="hint">×n = number of my {projects.length} projects that use the tool. Hover to pause. <a href="/stack">See the full stack <span class="arrow">→</span></a></p>
-  </section>
-
-  <section class="block" data-reveal>
-    <h2>What brings you here?</h2>
+    <h2>Start here</h2>
     <div class="paths">
       {paths.map((p) => (
         <a class="path lift" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
@@ -117,7 +128,7 @@ const paths = [
   </section>
 
   <section class="now" data-reveal>
-    <p class="now-label">Right now</p>
+    <p class="now-label">Status</p>
     <h2>Studying in Essen, ready to start</h2>
     <p class="now-text">
       M.Sc. Big Data &amp; Business Analytics at FOM Essen, with portfolio projects built alongside.
@@ -221,48 +232,120 @@ const paths = [
     color: var(--btn-fg);
   }
 
-  .metrics {
-    list-style: none;
-    padding: 0;
-    margin: 2.5rem 0 0;
+  .hero {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+    gap: 3rem;
+    align-items: center;
   }
 
-  .metrics a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+  .receipt {
+    position: relative;
+    display: block;
+    padding: 1.4rem 1.5rem 1.1rem;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.1rem;
-    text-decoration: none;
-  }
-
-  .metrics a:hover {
-    border-color: var(--accent);
-  }
-
-  .metrics strong {
-    font-family: var(--font-head);
-    font-size: 2rem;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.88rem;
     color: var(--text);
-    line-height: 1.1;
+    text-decoration: none;
+    transform: rotate(1.2deg);
+    box-shadow: 0 18px 40px -28px var(--shadow);
+    transition: transform var(--d-norm) var(--ease-spring);
   }
 
-  .metrics .label {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin: 0.3rem 0 0.75rem;
+  .receipt:hover {
+    transform: rotate(0deg) translateY(-3px);
+    color: var(--text);
   }
 
-  .metrics .from {
-    margin-top: auto;
-    color: var(--accent-text);
-    font-size: 0.85rem;
+  /* torn paper edge at the bottom */
+  .receipt::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 8px;
+    background: radial-gradient(circle at 6px -2px, transparent 6px, var(--surface) 6.5px) 0 0 / 12px 8px repeat-x;
+  }
+
+  .r-title {
+    margin: 0 0 0.9rem;
+    text-align: center;
     font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+  }
+
+  .receipt ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .receipt li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.22rem 0;
+  }
+
+  .receipt li span:first-child {
+    color: var(--muted);
+  }
+
+  .receipt li span:last-child {
+    text-align: right;
+  }
+
+  .r-sep {
+    border-top: 1px dashed var(--border);
+    margin: 0.45rem 0;
+    padding: 0 !important;
+  }
+
+  .r-strong span:last-child {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  /* lines "print" one after another when the receipt appears */
+  :global(.js) .receipt li {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 300ms var(--ease-out);
+    transition-delay: calc(400ms + var(--i) * 110ms);
+  }
+
+  :global(.js) .receipt.in li {
+    opacity: 1;
+    transform: none;
+  }
+
+  .r-foot {
+    margin: 0.9rem 0 0;
+    text-align: center;
+    color: var(--accent-text);
+    font-family: var(--font);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+
+    .receipt {
+      max-width: 420px;
+      transform: none;
+    }
   }
 
   .block {
@@ -273,78 +356,69 @@ const paths = [
     margin: 0 0 1.25rem;
   }
 
-  .marquees {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .marquee {
-    overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  }
-
-  .track {
+  .toolbars {
     list-style: none;
-    padding: 0;
     margin: 0;
-    display: flex;
-    width: max-content;
-    animation: slide 45s linear infinite;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    max-width: 720px;
   }
 
-  .marquee.reverse .track {
-    animation-direction: reverse;
-    animation-duration: 55s;
+  .toolbars li {
+    display: grid;
+    grid-template-columns: 11rem 1fr 3.5rem;
+    align-items: center;
+    gap: 1rem;
   }
 
-  .marquee:hover .track {
-    animation-play-state: paused;
-  }
-
-  .track li {
-    margin-right: 0.6rem;
+  .tb-name {
+    font-weight: 500;
     white-space: nowrap;
-    border: 1px solid var(--border);
-    background: var(--surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tb-track {
+    height: 10px;
     border-radius: 999px;
-    padding: 0.4rem 1rem;
-    font-size: 0.9rem;
-    transition:
-      border-color var(--d-fast) var(--ease-out),
-      transform var(--d-fast) var(--ease-out);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
   }
 
-  .track li:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+  .tb-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 900ms var(--ease-out);
   }
 
-  .track span {
-    color: var(--accent-text);
-    margin-left: 0.4rem;
-    font-weight: 600;
+  .toolbars li:nth-child(2) .tb-fill { transition-delay: 60ms; }
+  .toolbars li:nth-child(3) .tb-fill { transition-delay: 120ms; }
+  .toolbars li:nth-child(4) .tb-fill { transition-delay: 180ms; }
+  .toolbars li:nth-child(5) .tb-fill { transition-delay: 240ms; }
+  .toolbars li:nth-child(6) .tb-fill { transition-delay: 300ms; }
+  .toolbars li:nth-child(7) .tb-fill { transition-delay: 360ms; }
+  .toolbars li:nth-child(8) .tb-fill { transition-delay: 420ms; }
+
+  .in .tb-fill,
+  :global(html:not(.js)) .tb-fill {
+    width: var(--w);
   }
 
-  @keyframes slide {
-    to {
-      transform: translateX(-50%);
-    }
+  .tb-n {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: right;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .marquee {
-      mask-image: none;
-    }
-
-    .track {
-      flex-wrap: wrap;
-      width: auto;
-      animation: none;
-      row-gap: 0.6rem;
-    }
-
-    .dup {
-      display: none;
+  @media (max-width: 520px) {
+    .toolbars li {
+      grid-template-columns: 7.5rem 1fr 3rem;
+      gap: 0.6rem;
     }
   }
 
