@@ -169,7 +169,7 @@ export const projects: Project[] = [
     group: "live",
     hook: "Can news headlines become a daily risk signal per country?",
     image: "/projects/conflict-news-radar.webp",
-    imageAlt: "Conflict News Radar dashboard: countries ranked by severity points",
+    imageAlt: "Conflict News Radar dashboard: world map coloured by severity points per country",
     title: "Conflict News Radar",
     type: "NLP · text classification",
     summary:
