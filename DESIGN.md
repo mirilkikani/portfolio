@@ -96,3 +96,10 @@ Genericness check: a generic model would put a gradient hero with 3 cards. Chang
 - Open for pass 2: the other pages (Work list, case pages, About, 404) still use the old layout on the new colours; on phones the chart sits below the fold after the intro.
 
 **Pass 2 (2026-12-17, after jury 6.8 critic / ~7.9 estimate):** intro shortened to the chart band. Home LCP 0.38 s desktop, 1.85 s throttled phone (was 5.3 s / 7.9 s). 0 axe violations, no overflow, no hidden text under reduced motion.
+
+**Pass 3 (2026-12-17, jury fixes + Miril's hero change):**
+- Hero loop: the falling dots became green/red neon line graphs over the top rows (Miril's request; green = rising segment, red = falling). Note: this adds a second and third colour next to the orange; kept inside the chart band only.
+- Case study: the white matplotlib chart is now an HTML table drawn as bars (exact numbers from the project README). Pipeline and results are rows, not card grids (no orphans). Phone: table of contents folds into a `<details>`. Desktop: the section you read is marked in the contents.
+- Work cards: one real "part of a whole" bar each where an honest ratio exists (Ask the rules 64/70, Conflict News Radar F1 0.77, Online Retail 776,577/1,067,371, Email triage 15/15). Plant Co and Flink have no ratio, so they show their number instead.
+- Fixes: inner-page top/bottom space, card number contrast, view-toggle hover, h1 → h3 skips, image width/height, 2×2 numbers on phones.
+- Pass 3 QA (fresh crawl + audit): root cause found for "no space under the header" on every page: `.container { padding: 0 … }` overrode `main`'s top/bottom padding. Now `padding-inline`, so inner pages get their space; Home uses a smaller top gap (41px at 1440×900) so the Kept bar stays in the first screen. Date and number ranges use "to" instead of dashes. Audit: 0 FAIL, 1 WARN (/stack lists the same two Power BI projects under several tools; true data, kept).
