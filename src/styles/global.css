@@ -89,7 +89,7 @@ a {
 .container {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding-inline: 1.25rem;
 }
 
 /* Header and menu */
@@ -153,9 +153,14 @@ a {
 
 /* Main content */
 main {
-  padding-top: 3rem;
-  padding-bottom: 3rem;
+  padding-top: clamp(3rem, 9vh, 5.5rem);
+  padding-bottom: clamp(4.5rem, 12vh, 7.5rem);
   min-height: 70vh;
+}
+
+/* Home: the hero fills the first screen, so it needs less space under the header */
+main:has(> section.hero:first-of-type) {
+  padding-top: clamp(1.75rem, 4.5vh, 2.75rem);
 }
 
 /* Footer */
@@ -224,8 +229,8 @@ main {
   }
 
   main {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
   }
 
   .footer-row {
