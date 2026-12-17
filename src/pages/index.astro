@@ -1,27 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import Intro from '../components/Intro.astro';
+import HeroChart from '../components/HeroChart.astro';
+import MethodHex from '../components/MethodHex.astro';
+import WorkIndex from '../components/WorkIndex.astro';
 import LiveRadar from '../components/LiveRadar.astro';
-import { projects, groups } from '../data/projects';
+import { projects } from '../data/projects';
 
-
-// "Data receipt" in the hero: the headline told as real data.
-// Source: Online Retail Analysis README (UCI Online Retail II).
-const receipt = {
-  href: '/work/online-retail-analysis',
-  source: 'Online Retail Analysis',
-  lines: [
-    { k: 'RAW', v: '1,067,371 rows' },
-    { k: 'CLEAN', v: '776,577 rows' },
-    { k: 'KEPT', v: '72.8%' },
-    { sep: true },
-    { k: 'INSIGHT', v: '25.1% of customers' },
-    { k: '', v: '= 69.1% of revenue' },
-    { sep: true },
-    { k: 'DECISION', v: 'Protect the Champions', strong: true },
-  ],
-};
 
 // Tool strip: count how many projects use each tool.
 const counts = new Map<string, number>();
@@ -43,44 +27,9 @@ const paths = [
 ---
 
 <BaseLayout title="Miril Kikani - Analytics, BI and LLM apps">
-  <Intro />
-  <section class="hero">
-    <div class="hero-text">
-      <p class="eyebrow" data-reveal>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
-      <h1 data-reveal style="--delay: 80ms">
-        From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
-      </h1>
-      <p class="bio" data-reveal style="--delay: 160ms">
-        I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
-        Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
-        reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
-        right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
-        Every project shows its numbers and what went wrong.
-      </p>
-      <div class="buttons" data-reveal style="--delay: 240ms">
-        <a class="btn primary" href="/work">See the work</a>
-        <a class="btn" href="/contact">Get in touch</a>
-        <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
-      </div>
-    </div>
-
-    <a class="receipt" href={receipt.href} data-reveal style="--delay: 320ms" aria-label={`Data receipt from ${receipt.source}`}>
-      <p class="r-title">Data receipt</p>
-      <ul>
-        {receipt.lines.map((l, i) =>
-          l.sep ? (
-            <li class="r-sep" aria-hidden="true" style={`--i: ${i}`}></li>
-          ) : (
-            <li class={l.strong ? 'r-strong' : ''} style={`--i: ${i}`}>
-              <span>{l.k}</span>
-              <span>{l.v}</span>
-            </li>
-          ),
-        )}
-      </ul>
-      <p class="r-foot">{receipt.source} <span class="arrow">→</span></p>
-    </a>
-  </section>
+  <HeroChart />
+  <MethodHex />
+  <WorkIndex />
 
   <section class="block" data-reveal>
     <h2>Tools I use most</h2>
@@ -100,32 +49,13 @@ const paths = [
     <h2>Start here</h2>
     <div class="paths">
       {paths.map((p) => (
-        <a class="path lift" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
+        <a class="path" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>
           <strong>{p.q}</strong>
           <span>{p.text}</span>
           <em>{p.cta} <span class="arrow">→</span></em>
         </a>
       ))}
     </div>
-  </section>
-
-  <section class="block">
-    <h2 data-reveal>Projects</h2>
-    {groups.map((g) => {
-      const list = projects.filter((p) => p.group === g.id);
-      return list.length > 0 && (
-        <div class="group">
-          <div class="group-head" data-reveal>
-            <h3>{g.title} <span>{list.length}</span></h3>
-            <p>{g.text}</p>
-          </div>
-          <div class="grid">
-            {list.map((p) => <ProjectCard project={p} />)}
-          </div>
-        </div>
-      );
-    })}
-    <p class="all"><a href="/work">All {projects.length} projects in one list <span class="arrow">→</span></a></p>
   </section>
 
   <LiveRadar />
@@ -139,224 +69,23 @@ const paths = [
       remote. I can start immediately.
     </p>
     <div class="buttons">
-      <a class="btn primary" href="/contact">Email me</a>
-      <a class="btn" href="/hiring">For recruiters</a>
-      <a class="btn" href="/about">More about me</a>
+      <a class="btn primary" href="/contact"><span>Email me</span></a>
+      <a class="btn" href="/hiring"><span>For recruiters</span></a>
+      <a class="btn" href="/about"><span>More about me</span></a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding: 1rem 0 1rem;
-  }
-
-  .eyebrow {
-    color: var(--accent-text);
-    font-weight: 600;
-    font-size: 0.9rem;
-    margin: 0;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
-    max-width: 900px;
-    margin: 0.5rem 0 1rem;
-  }
-
-  .mark {
-    position: relative;
-    color: var(--text);
-    white-space: nowrap;
-  }
-
-  .mark::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.02em;
-    height: 0.12em;
-    border-radius: 999px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .in .mark::after {
-    animation: sweep 900ms var(--ease-out) 500ms forwards;
-  }
-
-  :global(html:not(.js)) .mark::after {
-    transform: scaleX(1);
-  }
-
-  @keyframes sweep {
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  .bio {
-    font-size: 1.1rem;
-    color: var(--muted);
-    max-width: 720px;
-    margin: 0 0 1.75rem;
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .btn {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    color: var(--accent-text);
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .btn:hover {
-    background: var(--surface);
-  }
-
-  .btn.primary {
-    background: var(--btn-bg);
-    border-color: var(--btn-bg);
-    color: var(--btn-fg);
-  }
-
-  .btn.primary:hover {
-    background: var(--btn-bg-hover);
-    color: var(--btn-fg);
-  }
-
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
-    gap: 3rem;
-    align-items: center;
-  }
-
-  .receipt {
-    position: relative;
-    display: block;
-    padding: 1.4rem 1.5rem 1.1rem;
-    background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: 6px;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.88rem;
-    color: var(--text);
-    text-decoration: none;
-    transform: rotate(1.2deg);
-    box-shadow: 0 18px 40px -28px var(--shadow);
-    transition: transform var(--d-norm) var(--ease-spring);
-  }
-
-  .receipt:hover {
-    transform: rotate(0deg) translateY(-3px);
-    color: var(--text);
-  }
-
-  /* torn paper edge at the bottom */
-  .receipt::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -7px;
-    height: 8px;
-    background: radial-gradient(circle at 6px -2px, transparent 6px, var(--surface) 6.5px) 0 0 / 12px 8px repeat-x;
-  }
-
-  .r-title {
-    margin: 0 0 0.9rem;
-    text-align: center;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-size: 0.78rem;
-  }
-
-  .receipt ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .receipt li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.22rem 0;
-  }
-
-  .receipt li span:first-child {
-    color: var(--muted);
-  }
-
-  .receipt li span:last-child {
-    text-align: right;
-  }
-
-  .r-sep {
-    border-top: 1px dashed var(--border);
-    margin: 0.45rem 0;
-    padding: 0 !important;
-  }
-
-  .r-strong span:last-child {
-    color: var(--accent-text);
-    font-weight: 600;
-  }
-
-  /* lines "print" one after another when the receipt appears */
-  :global(.js) .receipt li {
-    opacity: 0;
-    transform: translateY(-4px);
-    transition:
-      opacity 300ms var(--ease-out),
-      transform 300ms var(--ease-out);
-    transition-delay: calc(400ms + var(--i) * 110ms);
-  }
-
-  :global(.js) .receipt.in li {
-    opacity: 1;
-    transform: none;
-  }
-
-  .r-foot {
-    margin: 0.9rem 0 0;
-    text-align: center;
-    color: var(--accent-text);
-    font-family: var(--font);
-    font-size: 0.82rem;
-    font-weight: 600;
-  }
-
-  @media (max-width: 860px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 2.25rem;
-    }
-
-    .receipt {
-      max-width: 420px;
-      transform: none;
-    }
-  }
-
   .block {
-    margin-top: 4rem;
+    margin-top: clamp(5rem, 12vh, 8rem);
   }
 
   h2 {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
   }
 
   .toolbars {
@@ -365,7 +94,7 @@ const paths = [
     padding: 0;
     display: grid;
     gap: 0.55rem;
-    max-width: 720px;
+    max-width: 760px;
   }
 
   .toolbars li {
@@ -376,45 +105,49 @@ const paths = [
   }
 
   .tb-name {
-    font-weight: 500;
+    font-family: var(--mono);
+    font-size: 0.85rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .tb-track {
-    height: 10px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    overflow: hidden;
+    height: 0.75rem;
+    border-bottom: 1px solid var(--border);
   }
 
   .tb-fill {
     display: block;
     height: 100%;
-    width: 0;
-    border-radius: 999px;
-    background: var(--accent);
-    transition: width 900ms var(--ease-out);
+    width: var(--w);
+    background: var(--line);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 900ms var(--ease-out);
   }
 
-  .toolbars li:nth-child(2) .tb-fill { transition-delay: 60ms; }
-  .toolbars li:nth-child(3) .tb-fill { transition-delay: 120ms; }
-  .toolbars li:nth-child(4) .tb-fill { transition-delay: 180ms; }
-  .toolbars li:nth-child(5) .tb-fill { transition-delay: 240ms; }
-  .toolbars li:nth-child(6) .tb-fill { transition-delay: 300ms; }
-  .toolbars li:nth-child(7) .tb-fill { transition-delay: 360ms; }
-  .toolbars li:nth-child(8) .tb-fill { transition-delay: 420ms; }
+  .toolbars li:first-child .tb-fill {
+    background: var(--accent);
+  }
+
+  .toolbars li:nth-child(2) .tb-fill { transition-delay: 40ms; }
+  .toolbars li:nth-child(3) .tb-fill { transition-delay: 80ms; }
+  .toolbars li:nth-child(4) .tb-fill { transition-delay: 120ms; }
+  .toolbars li:nth-child(5) .tb-fill { transition-delay: 160ms; }
+  .toolbars li:nth-child(6) .tb-fill { transition-delay: 200ms; }
+  .toolbars li:nth-child(7) .tb-fill { transition-delay: 240ms; }
+  .toolbars li:nth-child(8) .tb-fill { transition-delay: 280ms; }
 
   .in .tb-fill,
   :global(html:not(.js)) .tb-fill {
-    width: var(--w);
+    transform: none;
   }
 
   .tb-n {
+    font-family: var(--mono);
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     text-align: right;
   }
 
@@ -427,120 +160,125 @@ const paths = [
 
   .hint {
     color: var(--muted);
-    font-size: 0.8rem;
-    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    margin: 1rem 0 0;
   }
 
   .paths {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
   }
 
   .path {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.2rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    padding: 1.3rem 1rem 1.3rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
     text-decoration: none;
+  }
+
+  .path:nth-child(odd) {
+    padding-right: 2rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .path:nth-child(even) {
+    padding-left: 2rem;
+  }
+
+  .path::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .path:hover,
+  .path:focus-visible {
     color: var(--text);
   }
 
-  .path:hover {
-    border-color: var(--accent);
-    color: var(--text);
+  .path:hover::after,
+  .path:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .path:hover strong,
+  .path:focus-visible strong {
+    translate: 0.4rem 0;
+  }
+
+  .path strong {
+    transition: translate 0.4s var(--ease-out);
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
   }
 
   .path span {
+    grid-column: 1;
     color: var(--muted);
     font-size: 0.95rem;
   }
 
   .path em {
-    margin-top: auto;
-    padding-top: 0.5rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
     font-style: normal;
     font-weight: 600;
+    font-size: 0.9rem;
     color: var(--accent-text);
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.25rem;
-  }
+  @media (max-width: 700px) {
+    .paths {
+      grid-template-columns: 1fr;
+    }
 
-  .group {
-    margin-top: 2.25rem;
-  }
-
-  .group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem 1rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .group-head h3 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  .group-head h3 span {
-    display: inline-block;
-    min-width: 1.6rem;
-    margin-left: 0.4rem;
-    padding: 0 0.45rem;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--accent-text);
-    font-size: 0.8rem;
-    text-align: center;
-  }
-
-  .group-head p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .all {
-    margin-top: 2rem;
-    font-weight: 600;
+    .path:nth-child(odd),
+    .path:nth-child(even) {
+      padding: 1.2rem 0;
+      border-right: 0;
+    }
   }
 
   .now {
-    margin-top: 4.5rem;
-    padding: clamp(1.5rem, 4vw, 2.75rem);
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    margin-top: clamp(5rem, 12vh, 8rem);
+    padding: clamp(2rem, 6vw, 4rem) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
   .now-label {
     margin: 0;
+    font-family: var(--mono);
     color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.8rem;
   }
 
   .now h2 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0.5rem 0 0.8rem;
+    margin: 0.6rem 0 1rem;
   }
 
   .now-text {
     color: var(--muted);
     max-width: 640px;
-    margin: 0 0 1.5rem;
+    margin: 0 0 2rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 </style>

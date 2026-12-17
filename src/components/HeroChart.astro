@@ -1,0 +1,550 @@
+---
+// Home hero. Concept "Count every step": the hero IS the cleaning run of the Online Retail
+// case study. First visit: loose dots (raw rows) float in and settle into the real bar chart,
+// the counter ticks down to the kept rows, then the page opens (about 4.5 s, once per visit).
+// After that the dots keep falling through the rules, slowly; they freeze when you scroll.
+// Reduced motion and no-JS: the same chart, static and complete.
+import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
+
+const max = 0.86; // the raw bar takes 86% of the row, so its number fits after it
+const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 100, 0.25) }));
+---
+
+<script is:inline>
+  // Decide before the first paint, so the page never flashes before the intro.
+  (function () {
+    try {
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = sessionStorage.getItem('introSeen') === '1';
+      var force = /[?&]intro\b/.test(window.location.search); // ?intro forces it, for testing
+      if (force || (!calm && !seen)) {
+        document.documentElement.classList.add('intro-on');
+        sessionStorage.setItem('introSeen', '1');
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero-dots" aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <p class="kicker" data-hero>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
+    <h1 id="hero-title" data-hero>
+      From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
+    </h1>
+    <p class="bio" data-hero>
+      I'm Miril, a data analyst from India, now studying for an M.Sc. in Big Data &amp; Business
+      Analytics in Essen. At Keylogic I spent 9 months building Power BI dashboards that cut manual
+      reporting time by about 30%. Since then I have built a bilingual RAG assistant that cites the
+      right page, an NLP radar that sorts thousands of news headlines, and customer analyses in SQL.
+      Every project shows its numbers and what went wrong.
+    </p>
+    <div class="buttons" data-hero>
+      <a class="btn primary" href="/work"><span>See my work</span></a>
+      <a class="btn" href="/contact"><span>Get in touch</span></a>
+      <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download><span>Download CV</span></a>
+    </div>
+  </div>
+
+  <figure class="chart">
+    <ol class="bars">
+      {rows.map((r) => (
+        <li class={`bar bar--${r.kind}`} style={`--w: ${r.w.toFixed(3)}%`}>
+          <span class="bar-label">{r.label}</span>
+          <span class="bar-track">
+            <span class="bar-fill" data-bar={r.id}></span>
+            <span class="bar-val">{r.kind === 'rule' ? `−${fmt(r.value)}` : fmt(r.value)}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <figcaption>
+      Online Retail II, cleaned in SQL: {fmt(RAW)} rows in, {fmt(KEPT)} kept. One row can break
+      several rules, so the counts overlap.
+      <a href="/work/online-retail-analysis">Read the case study <span class="arrow">→</span></a>
+    </figcaption>
+  </figure>
+
+  <p class="intro-count" aria-hidden="true">
+    <span class="ic-num">{fmt(RAW)}</span>
+    <span class="ic-label">rows</span>
+  </p>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { cleaning, RAW, KEPT } from '../data/cleaning';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const canvas = hero.querySelector<HTMLCanvasElement>('.hero-dots')!;
+  const ctx = canvas.getContext('2d')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ACCENT = '#e07a4f';
+  const GREY = '#8a847b';
+  const INK = '#ece6dc';
+
+  type Rect = { x: number; y: number; w: number; h: number };
+  let W = 0;
+  let H = 0;
+  let rects: Record<string, Rect> = {};
+
+  function measure() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const hr = hero.getBoundingClientRect();
+    W = hr.width;
+    H = hr.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rects = {};
+    hero.querySelectorAll<HTMLElement>('[data-bar]').forEach((el) => {
+      // offsetWidth ignores the scaleX of the intro, so this is the final bar.
+      const track = el.parentElement!.getBoundingClientRect();
+      rects[el.dataset.bar!] = {
+        x: track.left - hr.left,
+        y: track.top - hr.top + el.offsetTop,
+        w: Math.max(el.offsetWidth, 3),
+        h: el.offsetHeight,
+      };
+    });
+  }
+
+  // ---------- one draw loop on GSAP's ticker ----------
+  type Dot = { x: number; y: number; a: number; c: string; s: number };
+  let introDots: Dot[] = [];
+
+  type Faller = { x0: number; y0: number; x1: number; y1: number; t: number; d: number; kept: boolean };
+  let fallers: Faller[] = [];
+  let looping = false;
+  let frozen = false;
+  let spawnAcc = 0;
+
+  const ruleRows = cleaning.filter((r) => r.kind === 'rule');
+  const ruleSum = ruleRows.reduce((s, r) => s + r.value, 0);
+  const keptShare = KEPT / RAW;
+
+  function spawn() {
+    const raw = rects.raw;
+    const kept = rects.kept;
+    if (!raw || !kept) return;
+    const x0 = raw.x + Math.random() * raw.w;
+    const isKept = Math.random() < keptShare;
+    let dest = kept;
+    if (!isKept) {
+      let pick = Math.random() * ruleSum;
+      for (const r of ruleRows) {
+        pick -= r.value;
+        if (pick <= 0) {
+          dest = rects[r.id];
+          break;
+        }
+      }
+    }
+    const drift = 12 + Math.random() * 36;
+    const x1 = isKept ? Math.min(x0 + drift, kept.x + kept.w - 3) : x0 + drift;
+    fallers.push({
+      x0,
+      y0: raw.y + raw.h / 2,
+      x1,
+      y1: dest.y + dest.h / 2,
+      t: 0,
+      d: 2.2 + Math.random() * 1.4,
+      kept: isKept,
+    });
+  }
+
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function draw(_time: number, deltaTime: number) {
+    if (frozen) return; // freeze: keep the last frame on screen
+    const dt = Math.min(deltaTime, 50) / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    for (const d of introDots) {
+      if (d.a <= 0.01) continue;
+      ctx.globalAlpha = d.a;
+      ctx.fillStyle = d.c;
+      ctx.fillRect(d.x - d.s / 2, d.y - d.s / 2, d.s, d.s);
+    }
+
+    if (looping) {
+      spawnAcc += dt;
+      while (spawnAcc > 0.09) {
+        spawnAcc -= 0.09;
+        if (fallers.length < 80) spawn();
+      }
+      fallers = fallers.filter((f) => f.t < 1);
+      for (const f of fallers) {
+        f.t = Math.min(f.t + dt / f.d, 1);
+        const e = ease(f.t);
+        const x = f.x0 + (f.x1 - f.x0) * f.t;
+        const y = f.y0 + (f.y1 - f.y0) * e;
+        const a = f.t < 0.12 ? f.t / 0.12 : f.t > 0.8 ? (1 - f.t) / 0.2 : 1;
+        ctx.globalAlpha = a * (f.kept ? 0.95 : 0.7);
+        ctx.fillStyle = f.kept ? (f.t > 0.55 ? ACCENT : INK) : GREY;
+        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function startLoop() {
+    looping = true;
+    // Freeze the chart as soon as the visitor scrolls; it runs again back at the top.
+    ScrollTrigger.create({
+      start: 24,
+      end: 'max',
+      onToggle: (self) => {
+        frozen = self.isActive;
+      },
+    });
+  }
+
+  // ---------- the intro ----------
+  function runIntro() {
+    // Bring the chart to the middle of the screen for the intro; it slides home at the end.
+    const chart = hero.querySelector<HTMLElement>('.chart')!;
+    const cr = chart.getBoundingClientRect();
+    const shift = innerHeight * 0.62 - cr.height / 2 - cr.top;
+    gsap.set(chart, { y: shift });
+    measure();
+    const n = innerWidth < 700 ? 240 : 560;
+    const total = cleaning.reduce((s, r) => s + r.value, 0);
+    introDots = [];
+    const targets: { x: number; y: number; c: string }[] = [];
+    for (const r of cleaning) {
+      const rect = rects[r.id];
+      const k = Math.max(4, Math.round((n * r.value) / total));
+      const c = r.kind === 'kept' ? ACCENT : r.kind === 'rule' ? GREY : INK;
+      for (let i = 0; i < k; i++) {
+        targets.push({ x: rect.x + Math.random() * rect.w, y: rect.y + Math.random() * rect.h, c });
+      }
+    }
+    for (const t of targets) {
+      introDots.push({ x: Math.random() * W, y: Math.random() * H, a: 0, c: INK, s: 2 + Math.random() * 1.5 });
+    }
+
+    const num = hero.querySelector<HTMLElement>('.ic-num')!;
+    const label = hero.querySelector<HTMLElement>('.ic-label')!;
+    const counter = { v: RAW };
+    const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
+
+    // 1. loose rows float in
+    tl.to(introDots, { a: () => 0.35 + Math.random() * 0.5, duration: 0.8, stagger: { amount: 0.7, from: 'random' }, ease: 'power2.out' }, 0);
+    tl.to(introDots, { x: '+=random(-40, 40)', y: '+=random(-30, 30)', duration: 1.8, ease: 'sine.inOut' }, 0);
+    tl.from('.intro-count', { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out' }, 0.2);
+
+    // 2. they settle into the bars, sorted by rule; the count drops to the kept rows
+    introDots.forEach((d, i) => {
+      const t = targets[i];
+      tl.to(d, { x: t.x, y: t.y, a: 0.95, s: 2, duration: 1.2, delay: Math.random() * 0.6 }, 1.1);
+      tl.set(d, { c: t.c }, 1.6 + Math.random() * 0.6);
+    });
+    tl.to(counter, {
+      v: KEPT,
+      duration: 1.7,
+      ease: 'power2.inOut',
+      onUpdate: () => (num.textContent = Math.round(counter.v).toLocaleString('en-US')),
+    }, 1.3);
+    tl.call(() => (label.textContent = 'rows kept'), [], 2.9);
+
+    // 3. the bars become solid, the dots dissolve into them
+    tl.fromTo('.bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, stagger: 0.05, ease: 'power3.out' }, 2.55);
+    tl.fromTo('.bar-label, .bar-val', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, stagger: 0.04, ease: 'power2.out' }, 2.75);
+    tl.to(introDots, { a: 0, duration: 0.6, ease: 'power2.out' }, 3.0);
+
+    // 4. the page opens
+    tl.to('.intro-count', { autoAlpha: 0, y: -20, duration: 0.6, ease: 'power3.in' }, 3.25);
+    tl.to(chart, { y: 0, duration: 1.1, ease: 'power3.inOut' }, 3.35);
+    tl.fromTo('[data-hero]', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, 3.5);
+    tl.fromTo(['.site-header', '.chart figcaption'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, 3.6);
+    tl.call(() => {
+      root.classList.remove('intro-on');
+      hero.classList.add('opened');
+      introDots = [];
+      gsap.set(['[data-hero]', '.site-header', '.chart', '.chart figcaption', '.bar-fill', '.bar-label', '.bar-val'], { clearProps: 'all' });
+      measure();
+      document.dispatchEvent(new Event('intro:done'));
+      startLoop();
+    }, [], 4.5);
+  }
+
+  if (calm) {
+    root.classList.remove('intro-on');
+    hero.classList.add('opened');
+  } else {
+    gsap.ticker.add(draw);
+    measure();
+    new ResizeObserver(() => {
+      measure();
+    }).observe(hero);
+    if (root.classList.contains('intro-on')) {
+      // Fonts change line heights, so measure the bars after they load.
+      document.fonts.ready.then(() => {
+        measure();
+        runIntro();
+      });
+    } else {
+      hero.classList.add('opened');
+      startLoop();
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - 4.5rem);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: clamp(2rem, 5vh, 3.5rem);
+    padding: clamp(1.5rem, 6vh, 4.5rem) 0 2rem;
+  }
+
+  .hero-dots {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 3;
+    align-self: end;
+  }
+
+  .kicker {
+    margin: 0 0 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    max-width: 14.5em;
+    font-size: clamp(2.4rem, 6.2vw, 5.6rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-indent: -0.04em;
+  }
+
+  .mark {
+    position: relative;
+    white-space: nowrap;
+    color: var(--accent-text);
+  }
+
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.02em;
+    height: 0.07em;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.1s var(--ease-out) 0.5s;
+  }
+
+  .opened .mark::after,
+  :global(html:not(.js)) .mark::after {
+    transform: scaleX(1);
+  }
+
+  .bio {
+    max-width: 38rem;
+    margin: 0 0 2rem;
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* ---------- chart ---------- */
+  .chart {
+    position: relative;
+    z-index: 1;
+    margin: 0 calc(50% - 50vw) 0 0;
+  }
+
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 12.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar-label {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    position: relative;
+    display: block;
+    height: 0.75rem;
+  }
+
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: var(--w);
+    min-width: 2px;
+    background: var(--line);
+    transform-origin: left center;
+  }
+
+  .bar-val {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--w) + 0.6rem);
+    translate: 0 -50%;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .bar--raw .bar-fill {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #6f6961;
+  }
+
+  .bar--raw .bar-label,
+  .bar--raw .bar-val {
+    color: var(--text);
+  }
+
+  .bar--kept .bar-fill {
+    background: var(--accent);
+  }
+
+  .bar--kept .bar-label,
+  .bar--kept .bar-val {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  figcaption {
+    max-width: 46rem;
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  figcaption a {
+    display: inline-block;
+    padding: 0.2rem 0;
+    white-space: nowrap;
+  }
+
+  /* ---------- intro state ---------- */
+  .intro-count {
+    display: none;
+  }
+
+  :global(html.intro-on) {
+    overflow: hidden;
+  }
+
+  :global(html.intro-on .site-header),
+  :global(html.intro-on) [data-hero],
+  :global(html.intro-on) figcaption,
+  :global(html.intro-on) .bar-label,
+  :global(html.intro-on) .bar-val {
+    opacity: 0;
+    animation: failsafe 0s 7s forwards; /* if the script never runs, show the page anyway */
+  }
+
+  :global(html.intro-on) .bar-fill {
+    transform: scaleX(0);
+    animation: failsafe-bar 0s 7s forwards;
+  }
+
+  :global(html.intro-on) .intro-count {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 20%;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 9vw, 8rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .ic-label {
+    font-size: 0.22em;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  @keyframes failsafe {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes failsafe-bar {
+    to {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      min-height: auto;
+      padding-top: 1.5rem;
+    }
+
+    .bar {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+      padding: 0.45rem 0;
+    }
+
+    .bar-track {
+      margin-right: 4.5rem;
+    }
+
+    :global(html.intro-on) .intro-count {
+      top: 22%;
+    }
+  }
+</style>

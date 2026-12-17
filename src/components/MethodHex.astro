@@ -1,0 +1,310 @@
+---
+// Method: six steps as a six-part hexagon. The active step (orange) moves on every few
+// seconds; pointing at or focusing a step in the list shows it and pauses the cycle.
+const steps = [
+  { t: 'Question', d: 'One written question per project, before any data is touched. Online Retail asked: which customers bring the money, and do they come back?' },
+  { t: 'Data', d: 'Public or synthetic data only, so everything stays GDPR-safe: EUR-Lex texts, UCI Online Retail, GDELT news headlines.' },
+  { t: 'Clean', d: 'Every rule gets a count. The chart at the top is one cleaning run: 1,067,371 rows in, 776,577 kept.' },
+  { t: 'Analyse', d: 'SQL and Python, with models tested against labels I wrote by hand and compared with a simple baseline.' },
+  { t: 'Visualise', d: 'Power BI reports with KPIs and filters, and charts saved straight from the notebook into the README.' },
+  { t: 'Decide', d: 'One answer someone can act on: Champions are 25.1% of customers and bring 69.1% of revenue, so protect them.' },
+];
+
+// Pointy-top hexagon, outer radius 200, inner radius 96, centred on 0,0.
+const R = 200;
+const r = 96;
+const pt = (rad: number, k: number) => {
+  const a = ((-90 + 60 * k) * Math.PI) / 180;
+  return [rad * Math.cos(a), rad * Math.sin(a)];
+};
+const segs = steps.map((_, k) => {
+  const [a, b, c, d] = [pt(R, k), pt(R, k + 1), pt(r, k + 1), pt(r, k)];
+  const mid = ((-60 + 60 * k) * Math.PI) / 180; // direction of the segment's middle
+  const lab = [((R + r) / 2) * Math.cos(mid) * 0.98, ((R + r) / 2) * Math.sin(mid) * 0.98];
+  return {
+    d: `M${a.join(' ')} L${b.join(' ')} L${c.join(' ')} L${d.join(' ')} Z`,
+    dx: (Math.cos(mid) * 7).toFixed(2),
+    dy: (Math.sin(mid) * 7).toFixed(2),
+    lx: lab[0].toFixed(1),
+    ly: lab[1].toFixed(1),
+  };
+});
+---
+
+<section class="method" aria-labelledby="method-title">
+  <div class="m-head" data-reveal>
+    <h2 id="method-title">How I work, in six steps</h2>
+    <p>The same order on every project, from the first question to the decision.</p>
+  </div>
+
+  <div class="m-body">
+    <div class="hex" aria-hidden="true" data-reveal>
+      <svg viewBox="-230 -230 460 460">
+        {segs.map((s, k) => (
+          <g class="seg" data-seg={k} style={`--dx: ${s.dx}px; --dy: ${s.dy}px`}>
+            <path d={s.d} />
+            <text x={s.lx} y={s.ly}>{String(k + 1).padStart(2, '0')}</text>
+          </g>
+        ))}
+        <text class="hex-name" x="0" y="6">{steps[0].t}</text>
+        <text class="hex-step" x="0" y="34">step 01 of 06</text>
+      </svg>
+    </div>
+
+    <ol class="steps" data-reveal>
+      {steps.map((s, k) => (
+        <li class={k === 0 ? 'on' : ''} data-step={k}>
+          <button type="button" aria-pressed={k === 0 ? 'true' : 'false'}>
+            <span class="s-num">{String(k + 1).padStart(2, '0')}</span>
+            <span class="s-t">{s.t}</span>
+          </button>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.method')!;
+  const segs = [...section.querySelectorAll<SVGGElement>('.seg')];
+  const items = [...section.querySelectorAll<HTMLLIElement>('.steps li')];
+  const name = section.querySelector<SVGTextElement>('.hex-name')!;
+  const stepTxt = section.querySelector<SVGTextElement>('.hex-step')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let active = 0;
+  let hold = false;
+  let visible = false;
+
+  function show(k: number) {
+    active = k;
+    segs.forEach((s, i) => s.classList.toggle('on', i === k));
+    items.forEach((li, i) => {
+      li.classList.toggle('on', i === k);
+      li.querySelector('button')!.setAttribute('aria-pressed', String(i === k));
+    });
+    name.textContent = items[k].querySelector('.s-t')!.textContent;
+    stepTxt.textContent = `step ${String(k + 1).padStart(2, '0')} of 06`;
+  }
+
+  const tick = gsap.delayedCall(2.8, function next() {
+    if (!hold && visible) show((active + 1) % items.length);
+    tick.restart(true);
+  });
+  tick.pause();
+
+  items.forEach((li, k) => {
+    const btn = li.querySelector('button')!;
+    btn.addEventListener('click', () => show(k));
+    li.addEventListener('pointerenter', () => show(k));
+  });
+  section.addEventListener('pointerenter', () => (hold = true));
+  section.addEventListener('pointerleave', () => (hold = false));
+  section.addEventListener('focusin', () => (hold = true));
+  section.addEventListener('focusout', () => (hold = false));
+
+  show(0);
+  if (!calm) {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 80%',
+      end: 'bottom 20%',
+      onToggle: (self) => {
+        visible = self.isActive;
+        if (visible) tick.restart(true);
+        else tick.pause();
+      },
+    });
+  }
+</script>
+
+<style>
+  .method {
+    margin-top: clamp(5rem, 12vh, 8rem);
+  }
+
+  .m-head {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .m-head h2 {
+    grid-column: 1 / span 7;
+    margin: 0;
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .m-head p {
+    grid-column: 9 / -1;
+    align-self: end;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .m-body {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+
+  .hex {
+    grid-column: 1 / span 5;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .seg path {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1;
+    transition: fill 0.5s var(--ease-out);
+  }
+
+  .seg {
+    transition: translate 0.6s var(--ease-out);
+  }
+
+  .seg text {
+    font-family: var(--mono);
+    font-size: 15px;
+    fill: var(--muted);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    transition: fill 0.5s var(--ease-out);
+  }
+
+  .seg.on {
+    translate: var(--dx) var(--dy);
+  }
+
+  .seg.on path {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  .seg.on text {
+    fill: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .hex-name {
+    font-family: var(--font);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    fill: var(--text);
+    text-anchor: middle;
+  }
+
+  .hex-step {
+    font-family: var(--mono);
+    font-size: 12px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+
+  .steps {
+    grid-column: 7 / -1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .steps li {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* the active step gets a bar that grows from the left, like the chart */
+  .steps li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .steps li.on::before {
+    transform: scaleX(1);
+  }
+
+  .steps button {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    width: 100%;
+    padding: 0.85rem 0 0.35rem;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s var(--ease-out), translate 0.3s var(--ease-out);
+  }
+
+  .steps button:hover,
+  .steps li.on button {
+    color: var(--text);
+    translate: 0.4rem 0;
+  }
+
+  .s-num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .steps li.on .s-num {
+    color: var(--accent-text);
+  }
+
+  .steps p {
+    margin: 0;
+    padding: 0 0 0.85rem 2.6rem;
+    max-width: 34rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .m-head h2,
+    .m-head p,
+    .hex,
+    .steps {
+      grid-column: 1 / -1;
+    }
+
+    .hex svg {
+      max-width: 20rem;
+      margin: 0 auto;
+    }
+  }
+</style>
