@@ -297,10 +297,12 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
       // Fonts change line heights, so measure the bars after they load.
       document.fonts.ready.then(() => {
         measure();
-        // On phones the chart starts below the fold: play it when it comes into view.
+        // Play as soon as the first rows are on screen. On laptops (about 650 px tall) the
+        // chart starts near the bottom edge; a "top 92%" start made the intro wait for a scroll.
+        // On phones it still waits until you scroll to the chart.
         ScrollTrigger.create({
           trigger: hero.querySelector('.chart'),
-          start: 'top 92%',
+          start: 'top bottom-=48px',
           once: true,
           onEnter: () => {
             measure();
@@ -323,6 +325,13 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     grid-template-rows: 1fr auto;
     gap: clamp(3rem, 7vh, 4.5rem);
     padding: 0 0 2rem;
+  }
+
+  /* Short laptop screens: less air above the chart, so more of it shows on load */
+  @media (max-height: 760px) and (min-width: 701px) {
+    .hero {
+      gap: 1.75rem;
+    }
   }
 
   .hero-dots {
