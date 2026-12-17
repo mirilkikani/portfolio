@@ -2,7 +2,7 @@
 // Home hero. Concept "Count every step": the hero IS the cleaning run of the Online Retail
 // case study. The page is readable from the first frame. First visit: when the chart is on
 // screen, loose dots (raw rows) settle into the real bars and the kept count ticks down
-// (about 1.9 s, once per visit).
+// (about 1.9 s, on every visit).
 // After that the dots keep falling through the rules, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
 import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
@@ -16,11 +16,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   (function () {
     try {
       var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var seen = sessionStorage.getItem('introSeen') === '1';
+      // Plays on every visit to Home (Miril, 2026-12-17); only reduced motion skips it.
       var force = /[?&]intro\b/.test(window.location.search); // ?intro forces it, for testing
-      if (force || (!calm && !seen)) {
+      if (force || !calm) {
         document.documentElement.classList.add('intro-on');
-        sessionStorage.setItem('introSeen', '1');
       }
     } catch (e) {}
   })();
