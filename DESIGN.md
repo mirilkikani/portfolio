@@ -69,7 +69,7 @@ Runner-up kept: the hexagon (B) is the method section, 01 Question to 06 Decide.
 - **Shape:** square corners on data (bars, rows), 4px on buttons. Thin 1px lines.
 - **Motion:** one ease family (GSAP power3 / CSS cubic-bezier(0.22, 1, 0.36, 1)). Big moves 0.9 to 1.4 s, small 0.16 to 0.32 s, stagger 40 ms. Hovers: bars grow from the left (scaleX), the same verb as the chart.
 - **Idle:** hero dots keep falling through the cleaning rows (one GSAP ticker, paused when the hero is scrolled away or under reduced motion). Hexagon active segment moves every 2.8 s.
-- **Decisions vs the skill defaults:** intro is 4.5 s with no skip button (brief), longer than the 2.6 s loader rule; it plays once per visit and never under reduced motion. No Lenis: the brief says calm page, native scroll is kinder.
+- **Decisions vs the skill defaults:** intro changed after the jury (Miril, 2026-12-17): the page is readable from the first frame; only the chart band plays (dots settle into the bars, kept count ticks down, about 1.9 s), once per visit, started when the chart is on screen, never under reduced motion. No Lenis: the brief says calm page, native scroll is kinder.
 
 ## Composition (Home, first pass)
 
@@ -94,3 +94,5 @@ Genericness check: a generic model would put a gradient hero with 3 cards. Chang
 - Known trade-off: on a first visit LCP is about 5.3 s (desktop) and 7 s (throttled phone), because the brief's 4.5 s intro hides the headline. Return visits have no intro.
 - Fixed in pass 1: phone header was 3 rows and sticky (now 2 compact rows), nav and footer tap targets under 24 px, search button name mismatch (axe serious), "Start here" rows had no hover motion.
 - Open for pass 2: the other pages (Work list, case pages, About, 404) still use the old layout on the new colours; on phones the chart sits below the fold after the intro.
+
+**Pass 2 (2026-12-17, after jury 6.8 critic / ~7.9 estimate):** intro shortened to the chart band. Home LCP 0.38 s desktop, 1.85 s throttled phone (was 5.3 s / 7.9 s). 0 axe violations, no overflow, no hidden text under reduced motion.
