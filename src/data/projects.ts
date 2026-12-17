@@ -44,6 +44,17 @@ export interface Project {
   demo?: string;
   featured: boolean;
   caseStudy?: CaseStudy;
+  /** One honest "part of a whole" number, drawn as a bar on the Work cards. */
+  meter?: { value: number; max: number; label: string };
+  /** A results chart drawn in the site's style instead of a screenshot. */
+  chart?: SegmentChart;
+}
+
+export interface SegmentChart {
+  title: string;
+  series: [string, string];
+  rows: { label: string; a: number; b: number }[];
+  source: string;
 }
 
 export const groups: { id: GroupId; title: string; text: string }[] = [
@@ -56,6 +67,7 @@ export const groups: { id: GroupId; title: string; text: string }[] = [
 export const projects: Project[] = [
   {
     slug: "ask-the-rules",
+    meter: { value: 64, max: 70, label: "64 of 70 questions: correct page in the top 5" },
     group: "live",
     hook: "Can a free RAG app cite the right page, in English and German?",
     title: "Ask the rules",
@@ -148,7 +160,7 @@ export const projects: Project[] = [
       results: [
         { value: "91%", label: "correct page in the top 5 search results (64/70)" },
         { value: "3 → 24 of 26", label: "cross-language questions found after adding query translation" },
-        { value: "80–86%", label: "answers cite the correct page (2 runs)" },
+        { value: "80 to 86%", label: "answers cite the correct page (2 runs)" },
         { value: "0", label: "answers without a citation" },
         { value: "10/10", label: "questions without an answer correctly refused" },
         { value: "8/8", label: "hidden instructions in documents resisted (red team test)" },
@@ -158,7 +170,7 @@ export const projects: Project[] = [
       limitations: [
         "One question (ai16) was answered wrongly in every run: the model mixed up Article 100 and Article 99. Article-aware chunking could fix this.",
         "In the red team test, a false fact planted in a document was repeated in 1 of 2 runs.",
-        "An LLM judge rated 66–67% of the 70 answers fully correct. The judge itself has not been checked by a human yet.",
+        "An LLM judge rated 66 to 67% of the 70 answers fully correct. The judge itself has not been checked by a human yet.",
         "The free Streamlit app sleeps after about 12 hours without visits, so a GitHub Actions job opens it every 6 hours.",
         "The DSK papers are downloaded live. If their links change, the app loses those two documents.",
       ],
@@ -166,6 +178,7 @@ export const projects: Project[] = [
   },
   {
     slug: "conflict-news-radar",
+    meter: { value: 0.77, max: 1, label: "macro F1 0.77, Gemini zero-shot (1.0 is perfect)" },
     group: "live",
     hook: "Can news headlines become a daily risk signal per country?",
     image: "/projects/conflict-news-radar.webp",
@@ -199,7 +212,7 @@ export const projects: Project[] = [
       question:
         "Can a small Python NLP pipeline turn public news headlines into a useful daily risk signal per country, and how well does it hold up when checked by hand and against an official index?",
       data: [
-        "English news headlines from the GDELT DOC 2.0 API (free, use with citation), 3–29 Nov 2026. Only titles and links are kept, never article texts.",
+        "English news headlines from the GDELT DOC 2.0 API (free, use with citation), 3 to 29 Nov 2026. Only titles and links are kept, never article texts.",
         "Cleaning: 6,963 downloaded → 31 duplicate URLs, 77 too-short titles and 2,170 duplicate titles removed → 4,685 clean headlines over 24 days.",
         "Test set: 200 random headlines labelled by hand with a written guide, 5 labels (not_conflict, protest, armed_violence, threat_coercion, diplomacy). 72% are not about conflict at all.",
         "For comparison: the daily Geopolitical Risk (GPR) Index by Caldara and Iacoviello (CC BY).",
@@ -287,6 +300,20 @@ export const projects: Project[] = [
   },
   {
     slug: "online-retail-analysis",
+    meter: { value: 776577, max: 1067371, label: "776,577 of 1,067,371 rows kept after cleaning" },
+    chart: {
+      title: "Customer segments: share of customers vs share of revenue",
+      series: ["% of customers", "% of revenue"],
+      rows: [
+        { label: "Champions", a: 25.1, b: 69.1 },
+        { label: "Loyal", a: 20.7, b: 14.4 },
+        { label: "Recent", a: 7.7, b: 2.4 },
+        { label: "Needs attention", a: 6.5, b: 1.2 },
+        { label: "At risk", a: 14.2, b: 9.4 },
+        { label: "Hibernating", a: 25.8, b: 3.6 },
+      ],
+      source: "RFM segments of 5,852 customers, snapshot 10 Dec 2011 (from the project README).",
+    },
     group: "analysis",
     hook: "Which customers bring the money, and do they come back?",
     image: "/projects/online-retail-analysis.webp",
@@ -308,7 +335,7 @@ export const projects: Project[] = [
       question:
         "How does revenue develop over the year, what drives the peaks, and which customers bring the money and come back?",
       data: [
-        "Online Retail II (UCI Machine Learning Repository, CC BY 4.0): 1,067,371 transactions of a UK online gift shop, 1 Dec 2009 – 9 Dec 2011. The raw data is not in the repo.",
+        "Online Retail II (UCI Machine Learning Repository, CC BY 4.0): 1,067,371 transactions of a UK online gift shop, 1 Dec 2009 to 9 Dec 2011. The raw data is not in the repo.",
         "Removed in SQL: rows without a customer ID (243,007), duplicates (34,335), returns with quantity ≤ 0 (22,950), cancelled invoices (19,494), zero prices (6,207) and non-product codes such as postage. The counts overlap.",
         "After cleaning: 776,577 rows (72.8%), 5,852 customers, 36,594 orders, 4,619 products, 41 countries, £17.07M revenue.",
       ],
@@ -364,9 +391,9 @@ export const projects: Project[] = [
         "Save the charts and write the findings into the README automatically from the notebook.",
       ],
       results: [
-        { value: "36–37%", label: "of yearly revenue comes in September to November" },
+        { value: "36 to 37%", label: "of yearly revenue comes in September to November" },
         { value: "£1.16M", label: "peak month (November 2010); November 2011 £1.14M" },
-        { value: "-1.3%", label: "revenue Dec 2010 – Nov 2011 vs the year before (£8.23M vs £8.33M)" },
+        { value: "-1.3%", label: "revenue Dec 2010 to Nov 2011 vs the year before (£8.23M vs £8.33M)" },
         { value: "757 → 1,660", label: "active customers from February to November 2011: peaks come from more buyers" },
         { value: "84%", label: "of revenue from the United Kingdom" },
         { value: "69.1%", label: "of revenue from Champions, who are 25.1% of customers" },
@@ -404,7 +431,7 @@ export const projects: Project[] = [
         "How is Plant Co. doing this year compared with last year, and which countries, product types and accounts drive sales and profit?",
       data: [
         "Plant_DTS.xls: a sales table with 2,440 transactions (sales, quantity, price, cost of goods, date, product, account) and lookup tables for accounts, countries and products.",
-        "January 2022 – April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
+        "January 2022 to April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
         "The dataset is for academic, non-commercial use.",
       ],
       stages: [
@@ -527,6 +554,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-email-triage",
+    meter: { value: 15, max: 15, label: "15 of 15 emails sorted correctly" },
     group: "automation",
     hook: "Can a free AI model sort a support inbox in two languages?",
     image: "/projects/ai-email-triage.webp",

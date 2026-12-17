@@ -3,7 +3,7 @@
 // case study. The page is readable from the first frame. First visit: when the chart is on
 // screen, loose dots (raw rows) settle into the real bars and the kept count ticks down
 // (about 1.9 s, once per visit).
-// After that the dots keep falling through the rules, slowly; they freeze when you scroll.
+// After that green and red line graphs run over the top rows, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
 import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
 
@@ -115,47 +115,72 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   type Dot = { x: number; y: number; a: number; c: string; s: number };
   let introDots: Dot[] = [];
 
-  type Faller = { x0: number; y0: number; x1: number; y1: number; t: number; d: number; kept: boolean };
-  let fallers: Faller[] = [];
+  // Live line graphs over the top rows: green where the line rises, red where it falls.
+  type Pt = { x: number; y: number };
+  type Trace = { pts: Pt[]; t: number; d: number; fade: number };
+  let traces: Trace[] = [];
   let looping = false;
   let frozen = false;
-  let spawnAcc = 0;
-
-  const ruleRows = cleaning.filter((r) => r.kind === 'rule');
-  const ruleSum = ruleRows.reduce((s, r) => s + r.value, 0);
-  const keptShare = KEPT / RAW;
+  let spawnAcc = 1.6; // the first graph starts soon after the intro
+  const UP = '#39ff88';
+  const DOWN = '#ff3d5e';
 
   function spawn() {
     const raw = rects.raw;
-    const kept = rects.kept;
-    if (!raw || !kept) return;
-    const x0 = raw.x + Math.random() * raw.w;
-    const isKept = Math.random() < keptShare;
-    let dest = kept;
-    if (!isKept) {
-      let pick = Math.random() * ruleSum;
-      for (const r of ruleRows) {
-        pick -= r.value;
-        if (pick <= 0) {
-          dest = rects[r.id];
-          break;
-        }
-      }
+    const next = rects['no-id'];
+    if (!raw || !next) return;
+    const top = Math.max(raw.y - 52, 8);
+    const bottom = next.y + next.h + 10;
+    const mid = (top + bottom) / 2;
+    const x0 = raw.x;
+    const x1 = Math.min(W - 16, raw.x + raw.w * 1.12);
+    const step = W > 700 ? 18 : 12;
+    const pts: Pt[] = [];
+    let y = top + Math.random() * (bottom - top);
+    let v = 0;
+    for (let x = x0; x - x1 <= 0; x += step) {
+      // jumpy random walk that keeps returning to the middle, like a price line
+      v = v * 0.35 + (Math.random() - 0.5) * 46 + (mid - y) * 0.08;
+      y = Math.min(bottom, Math.max(top, y + v));
+      pts.push({ x, y });
     }
-    const drift = 12 + Math.random() * 36;
-    const x1 = isKept ? Math.min(x0 + drift, kept.x + kept.w - 3) : x0 + drift;
-    fallers.push({
-      x0,
-      y0: raw.y + raw.h / 2,
-      x1,
-      y1: dest.y + dest.h / 2,
-      t: 0,
-      d: 2.2 + Math.random() * 1.4,
-      kept: isKept,
-    });
+    traces.push({ pts, t: 0, d: 3.4 + Math.random() * 1.2, fade: 1 });
   }
 
-  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function drawTrace(tr: Trace) {
+    const n = tr.pts.length;
+    const head = Math.min(n - 1, Math.floor(tr.t * (n - 1)));
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowBlur = 8;
+    const pens: [string, boolean][] = [[UP, true], [DOWN, false]];
+    for (const [col, rising] of pens) {
+      ctx.strokeStyle = col;
+      ctx.shadowColor = col;
+      ctx.globalAlpha = 0.9 * tr.fade;
+      ctx.beginPath();
+      for (let i = 1; i - head <= 0; i++) {
+        const a = tr.pts[i - 1];
+        const b = tr.pts[i];
+        const up = a.y - b.y > 0; // canvas y grows downwards
+        if (up !== rising) continue;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
+    }
+    if (tr.t !== 1) {
+      const h = tr.pts[head];
+      ctx.globalAlpha = tr.fade;
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
 
   function draw(_time: number, deltaTime: number) {
     if (frozen) return; // freeze: keep the last frame on screen
@@ -171,21 +196,16 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
     if (looping) {
       spawnAcc += dt;
-      while (spawnAcc > 0.09) {
-        spawnAcc -= 0.09;
-        if (fallers.length < 80) spawn();
+      if (spawnAcc > 2.2 && traces.length !== 2) {
+        spawnAcc = 0;
+        spawn();
       }
-      fallers = fallers.filter((f) => f.t < 1);
-      for (const f of fallers) {
-        f.t = Math.min(f.t + dt / f.d, 1);
-        const e = ease(f.t);
-        const x = f.x0 + (f.x1 - f.x0) * f.t;
-        const y = f.y0 + (f.y1 - f.y0) * e;
-        const a = f.t < 0.12 ? f.t / 0.12 : f.t > 0.8 ? (1 - f.t) / 0.2 : 1;
-        ctx.globalAlpha = a * (f.kept ? 0.95 : 0.7);
-        ctx.fillStyle = f.kept ? (f.t > 0.55 ? ACCENT : INK) : GREY;
-        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      for (const tr of traces) {
+        if (tr.t !== 1) tr.t = Math.min(tr.t + dt / tr.d, 1);
+        else tr.fade = Math.max(tr.fade - dt / 1.4, 0);
+        drawTrace(tr);
       }
+      traces = traces.filter((tr) => tr.fade > 0);
     }
     ctx.globalAlpha = 1;
   }
@@ -300,8 +320,8 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     min-height: calc(100svh - 4.5rem);
     display: grid;
     grid-template-rows: 1fr auto;
-    gap: clamp(2rem, 5vh, 3.5rem);
-    padding: clamp(1.5rem, 6vh, 4.5rem) 0 2rem;
+    gap: clamp(3rem, 7vh, 4.5rem);
+    padding: 0 0 2rem;
   }
 
   .hero-dots {
@@ -394,7 +414,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     grid-template-columns: 12.5rem 1fr;
     align-items: center;
     gap: 1rem;
-    padding: 0.42rem 0;
+    padding: 0.36rem 0;
     border-bottom: 1px solid var(--border);
   }
 
