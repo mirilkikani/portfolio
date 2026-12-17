@@ -6,6 +6,9 @@ import '@fontsource/ibm-plex-sans/700.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
+// Preloaded so body and heading text usually paint in Plex at once (no swap shift on slow phones)
+import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import plexSans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import CommandMenu from '../components/CommandMenu.astro';
 
@@ -55,6 +58,10 @@ const person = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Page-transition opt-in inline, first in head: Home reveals before the linked CSS applies, which aborted the transition -->
+    <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plexSans600} as="font" type="font/woff2" crossorigin />
+    <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

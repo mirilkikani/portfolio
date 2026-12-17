@@ -103,3 +103,8 @@ Genericness check: a generic model would put a gradient hero with 3 cards. Chang
 - Work cards: one real "part of a whole" bar each where an honest ratio exists (Ask the rules 64/70, Conflict News Radar F1 0.77, Online Retail 776,577/1,067,371, Email triage 15/15). Plant Co and Flink have no ratio, so they show their number instead.
 - Fixes: inner-page top/bottom space, card number contrast, view-toggle hover, h1 → h3 skips, image width/height, 2×2 numbers on phones.
 - Pass 3 QA (fresh crawl + audit): root cause found for "no space under the header" on every page: `.container { padding: 0 … }` overrode `main`'s top/bottom padding. Now `padding-inline`, so inner pages get their space; Home uses a smaller top gap (41px at 1440×900) so the Kept bar stays in the first screen. Date and number ranges use "to" instead of dashes. Audit: 0 FAIL, 1 WARN (/stack lists the same two Power BI projects under several tools; true data, kept).
+
+**Jury 2 fixes (2026-12-17, after critic 6.7):**
+- Hero line: moved to its own strip above "Raw rows" (never crosses a bar or a number), one line at a time; green/red kept (Miril's choice).
+- Page transitions: arriving at Home revealed before the linked CSS applied, so Chrome aborted the transition ("opt-in disabled"). The `@view-transition` opt-in is now an inline `<style>` first in `<head>`; transitions run into every page (checked with pagereveal in Playwright).
+- Text LCP: page headers and the case-study question no longer fade in from opacity 0; Plex 400/600 Latin are preloaded so the earlier paint does not swap-shift. Throttled phone LCP: Work 3.9 → 1.7 s, About 3.7 → 1.8 s, case study 4.0 → 2.4 s (CLS 0.015).
