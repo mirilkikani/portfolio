@@ -40,7 +40,6 @@ const toolItems: Item[] = [...toolMap.entries()]
 const actions: Item[] = [
   { group: 'Actions', label: 'Download CV', hint: 'PDF, one page', href: '/cv/Miril_Kikani_CV.pdf' },
   { group: 'Actions', label: 'Copy email address', hint: 'mirilkikani@gmail.com', action: 'copy-email' },
-  { group: 'Actions', label: 'Switch light / dark theme', hint: 'Changes the colours', action: 'theme' },
   { group: 'Actions', label: 'Open GitHub', hint: 'github.com/mirilkikani', href: 'https://github.com/mirilkikani', external: true },
   { group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com/in/mirilkikani', href: 'https://www.linkedin.com/in/mirilkikani', external: true },
 ];
@@ -48,7 +47,7 @@ const actions: Item[] = [
 const items = [...pages, ...projectItems, ...actions, ...toolItems];
 ---
 
-<button type="button" class="cmd-open" aria-label="Open quick menu (Ctrl+K)" aria-haspopup="dialog">
+<button type="button" class="cmd-open" aria-haspopup="dialog">
   <span class="cmd-icon" aria-hidden="true">⌕</span>
   <span class="cmd-text">Search</span>
   <kbd>Ctrl K</kbd>
@@ -133,11 +132,6 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
 
   async function run(li: HTMLLIElement) {
     const action = li.dataset.action;
-    if (action === 'theme') {
-      close();
-      document.querySelector<HTMLButtonElement>('.theme-toggle')?.click();
-      return;
-    }
     if (action === 'copy-email') {
       try {
         await navigator.clipboard.writeText('mirilkikani@gmail.com');
@@ -349,9 +343,15 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
   }
 
   @media (max-width: 600px) {
+    /* hidden on screen, still read out as the button's name */
     .cmd-text,
     .cmd-open kbd {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 </style>

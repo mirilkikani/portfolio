@@ -1,0 +1,96 @@
+# DESIGN: mirilkikani.com redesign (six)
+
+## Brief
+
+Date: 2026-12-17 · Route: Award · Status: waiting for go
+
+## Basics
+| Field | Answer |
+|---|---|
+| What it is for | Personal data analytics portfolio for Werkstudent / internship roles in Germany |
+| Who visits | Recruiters, hiring managers, data team leads |
+| Main action | See my work, Get in touch, Download CV |
+| Pages | All: Home, Work, Work detail, Stack, About, Hiring, Contact, Datenschutz, 404. First pass: Home + intro only |
+| Language | EN |
+| Stack | Existing Astro project, GSAP for animation, 2D canvas/SVG (no WebGL) |
+| Goes live on | Vercel. Work on branch `redesign-six` (preview link); main/live untouched until Miril says "merge" |
+| Effort | Quick check version first (Home + intro), then full polish |
+| Images | Own project screenshots in public/projects/ |
+| Project folder | E:\PROJECTS\portfolio |
+
+## Design direction
+- Reference for layout/feel: segmentsix.de (calm editorial layout, six-part hexagon, thin lines). Idea only, no copy of their text, logo, shapes 1:1 or colours.
+- Colours: current warm charcoal dark theme + orange #e07a4f as the only theme (drop light/dark toggle).
+- Font: IBM Plex Sans / Plex Mono (current).
+- Cursor: normal system cursor everywhere.
+
+## Home
+- Intro (inspired by inacionakiti.com + asklionel.tech): small dots float in, then form one long horizontal bar chart, then the home page opens. Bold, about 4-5 s, once per visit (sessionStorage). No skip button. Only skipped for prefers-reduced-motion.
+- Hero background: the bar chart keeps looping slowly; it freezes on scroll. Buttons always visible: See my work, Get in touch, Download CV.
+- Hexagon with 6 segments, method option A: 01 Question, 02 Data, 03 Clean, 04 Analyse, 05 Visualise, 06 Decide. Active segment (orange) cycles every few seconds; centre shows its name.
+
+## Work page
+- Big project list (idea from asklionel.tech work page). Simple hover: row highlights, small image fades in. No fancy cursor effect.
+
+## What he already has
+- Logo: none (text name)
+- Photos: project screenshots
+- Text: all current site text and real numbers (keep as is)
+- Placeholders: none
+
+## Route choices
+Award: 3D/WebGL = no (2D) · Motion = bold intro, calm page · Concept = picked inside awwwards (3 concepts)
+
+## Rules
+- Real numbers only. No phone or home address. Never mention the job search automation.
+- Keep reduced-motion support, accessibility, current SEO/analytics.
+
+## Concept
+
+Picked: **A "Count every step"** + the six-part hexagon from B (Miril, 2026-12-17).
+
+```
+Idea:        the site is a cleaning log: loose rows come in, every rule removes a counted share, one clear bar is left
+Metaphor:    a SQL cleaning run on Online Retail II (1,067,371 rows in, 776,577 kept)
+Signature:   intro: loose dots (raw rows) float in and settle into the real cleaning bar chart; the counter ticks down to 776,577
+Emotion:     calm and exact; mess turning into one answer
+Motion verb: settle, like rows sorting into place (slow in, firm stop, no bounce)
+Screenshot:  the long orange "kept" bar under the headline, with the grey removal bars above it
+```
+
+Anchor: Miril's own rule "Count every step" and the real counts from the Online Retail case study.
+Runner-up kept: the hexagon (B) is the method section, 01 Question to 06 Decide.
+
+## Art direction
+
+- **Palette:** ground #181716 · surface #222120 · line #3d3a36 · ink #ece6dc · muted #a39d94 · accent #e07a4f (orange is only for "kept" data, the active hexagon segment and the main button).
+- **Type:** IBM Plex Sans 600 for display (tracking -0.035em at hero size, leading 1.02), 400 for body (17px, 1.6). IBM Plex Mono for every number and label, because numbers are the content.
+- **Grid:** 12 columns, max 1200px, 20px side margin on phones. Chart bars start at the left page edge (full bleed): the data runs into the page.
+- **Shape:** square corners on data (bars, rows), 4px on buttons. Thin 1px lines.
+- **Motion:** one ease family (GSAP power3 / CSS cubic-bezier(0.22, 1, 0.36, 1)). Big moves 0.9 to 1.4 s, small 0.16 to 0.32 s, stagger 40 ms. Hovers: bars grow from the left (scaleX), the same verb as the chart.
+- **Idle:** hero dots keep falling through the cleaning rows (one GSAP ticker, paused when the hero is scrolled away or under reduced motion). Hexagon active segment moves every 2.8 s.
+- **Decisions vs the skill defaults:** intro is 4.5 s with no skip button (brief), longer than the 2.6 s loader rule; it plays once per visit and never under reduced motion. No Lenis: the brief says calm page, native scroll is kinder.
+
+## Composition (Home, first pass)
+
+```
+HERO (100svh)          headline left 9 cols, bio 6 cols, 3 buttons
+                       ── full-bleed chart: 7 bars (raw, 5 rules, kept) + mono labels
+                       caption: source · counts overlap · case study link
+METHOD                 hexagon (left 5 cols) | six steps list (right 6 cols)
+SELECTED WORK          index rows: title / type / key number; hover: row fills, image fades in
+TOOLS                  existing bar list (restyled by tokens)
+LIVE RADAR             existing component
+STATUS                 short status + buttons
+```
+
+Genericness check: a generic model would put a gradient hero with 3 cards. Changed: the hero is the real cleaning chart, the cards became an index list.
+
+## QA log
+
+**Pass 1 (2026-12-17, Home + intro, production build, self-score from screenshots):**
+- 0 audit FAILs on Home, 0 axe violations, no overflow, no hidden text under reduced motion, skip link first, every focus visible, scroll 60 fps (phone, throttled), CLS 0.
+- Idle motion: yes (dots keep falling at the top of the hero).
+- Known trade-off: on a first visit LCP is about 5.3 s (desktop) and 7 s (throttled phone), because the brief's 4.5 s intro hides the headline. Return visits have no intro.
+- Fixed in pass 1: phone header was 3 rows and sticky (now 2 compact rows), nav and footer tap targets under 24 px, search button name mismatch (axe serious), "Start here" rows had no hover motion.
+- Open for pass 2: the other pages (Work list, case pages, About, 404) still use the old layout on the new colours; on phones the chart sits below the fold after the intro.
