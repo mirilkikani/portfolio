@@ -1,5 +1,6 @@
 ---
 import { projects, type Project } from '../data/projects';
+import Meter from './Meter.astro';
 
 interface Props {
   project: Project;
@@ -11,20 +12,24 @@ const number = String(projects.findIndex((x) => x.slug === p.slug) + 1).padStart
 const stat = p.stats[0];
 ---
 
-<article class="card lift" data-reveal>
+<article class="card" data-reveal>
   <div class="top">
     <span class="num">{number}</span>
+    <span class="type">{p.type}</span>
     {p.demo ? <span class="badge live">Live</span> : <span class="badge">Code</span>}
   </div>
-  <p class="type">{p.type}</p>
-  <h3>
+  <h2>
     {p.caseStudy ? <a href={`/work/${p.slug}`}>{p.title}</a> : p.title}
-  </h3>
+  </h2>
   <p class="hook">{p.hook}</p>
-  <p class="stat">
-    <strong data-count={stat.value}>{stat.value}</strong>
-    <span>{stat.label}</span>
-  </p>
+  {p.meter ? (
+    <Meter value={p.meter.value} max={p.meter.max} label={p.meter.label} />
+  ) : (
+    <p class="stat">
+      <strong>{stat.value}</strong>
+      <span>{stat.label}</span>
+    </p>
+  )}
   <p class="tools">{p.tools.slice(0, 3).join(' · ')}</p>
   <div class="links">
     {p.caseStudy && <a href={`/work/${p.slug}`}>Case study <span class="arrow">→</span></a>}
@@ -38,45 +43,59 @@ const stat = p.stats[0];
 <style>
   .card {
     position: relative;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
-    background: var(--surface);
+    padding: 1.4rem 1.4rem 1.2rem;
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 1.3rem 1.4rem;
+    border-radius: 4px;
+    isolation: isolate;
+    transition: border-color 0.3s var(--ease-out);
   }
 
-  .card:hover {
-    border-color: var(--accent);
+  /* hover: the card fills from the left, like a bar in the chart */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-out);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--line);
+  }
+
+  .card:hover::before,
+  .card:focus-within::before {
+    transform: scaleX(1);
   }
 
   .top {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.6rem;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
   }
 
   .num {
-    font-size: 2.2rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--border);
-    font-variant-numeric: tabular-nums;
-    transition: color var(--d-norm) var(--ease-out);
+    color: var(--muted);
   }
 
-  .card:hover .num {
-    color: var(--accent-text);
+  .type {
+    flex: 1;
+    color: var(--muted);
   }
 
   .badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
     color: var(--muted);
   }
 
@@ -86,64 +105,59 @@ const stat = p.stats[0];
     color: var(--on-accent);
   }
 
-  .type {
-    color: var(--accent-text);
-    font-size: 0.82rem;
-    margin: 0;
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
-  h3 {
-    margin: 0.25rem 0 0.6rem;
-    font-size: 1.2rem;
-  }
-
-  h3 a {
+  h2 a {
     color: var(--text);
     text-decoration: none;
-    transition: color var(--d-fast) var(--ease-out);
+    transition: color 0.3s var(--ease-out);
   }
 
   /* The title link stretches over the whole card, so a click anywhere opens the case study */
-  h3 a::after {
+  h2 a::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 14px;
   }
 
-  .card:hover h3 a {
+  .card:hover h2 a {
     color: var(--accent-text);
   }
 
   .hook {
-    margin: 0 0 1rem;
-    padding-left: 0.75rem;
-    border-left: 2px solid var(--accent);
+    margin: 0 0 1.2rem;
     color: var(--muted);
     font-size: 0.95rem;
   }
 
   .stat {
-    margin: 0 0 1rem;
+    margin: 0;
   }
 
   .stat strong {
     display: block;
-    font-family: var(--font-head);
-    font-size: 1.8rem;
-    line-height: 1.1;
-    color: var(--text);
+    font-family: var(--mono);
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: var(--accent-text);
   }
 
   .stat span {
+    font-size: 0.8rem;
     color: var(--muted);
-    font-size: 0.85rem;
   }
 
   .tools {
     margin: auto 0 0.8rem;
+    padding-top: 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
     color: var(--muted);
-    font-size: 0.82rem;
   }
 
   .links {
@@ -151,12 +165,14 @@ const stat = p.stats[0];
     flex-wrap: wrap;
     gap: 1rem;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   /* Live demo and Code stay clickable on their own, above the stretched link */
   .links a {
     position: relative;
     z-index: 1;
+    display: inline-block;
+    padding: 0.2rem 0;
   }
 </style>

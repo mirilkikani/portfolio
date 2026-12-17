@@ -111,7 +111,7 @@ const short: Record<string, string> = {
               <td data-v={p.stats[0].label}><strong>{p.stats[0].value}</strong> <span class="sub-inline">{p.stats[0].label}</span></td>
               <td data-v={p.tools.length} class="num">{p.tools.length}</td>
               <td data-v={p.demo ? 'a' : 'b'}>
-                {p.demo ? <a class="live" href={p.demo} target="_blank" rel="noopener">Live ↗</a> : <span class="dash">—</span>}
+                {p.demo ? <a class="live" href={p.demo} target="_blank" rel="noopener">Live ↗</a> : <span class="dash">Code only</span>}
               </td>
             </tr>
           ))}
@@ -230,8 +230,10 @@ const short: Record<string, string> = {
 
 <style>
   h1 {
-    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
-    margin: 0 0 0.6rem;
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin: 0 0 1rem;
   }
 
   .intro {
@@ -257,10 +259,8 @@ const short: Record<string, string> = {
   }
 
   .numbers li {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1rem 1.1rem;
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0 0;
   }
 
   .numbers a {
@@ -268,7 +268,7 @@ const short: Record<string, string> = {
   }
 
   .numbers strong {
-    font-family: var(--font-head);
+    font-family: var(--mono);
     font-size: 2rem;
     line-height: 1.1;
     color: var(--text);
@@ -282,6 +282,22 @@ const short: Record<string, string> = {
   .numbers a span {
     color: var(--accent-text);
     font-weight: 600;
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  .numbers a:hover span,
+  .numbers a:focus-visible span {
+    translate: 0.3rem 0;
+  }
+
+  .numbers a:hover strong {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 600px) {
+    .numbers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .bar {
@@ -351,6 +367,31 @@ const short: Record<string, string> = {
     border-left: 1px solid var(--border);
   }
 
+  .view {
+    position: relative;
+    isolation: isolate;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .view::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .view:hover {
+    color: var(--text);
+  }
+
+  .view:hover::before {
+    transform: scaleX(1);
+  }
+
   .view.active {
     background: var(--btn-bg);
     color: var(--btn-fg);
@@ -363,8 +404,8 @@ const short: Record<string, string> = {
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
   }
 
   .grid .item {

@@ -70,7 +70,7 @@ const proof = proofSlugs
 
   <section class="split" data-reveal>
     <div>
-      <p class="label">The practical details</p>
+      <h2 class="label">The practical details</h2>
       <dl class="facts">
         {practical.map((f) => (
           <div>
@@ -81,7 +81,7 @@ const proof = proofSlugs
       </dl>
     </div>
     <div>
-      <p class="label">Roles I fit</p>
+      <h2 class="label">Roles I fit</h2>
       {roles.map((r) => (
         <div class="role-group">
           <h3>{r.group}</h3>
@@ -157,6 +157,8 @@ const proof = proofSlugs
   .label {
     color: var(--muted);
     margin-bottom: 1rem;
+    font-family: var(--font);
+    line-height: 1.4;
   }
 
   h1 {
