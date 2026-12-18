@@ -6,27 +6,35 @@ const featured = projects.filter((p) => p.featured);
 ---
 
 <BaseLayout title="Page not found - Miril Kikani" description="This page does not exist.">
-  <section class="nf" data-reveal>
-    <p class="code">404</p>
-    <h1>This page doesn't exist.</h1>
-    <p class="lead">
+  <section class="nf">
+    <p class="page-kicker">Error 404 · page not found</p>
+    <h1 class="page-title">This page doesn't exist.</h1>
+    <p class="page-lead">
       The link may be old or have a typo. Here is where you probably wanted to go, or press
-      <kbd>Ctrl K</kbd> to search.
+      {' '}<kbd>Ctrl K</kbd> to search.
     </p>
+
+    <!-- the Home chart, for one row: one page asked for, none found -->
+    <ol class="bars" aria-label="1 page requested, 0 found">
+      <li class="bar bar--raw"><span class="bar-label">Pages requested</span><span class="bar-track"><span class="bar-fill"></span><span class="bar-val">1</span></span></li>
+      <li class="bar bar--rule"><span class="bar-label">Not at this address</span><span class="bar-track"><span class="bar-fill"></span><span class="bar-val">−1</span></span></li>
+      <li class="bar bar--kept"><span class="bar-label">Pages found</span><span class="bar-track"><span class="bar-fill"></span><span class="bar-val">0</span></span></li>
+    </ol>
+
     <div class="buttons">
-      <a class="btn primary" href="/">Go to Home</a>
-      <a class="btn" href="/work">See all projects</a>
-      <a class="btn" href="/contact">Contact</a>
+      <a class="btn primary" href="/"><span>Go to Home</span></a>
+      <a class="btn" href="/work"><span>See all projects</span></a>
+      <a class="btn" href="/contact"><span>Contact</span></a>
     </div>
 
-    <p class="label">Popular projects</p>
+    <h2 class="mono-label label">Popular projects</h2>
     <ul class="rows">
       {featured.map((p) => (
         <li>
           <a href={`/work/${p.slug}`}>
-            <span>{p.title}</span>
+            <span class="t">{p.title}</span>
             <strong>{p.stats[0].value}</strong>
-            <em>→</em>
+            <em class="arrow">→</em>
           </a>
         </li>
       ))}
@@ -36,105 +44,158 @@ const featured = projects.filter((p) => p.featured);
 
 <style>
   .nf {
-    max-width: 680px;
-    padding: 2rem 0;
-  }
-
-  .code {
-    margin: 0;
-    font-size: clamp(4rem, 14vw, 7rem);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--accent-text);
-  }
-
-  h1 {
-    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
-    margin: 0.5rem 0 0.8rem;
-  }
-
-  .lead {
-    color: var(--muted);
-    font-size: 1.1rem;
-    margin: 0 0 1.6rem;
+    padding: 1rem 0 2rem;
   }
 
   kbd {
-    font: inherit;
-    font-size: 0.85rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
     padding: 0.05rem 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
   }
 
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .bars {
+    list-style: none;
+    margin: 2.5rem 0 2.25rem;
+    padding: 0;
+    border-top: 1px solid var(--line);
   }
 
-  .btn {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
+  .bar {
+    display: grid;
+    grid-template-columns: 12.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.36rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar-label {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    position: relative;
+    display: block;
+    height: 0.75rem;
+  }
+
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 86%;
+    min-width: 2px;
+    background: var(--line);
+  }
+
+  .bar-val {
+    position: absolute;
+    top: 50%;
+    left: calc(86% + 0.6rem);
+    translate: 0 -50%;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .bar--raw .bar-fill {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #6f6961;
+  }
+
+  .bar--raw .bar-label,
+  .bar--raw .bar-val {
+    color: var(--text);
+  }
+
+  .bar--kept .bar-fill {
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .bar--kept .bar-val {
+    left: 0.8rem;
+  }
+
+  .bar--kept .bar-label,
+  .bar--kept .bar-val {
     color: var(--accent-text);
-    text-decoration: none;
     font-weight: 600;
   }
 
-  .btn:hover {
-    background: var(--surface);
-  }
+  @media (max-width: 700px) {
+    .bar {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
 
-  .btn.primary {
-    background: var(--btn-bg);
-    border-color: var(--btn-bg);
-    color: var(--btn-fg);
+    .bar-track {
+      margin-right: 3rem;
+    }
   }
 
   .label {
-    margin: 3rem 0 0.75rem;
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    margin: 3.5rem 0 0.75rem;
+    font-weight: 400;
   }
 
   .rows {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
+    max-width: 760px;
   }
 
   .rows a {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0.9rem 0.4rem;
+    padding: 0.9rem 0;
     border-bottom: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
   }
 
-  .rows a:hover {
-    background: var(--surface);
+  .rows a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
   }
 
-  .rows span {
+  .rows a:hover::after,
+  .rows a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .rows .t {
     flex: 1;
     font-weight: 600;
   }
 
   .rows strong {
-    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
   }
 
   .rows em {
     font-style: normal;
-    color: var(--muted);
+    color: var(--accent-text);
   }
 </style>

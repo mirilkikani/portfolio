@@ -7,3 +7,7 @@ export const imageSize: Record<string, [number, number]> = {
   '/projects/online-retail-analysis.webp': [1400, 630],
   '/projects/plant-co-power-bi.webp': [1400, 592],
 };
+
+// Screenshots with a white background (matplotlib defaults). On the dark site they are shown
+// inverted, so a hover preview does not flash white.
+export const lightImages = new Set<string>(['/projects/online-retail-analysis.webp']);

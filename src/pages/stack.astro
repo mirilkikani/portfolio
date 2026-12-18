@@ -59,8 +59,9 @@ const top = tools[0];
   description="The tools behind my projects: how often each one is used and in which project."
 >
   <header class="head">
-    <h1>Stack</h1>
-    <p class="intro">
+    <p class="page-kicker">Stack · counted from the {total} case studies</p>
+    <h1 class="page-title">Stack</h1>
+    <p class="page-lead">
       The tools behind my {total} projects, counted from the projects themselves. Each tool links to
       the case studies that use it.
     </p>
@@ -72,16 +73,16 @@ const top = tools[0];
     <li><strong>{top.name}</strong><span>most used, in {top.used.length} of {total} projects</span></li>
   </ul>
 
-  <section class="block" data-reveal>
-    <h2>Most used</h2>
-    <ul class="bars">
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">01</span>Most used</h2>
+    <ol class="bars">
       {most.map((t) => (
-        <li>
-          <div class="bar-head">
-            <strong>{t.name}</strong>
-            <span>{t.used.length} of {total} projects</span>
-          </div>
-          <div class="track"><div class="fill" style={`--w: ${(t.used.length / total) * 100}%`}></div></div>
+        <li class="bar" style={`--w: ${((t.used.length / total) * 86).toFixed(2)}%`}>
+          <strong class="bar-label">{t.name}</strong>
+          <span class="bar-track">
+            <span class="bar-fill"></span>
+            <span class="bar-val">{t.used.length} of {total}</span>
+          </span>
           <p class="used-in">
             {t.used.map((p, i) => (
               <>{i > 0 && ' · '}<a href={`/work/${p.slug}`}>{p.title}</a></>
@@ -89,15 +90,15 @@ const top = tools[0];
           </p>
         </li>
       ))}
-    </ul>
+    </ol>
   </section>
 
-  <section class="block" data-reveal>
-    <h2>By area</h2>
-    <div class="areas">
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">02</span>By area</h2>
+    <div class="ruled areas">
       {areas.map((a) => (
-        <div class="area">
-          <h3>{a.area} <span>{a.list.length}</span></h3>
+        <div>
+          <h3 class="mono-label">{a.area} <span>{a.list.length}</span></h3>
           <ul class="pills">
             {a.list.map((t) => (
               <li>{t.name}{t.used.length > 1 && <b>×{t.used.length}</b>}</li>
@@ -108,14 +109,14 @@ const top = tools[0];
     </div>
   </section>
 
-  <section class="block" data-reveal>
-    <h2>Used once</h2>
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">03</span>Used once</h2>
     <p class="sub">Picked for one job, where it was the right fit.</p>
     <ul class="once">
       {once.map((t) => (
         <li>
           <span>{t.name}</span>
-          <a href={`/work/${t.used[0].slug}`}>{t.used[0].title} →</a>
+          <a href={`/work/${t.used[0].slug}`}>{t.used[0].title} <span class="arrow">→</span></a>
         </li>
       ))}
     </ul>
@@ -123,18 +124,6 @@ const top = tools[0];
 </BaseLayout>
 
 <style>
-  h1 {
-    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
-    margin: 0 0 0.6rem;
-  }
-
-  .intro {
-    color: var(--muted);
-    font-size: 1.1rem;
-    max-width: 680px;
-    margin: 0;
-  }
-
   .numbers {
     list-style: none;
     padding: 0;
@@ -147,16 +136,14 @@ const top = tools[0];
   .numbers li {
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1rem 1.1rem;
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0 0;
   }
 
   .numbers strong {
-    font-family: var(--font-head);
-    font-size: 1.9rem;
-    line-height: 1.15;
+    font-family: var(--mono);
+    font-size: 2rem;
+    line-height: 1.1;
   }
 
   .numbers span {
@@ -164,90 +151,111 @@ const top = tools[0];
     font-size: 0.9rem;
   }
 
-  .block {
-    margin-top: 3.5rem;
-  }
-
-  h2 {
-    margin: 0 0 1.25rem;
-  }
-
   .sub {
     color: var(--muted);
-    margin: -0.75rem 0 1.25rem;
+    margin: -0.75rem 0 1.5rem;
   }
 
+  /* the Home chart, reused: label column, bar, count; projects underneath */
   .bars {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .bar {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1rem 2rem;
+    grid-template-columns: 12.5rem 1fr;
+    align-items: center;
+    gap: 0.2rem 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
   }
 
-  .bar-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-  }
-
-  .bar-head span {
-    color: var(--muted);
+  .bar-label {
+    font-family: var(--mono);
     font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .track {
-    height: 8px;
-    margin: 0.45rem 0;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    overflow: hidden;
+  .bar-track {
+    position: relative;
+    display: block;
+    height: 0.75rem;
   }
 
-  .fill {
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
     height: 100%;
-    width: 0;
-    border-radius: 999px;
+    width: var(--w);
     background: var(--accent);
-    transition: width 1s var(--ease-out) 150ms;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s var(--ease-out) 150ms;
   }
 
-  .in .fill,
-  :global(html:not(.js)) .fill {
-    width: var(--w);
+  .bar:first-child .bar-fill {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .in .bar-fill,
+  :global(html:not(.js)) .bar-fill {
+    transform: none;
+  }
+
+  .bar-val {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--w) + 0.6rem);
+    translate: 0 -50%;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
   }
 
   .used-in {
+    grid-column: 2;
     margin: 0;
     font-size: 0.85rem;
   }
 
   .used-in a {
+    display: inline-block;
+    padding: 0.2rem 0;
     text-decoration: none;
   }
 
-  .areas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1rem;
+  .used-in a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .area {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.1rem;
+  @media (max-width: 700px) {
+    .bar {
+      grid-template-columns: 1fr;
+    }
+
+    .bar-track {
+      margin-right: 4.5rem;
+    }
+
+    .used-in {
+      grid-column: 1;
+    }
   }
 
-  .area h3 {
+  .areas h3 {
     margin: 0 0 0.75rem;
-    font-size: 1rem;
+    font-weight: 400;
   }
 
-  .area h3 span {
+  .areas h3 span {
     color: var(--accent-text);
     margin-left: 0.3rem;
   }
@@ -263,13 +271,14 @@ const top = tools[0];
 
   .pills li {
     border: 1px solid var(--border);
-    background: var(--bg);
-    border-radius: 999px;
-    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    padding: 0.25rem 0.65rem;
     font-size: 0.88rem;
   }
 
   .pills b {
+    font-family: var(--mono);
+    font-weight: 400;
     color: var(--accent-text);
     margin-left: 0.35rem;
   }
@@ -280,27 +289,31 @@ const top = tools[0];
     margin: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    border-top: 1px solid var(--border);
+    column-gap: 2rem;
+    border-top: 1px solid var(--line);
   }
 
   .once li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 1rem;
-    padding: 0.75rem 0.25rem;
+    padding: 0.5rem 0;
     border-bottom: 1px solid var(--border);
     font-size: 0.92rem;
   }
 
   .once a {
+    display: inline-block;
+    padding: 0.25rem 0;
     text-decoration: none;
     font-size: 0.85rem;
     text-align: right;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fill {
-      width: var(--w);
+    .bar-fill {
+      transform: none;
       transition: none;
     }
   }

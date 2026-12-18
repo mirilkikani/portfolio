@@ -2,6 +2,7 @@
 // Selected work as an index list. Hover (or focus): the row fills from the left like a bar,
 // and the project screenshot fades in. On touch the list works without any hover.
 import { projects } from '../data/projects';
+import { lightImages } from '../data/images';
 ---
 
 <section class="work" aria-labelledby="work-title">
@@ -22,7 +23,7 @@ import { projects } from '../data/projects';
           </span>
           <span class="r-go arrow" aria-hidden="true">→</span>
           {p.image && (
-            <img class="r-img" src={p.image} alt="" width="320" height="200" loading="lazy" decoding="async" />
+            <img class:list={['r-img', { 'r-img--light': lightImages.has(p.image) }]} src={p.image} alt="" width="320" height="200" loading="lazy" decoding="async" />
           )}
         </a>
       </li>
@@ -175,6 +176,11 @@ import { projects } from '../data/projects';
       opacity 0.35s var(--ease-out),
       translate 0.5s var(--ease-out),
       scale 0.5s var(--ease-out);
+  }
+
+  /* white matplotlib charts: shown dark; hue-rotate keeps the bar colours */
+  .r-img--light {
+    filter: invert(0.9) hue-rotate(180deg);
   }
 
   @media (hover: hover) and (min-width: 861px) {
