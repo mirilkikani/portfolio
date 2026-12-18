@@ -1,8 +1,8 @@
 ---
 // Home hero. Concept "Count every step": the hero IS the cleaning run of the Online Retail
-// case study. The page is readable from the first frame. On every visit: loose dots (raw rows)
-// scatter over the hero, form the six-step hexagon, then settle into the real bars while the
-// kept count ticks down (about 3.4 s).
+// case study. On every visit Home opens on a black screen: one dot draws a line graph of the
+// rows left after each rule, leaving dots behind it; the black fades, and the dots fly into the
+// real bars while the kept count ticks down (about 3.9 s, a click or key skips it).
 // After that the dots keep falling through the rules, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
 import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
@@ -27,6 +27,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
 <section class="hero" aria-labelledby="hero-title">
   <canvas class="hero-dots" aria-hidden="true"></canvas>
+  <div class="intro-screen" aria-hidden="true"><canvas></canvas></div>
 
   <div class="hero-copy">
     <p class="kicker" data-hero>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
@@ -202,91 +203,164 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   }
 
   // ---------- the intro ----------
-  // The page is readable from the first frame (the canvas sits behind the text, so LCP is
-  // not delayed). Loose dots (raw rows) scatter over the whole visible hero, gather into
-  // the six-step hexagon, then fly down and settle into the real bars while the kept count
-  // ticks down. About 3.4 s (Miril, 2026-12-17: the 1.9 s chart-band version was too small
-  // to notice).
-  function runIntro() {
-    const hr = hero.getBoundingClientRect();
-    // only the part of the hero that is on screen right now (phones scroll to the chart first)
-    const vy0 = Math.max(0, -hr.top);
-    const vy1 = Math.min(H, innerHeight - hr.top);
-    const vh = Math.max(vy1 - vy0, 200);
-    const small = innerWidth < 700;
-    const n = small ? 260 : 700;
-    const total = cleaning.reduce((s, r) => s + r.value, 0);
-    introDots = [];
-    const targets: { x: number; y: number; c: string }[] = [];
-    for (const r of cleaning) {
-      const rect = rects[r.id];
-      const k = Math.max(5, Math.round((n * r.value) / total));
-      const c = r.kind === 'kept' ? ACCENT : r.kind === 'rule' ? GREY : INK;
-      for (let i = 0; i < k; i++) {
-        targets.push({ x: rect.x + Math.random() * rect.w, y: rect.y + Math.random() * rect.h, c });
-      }
-    }
+  // On every visit Home opens on a plain black screen. One bright dot draws a line graph and
+  // leaves a trail of dots behind it: the rows left after each cleaning rule, from 1,067,371
+  // raw rows down. Then the black fades away, the page is underneath, and every dot flies to
+  // its place in the real bars while the kept count ticks down. About 3.9 s; a click or any
+  // key skips it (Miril, 2026-12-18). The page is rendered under the black from the first
+  // frame, so the headline paints at once.
+  const screen = document.querySelector<HTMLElement>('.intro-screen')!;
+  const sc = screen.querySelector('canvas')!;
+  const sctx = sc.getContext('2d')!;
+  type IDot = { x: number; y: number; f: number; a: number; c: string; s: number };
+  let iDots: IDot[] = [];
+  const pen = { p: 0, x: 0, y: 0, a: 0 };
+  let vertices: { x: number; y: number; f: number }[] = [];
+  let SW = 0;
+  let SH = 0;
 
-    // the hexagon: on wide screens in the open space right of the bio, else centred
-    const cx = innerWidth > 1100 ? W * 0.74 : W / 2;
-    const cy = vy0 + vh * (innerWidth > 1100 ? 0.42 : 0.36);
-    const R = Math.min(W, vh) * (small ? 0.3 : 0.2);
-    const hex: { x: number; y: number }[] = [];
-    targets.forEach((_, i) => {
-      const side = i % 6;
-      const f = Math.random();
-      const a0 = (Math.PI / 3) * side - Math.PI / 2;
-      const a1 = a0 + Math.PI / 3;
-      const jitter = (Math.random() - 0.5) * 6;
-      hex.push({
-        x: cx + (R + jitter) * (Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * f),
-        y: cy + (R + jitter) * (Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * f),
-      });
+  function drawIntro() {
+    sctx.clearRect(0, 0, SW, SH);
+    for (const d of iDots) {
+      // while the line is drawn, a dot shows once the pen has passed it
+      const a = pen.p < 1 && d.f > pen.p ? 0 : d.a;
+      if (a <= 0.01) continue;
+      sctx.globalAlpha = a;
+      sctx.fillStyle = d.c;
+      sctx.fillRect(d.x - d.s / 2, d.y - d.s / 2, d.s, d.s);
+    }
+    sctx.fillStyle = ACCENT;
+    for (const v of vertices) {
+      if (v.f > pen.p) continue;
+      sctx.globalAlpha = pen.a;
+      sctx.fillRect(v.x - 3, v.y - 3, 6, 6);
+    }
+    if (pen.a > 0.01) {
+      sctx.globalAlpha = pen.a;
+      sctx.fillStyle = INK;
+      sctx.fillRect(pen.x - 3.5, pen.y - 3.5, 7, 7);
+    }
+    sctx.globalAlpha = 1;
+  }
+
+  function runIntro() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    SW = innerWidth;
+    SH = innerHeight;
+    sc.width = Math.round(SW * dpr);
+    sc.height = Math.round(SH * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // the line graph: rows left after each rule (the counts overlap, so this is the shape only)
+    let left = RAW;
+    const vals = [RAW];
+    for (const r of cleaning.filter((c) => c.kind === 'rule')) vals.push((left -= r.value));
+    const lo = Math.min(...vals);
+    const gw = Math.min(SW * 0.72, 980);
+    const gh = Math.min(SH * 0.3, 260);
+    const gx = (SW - gw) / 2;
+    const gy = SH * 0.46 - gh / 2;
+    const pts = vals.map((v, i) => ({ x: gx + (gw * i) / (vals.length - 1), y: gy + (gh * (RAW - v)) / (RAW - lo) }));
+    const seg: number[] = [];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      seg.push(d);
+      len += d;
+    }
+    const at = (f: number) => {
+      let s = f * len;
+      for (let i = 0; i < seg.length; i++) {
+        if (s <= seg[i]) {
+          const k = seg[i] ? s / seg[i] : 0;
+          return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k };
+        }
+        s -= seg[i];
+      }
+      return pts[pts.length - 1];
+    };
+    let acc = 0;
+    vertices = pts.map((p, i) => {
+      if (i > 0) acc += seg[i - 1];
+      return { ...p, f: acc / len };
     });
 
-    for (const _ of targets) {
-      introDots.push({
-        x: Math.random() * W,
-        y: vy0 + Math.random() * vh,
-        a: 0,
-        c: INK,
-        s: 2.5 + Math.random() * 2,
-      });
+    // where each dot ends: a random spot inside its bar (viewport coordinates)
+    const small = innerWidth < 700;
+    const n = small ? 300 : 700;
+    const total = cleaning.reduce((s, r) => s + r.value, 0);
+    const targets: { x: number; y: number; c: string }[] = [];
+    for (const r of cleaning) {
+      const el = hero.querySelector<HTMLElement>(`[data-bar="${r.id}"]`)!;
+      const b = el.parentElement!.getBoundingClientRect();
+      const w = Math.max(el.offsetWidth, 3);
+      const k = Math.max(6, Math.round((n * r.value) / total));
+      const c = r.kind === 'kept' ? ACCENT : r.kind === 'rule' ? GREY : INK;
+      for (let i = 0; i < k; i++) {
+        targets.push({ x: b.left + Math.random() * w, y: b.top + el.offsetTop + Math.random() * el.offsetHeight, c });
+      }
     }
+    targets.sort(() => Math.random() - 0.5);
+    iDots = targets.map((_, i) => {
+      const f = (i + Math.random()) / targets.length;
+      const p = at(f);
+      return { x: p.x + (Math.random() - 0.5) * 5, y: p.y + (Math.random() - 0.5) * 5, f, a: 0.9, c: INK, s: 2.4 };
+    });
+    iDots.sort((a, b) => a.f - b.f);
 
     const keptVal = hero.querySelector<HTMLElement>('.bar--kept .bar-val')!;
     const counter = { v: RAW };
+    gsap.ticker.add(drawIntro);
     const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
 
-    // 1. loose rows appear all over the screen
-    tl.to(introDots, { a: () => 0.45 + Math.random() * 0.45, duration: 0.5, stagger: { amount: 0.4, from: 'random' }, ease: 'power2.out' }, 0);
-    // 2. they gather into the hexagon (the six cleaning steps)
-    introDots.forEach((d, i) => {
-      tl.to(d, { x: hex[i].x, y: hex[i].y, s: 2.5, duration: 0.9, delay: Math.random() * 0.25 }, 0.35);
-    });
-    // 3. they fly down and settle into the bars, sorted by rule; the kept count ticks down
-    introDots.forEach((d, i) => {
+    // 1. one dot draws the line graph on the black screen, leaving dots behind it
+    tl.set(pen, { ...at(0) }, 0);
+    tl.to(pen, { a: 1, duration: 0.25, ease: 'power2.out' }, 0.2);
+    tl.to(pen, {
+      p: 1,
+      duration: 1.5,
+      ease: 'power1.inOut',
+      onUpdate: () => Object.assign(pen, at(pen.p)),
+    }, 0.3);
+    // 2. the black fades away; the page is already underneath
+    tl.to(screen, { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.6, ease: 'power2.inOut' }, 2.05);
+    tl.to(pen, { a: 0, duration: 0.35 }, 2.15);
+    // 3. every dot flies to its place in the bars; the kept count ticks down
+    iDots.forEach((d, i) => {
       const t = targets[i];
-      tl.to(d, { x: t.x, y: t.y, a: 0.95, s: 2, duration: 1.0, delay: Math.random() * 0.35 }, 1.65);
-      tl.set(d, { c: t.c }, 2.1 + Math.random() * 0.5);
+      tl.to(d, { x: t.x, y: t.y, s: 2, duration: 0.95, delay: Math.random() * 0.35 }, 2.25);
+      tl.set(d, { c: t.c }, 2.7 + Math.random() * 0.4);
     });
     tl.to(counter, {
       v: KEPT,
       duration: 1.3,
       ease: 'power2.inOut',
       onUpdate: () => (keptVal.textContent = Math.round(counter.v).toLocaleString('en-US')),
-    }, 1.8);
+    }, 2.3);
     // 4. the bars become solid, the dots dissolve into them
-    tl.fromTo('.bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' }, 2.55);
-    tl.to(introDots, { a: 0, duration: 0.45, ease: 'power2.out' }, 2.95);
-    tl.call(() => {
+    tl.fromTo('.bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' }, 3.0);
+    tl.to(iDots, { a: 0, duration: 0.4, ease: 'power2.out' }, 3.4);
+    tl.call(finish, [], 3.9);
+
+    function finish() {
+      gsap.ticker.remove(drawIntro);
+      iDots = [];
       root.classList.remove('intro-on');
       hero.classList.add('opened');
-      introDots = [];
       gsap.set('.bar-fill', { clearProps: 'all' });
+      keptVal.textContent = KEPT.toLocaleString('en-US');
       document.dispatchEvent(new Event('intro:done'));
       startLoop();
-    }, [], 3.4);
+    }
+
+    // a click or any key skips the intro
+    const skip = () => {
+      if (tl.progress() < 1) tl.progress(1);
+      removeEventListener('pointerdown', skip);
+      removeEventListener('keydown', skip);
+    };
+    addEventListener('pointerdown', skip);
+    addEventListener('keydown', skip);
   }
 
   if (calm) {
@@ -299,21 +373,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
       measure();
     }).observe(hero);
     if (root.classList.contains('intro-on')) {
-      // Fonts change line heights, so measure the bars after they load.
+      // Fonts change line heights, so measure the bars after they load, then play at once.
       document.fonts.ready.then(() => {
         measure();
-        // Play as soon as the first rows are on screen. On laptops (about 650 px tall) the
-        // chart starts near the bottom edge; a "top 92%" start made the intro wait for a scroll.
-        // On phones it still waits until you scroll to the chart.
-        ScrollTrigger.create({
-          trigger: hero.querySelector('.chart'),
-          start: 'top bottom-=48px',
-          once: true,
-          onEnter: () => {
-            measure();
-            runIntro();
-          },
-        });
+        runIntro();
       });
     } else {
       hero.classList.add('opened');
@@ -520,10 +583,35 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     white-space: nowrap;
   }
 
-  /* ---------- intro state: only the bar fills wait for the dots ---------- */
+  /* ---------- intro state: a black screen over the page, the bar fills wait for the dots ---------- */
+  .intro-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #000;
+    cursor: pointer;
+  }
+
+  .intro-screen canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html.intro-on) .intro-screen {
+    display: block;
+    animation: failsafe-screen 0s 7s forwards; /* if the script never runs, lift the black */
+  }
+
+  @keyframes failsafe-screen {
+    to {
+      visibility: hidden;
+    }
+  }
+
   :global(html.intro-on) .bar-fill {
     transform: scaleX(0);
-    animation: failsafe-bar 0s 5s forwards; /* if the script never runs, show the bars anyway */
+    animation: failsafe-bar 0s 7s forwards; /* if the script never runs, show the bars anyway */
   }
 
   @keyframes failsafe-bar {
