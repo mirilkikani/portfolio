@@ -138,11 +138,39 @@ a {
   padding: 0;
 }
 
+.nav ul a,
+.footer-row a {
+  position: relative;
+}
+
 .nav ul a {
   display: inline-block;
   padding: 0.3rem 0;
   color: var(--muted);
   text-decoration: none;
+}
+
+/* hover: a line wipes in under the link, not only a colour change */
+.nav ul a::after,
+.footer-row a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.nav ul a:hover::after,
+.nav ul a:focus-visible::after,
+.nav ul a[aria-current='page']::after,
+.footer-row a:hover::after,
+.footer-row a:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .nav ul a:hover,
@@ -427,4 +455,163 @@ main:focus {
 
 .btn:hover > span {
   translate: 0.2rem 0;
+}
+
+/* ---------- inner pages (pass 4): the Home/Work language ----------
+   Mono kicker, big tight title, numbered section titles, flat ruled rows
+   instead of rounded card boxes. Hovers move something (a line wipes in,
+   the arrow nudges), never colour alone. */
+.page-kicker {
+  margin: 0 0 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.page-title {
+  max-width: 15em;
+  margin: 0 0 1rem;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.page-lead {
+  max-width: 680px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.sec {
+  margin-top: clamp(4rem, 9vw, 6rem);
+}
+
+.sec-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.sec-title .n {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--accent-text);
+}
+
+.mono-label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.ruled {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem 2rem;
+}
+
+.ruled > li,
+.ruled > div {
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+
+.ruled > li:has(> .rule-link) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* a whole row is the link: a line wipes in along the top, the arrow nudges */
+.rule-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 0.9rem 2rem 0.4rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rule-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.rule-link:hover,
+.rule-link:focus-visible {
+  color: var(--text);
+}
+
+.rule-link:hover::before,
+.rule-link:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.rule-link .go {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.9rem;
+  font-style: normal;
+  color: var(--accent-text);
+  transition: translate 0.3s var(--ease-out);
+}
+
+.rule-link:hover .go,
+.rule-link:focus-visible .go {
+  translate: 0.25rem 0;
+}
+
+.rule-link .muted,
+.ruled .muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.closer {
+  margin-top: clamp(4.5rem, 10vw, 7rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.closer h2 {
+  max-width: 18em;
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.closer p {
+  max-width: 600px;
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
