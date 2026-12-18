@@ -119,114 +119,121 @@ const faq = [
   description="Miril Kikani: analytics, BI and LLM apps. M.Sc. student at FOM Essen. Path, way of working, education, languages and certificates."
 >
   <header class="head">
-    <p class="eyebrow">About</p>
-    <h1>Miril Kikani</h1>
-    <div class="lead">
-      <p>
-        I like turning messy data into one clear answer someone can act on. My work sits between
-        analytics, BI and LLM apps: SQL and Python to clean and question data, Power BI to report
-        it, and language models where they really help, measured against tests I write by hand.
-      </p>
-      <p>
-        I studied Computer Applications in Surat, India. At Keylogic Infotech I then spent 9 months,
-        first as an intern and then as a junior data analyst, building 5+ Power BI dashboards that
-        cut manual reporting time by about 30%. In October 2025 I moved to Essen for an M.Sc. in
-        Big Data &amp; Business Analytics at FOM.
-      </p>
-      <p>
-        Next to my studies I build projects that go further than dashboards: a bilingual RAG
-        assistant that has to back every sentence with a page number, an NLP radar that sorts
-        thousands of news headlines, and customer segments built from 776,577 cleaned transactions.
-        Each one lists what went wrong, because that is usually where I learned the most.
-      </p>
+    <div class="head-main">
+      <p class="page-kicker">About · Surat → Essen · data analyst and M.Sc. student</p>
+      <h1 class="page-title">Miril Kikani</h1>
+      <div class="lead">
+        <p>
+          I like turning messy data into one clear answer someone can act on. My work sits between
+          analytics, BI and LLM apps: SQL and Python to clean and question data, Power BI to report
+          it, and language models where they really help, measured against tests I write by hand.
+        </p>
+        <p>
+          I studied Computer Applications in Surat, India. At Keylogic Infotech I then spent 9 months,
+          first as an intern and then as a junior data analyst, building 5+ Power BI dashboards that
+          cut manual reporting time by about 30%. In October 2025 I moved to Essen for an M.Sc. in
+          Big Data &amp; Business Analytics at FOM.
+        </p>
+        <p>
+          Next to my studies I build projects that go further than dashboards: a bilingual RAG
+          assistant that has to back every sentence with a page number, an NLP radar that sorts
+          thousands of news headlines, and customer segments built from 776,577 cleaned transactions.
+          Each one lists what went wrong, because that is usually where I learned the most.
+        </p>
+      </div>
     </div>
+
+    <dl class="facts">
+      {facts.map((f) => (
+        <div>
+          <dt class="mono-label">{f.k}</dt>
+          <dd>{f.v}</dd>
+        </div>
+      ))}
+    </dl>
   </header>
 
-  <dl class="facts" data-reveal>
-    {facts.map((f) => (
-      <div>
-        <dt>{f.k}</dt>
-        <dd>{f.v}</dd>
-      </div>
-    ))}
-  </dl>
-
-  <section class="block">
-    <h2 data-reveal>From Surat to Essen</h2>
+  <section class="sec">
+    <h2 class="sec-title" data-reveal><span class="n">01</span>From Surat to Essen</h2>
     <ol class="timeline">
       {timeline.map((t) => (
         <li data-reveal>
           <span class="when">{t.when}</span>
-          <h3>{t.title}</h3>
-          <p class="where">{t.where}</p>
-          <ul>
-            {t.points.map((p) => <li>{p}</li>)}
-          </ul>
+          <div>
+            <h3>{t.title}</h3>
+            <p class="where">{t.where}</p>
+            <ul>
+              {t.points.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="block">
-    <h2 data-reveal>How I work</h2>
-    <ol class="beliefs">
+  <section class="sec">
+    <h2 class="sec-title" data-reveal><span class="n">02</span>How I work</h2>
+    <ol class="ruled beliefs">
       {beliefs.map((b, i) => (
-        <li class="lift" data-reveal style={`--delay: ${i * 70}ms`}>
+        <li data-reveal style={`--delay: ${i * 70}ms`}>
           <span class="b-num">{String(i + 1).padStart(2, '0')}</span>
           <h3>{b.t}</h3>
-          <p>{b.d}</p>
+          <p class="muted">{b.d}</p>
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="block" data-reveal>
-    <h2>Check it yourself</h2>
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">03</span>Check it yourself</h2>
     <p class="sub">Everything on this site can be checked somewhere else.</p>
-    <ul class="verified">
+    <ul class="ruled">
       {verified.map((v) => (
         <li>
-          <a href={v.href} target="_blank" rel="noopener">
+          <a class="rule-link" href={v.href} target="_blank" rel="noopener">
             <strong>{v.label}</strong>
-            <span>{v.text}</span>
-            <em>↗</em>
+            <span class="muted">{v.text}</span>
+            <em class="go">↗</em>
           </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section class="block three" data-reveal>
-    <div class="box">
-      <h2>Education</h2>
-      <ul class="plain">
-        <li><strong>M.Sc. Big Data & Business Analytics</strong><span>FOM Essen · since 2025</span></li>
-        <li><strong>Bachelor of Computer Applications</strong><span>VNSGU, Surat · 2022 to 2025</span></li>
-      </ul>
-    </div>
-    <div class="box">
-      <h2>Languages</h2>
-      <ul class="plain langs">
-        {languages.map((l) => (
-          <li>
-            <strong>{l.name}</strong><span>{l.level}</span>
-            <div class="meter"><div style={`--w: ${l.w}%`}></div></div>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div class="box">
-      <h2>Certificates</h2>
-      <ul class="plain">
-        {certificates.map((c) => (
-          <li><strong>{c.name}</strong><span>{c.by ? `${c.by} · ` : ''}{c.when}</span></li>
-        ))}
-      </ul>
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">04</span>Education, languages, certificates</h2>
+    <div class="ruled three">
+      <div>
+        <h3 class="mono-label">Education</h3>
+        <ul class="plain">
+          <li><strong>M.Sc. Big Data & Business Analytics</strong><span>FOM Essen · since 2025</span></li>
+          <li><strong>Bachelor of Computer Applications</strong><span>VNSGU, Surat · 2022 to 2025</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="mono-label">Languages</h3>
+        <ul class="plain langs">
+          {languages.map((l) => (
+            <li>
+              <strong>{l.name}</strong><span>{l.level}</span>
+              <div class="meter"><div style={`--w: ${l.w}%`}></div></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 class="mono-label">Certificates</h3>
+        <ul class="plain">
+          {certificates.map((c) => (
+            <li><strong>{c.name}</strong><span>{c.by ? `${c.by} · ` : ''}{c.when}</span></li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="block" data-reveal>
-    <h2>Quick answers</h2>
+  <section class="sec" data-reveal>
+    <h2 class="sec-title"><span class="n">05</span>Quick answers</h2>
     <div class="faq">
       {faq.map((f) => (
         <details>
@@ -237,34 +244,29 @@ const faq = [
     </div>
   </section>
 
-  <section class="cta" data-reveal>
+  <section class="closer" data-reveal>
     <h2>Looking for a working student in data?</h2>
     <p>Up to 20 hours a week, in NRW or remote, starting immediately.</p>
     <div class="buttons">
-      <a class="btn primary" href="/hiring">For recruiters</a>
-      <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download>Download CV</a>
-      <a class="btn" href="/work">See the work</a>
+      <a class="btn primary" href="/hiring"><span>For recruiters</span></a>
+      <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download><span>Download CV</span></a>
+      <a class="btn" href="/work"><span>See the work</span></a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .eyebrow {
-    color: var(--accent-text);
-    font-weight: 600;
-    font-size: 0.9rem;
-    margin: 0;
-  }
-
-  h1 {
-    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
-    margin: 0.3rem 0 0.8rem;
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+    gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+    align-items: end;
   }
 
   .lead {
-    color: var(--muted);
-    font-size: 1.12rem;
     max-width: 740px;
+    color: var(--muted);
+    font-size: 1.08rem;
   }
 
   .lead p {
@@ -277,90 +279,73 @@ const faq = [
   }
 
   .facts {
+    margin: 0 0 1rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 1px;
-    margin: 2.25rem 0 0;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
+    gap: 1rem;
   }
 
   .facts div {
-    background: var(--surface);
-    padding: 1rem 1.15rem;
-  }
-
-  .facts dt {
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    border-top: 1px solid var(--line);
+    padding-top: 0.7rem;
   }
 
   .facts dd {
-    margin: 0.3rem 0 0;
-    font-weight: 600;
+    margin: 0.25rem 0 0;
+    font-weight: 500;
   }
 
-  .block {
-    margin-top: 4rem;
-  }
+  @media (max-width: 860px) {
+    .head {
+      grid-template-columns: 1fr;
+    }
 
-  h2 {
-    margin: 0 0 1.25rem;
+    .facts {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem 1.5rem;
+    }
   }
 
   .sub {
     color: var(--muted);
-    margin: -0.75rem 0 1.25rem;
+    margin: -0.75rem 0 1.5rem;
   }
 
+  /* timeline: a date column and a rule, like the hero's label column */
   .timeline {
     list-style: none;
     margin: 0;
-    padding: 0 0 0 1.5rem;
-    border-left: 2px solid var(--border);
-    max-width: 780px;
+    padding: 0;
+    border-top: 1px solid var(--line);
   }
 
   .timeline > li {
-    position: relative;
-    margin-bottom: 2.25rem;
-  }
-
-  .timeline > li::before {
-    content: '';
-    position: absolute;
-    left: calc(-1.5rem - 7px);
-    top: 0.3rem;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--bg);
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--border);
   }
 
   .when {
+    font-family: var(--mono);
+    font-size: 0.8rem;
     color: var(--accent-text);
-    font-size: 0.85rem;
-    font-weight: 600;
+    padding-top: 0.2rem;
   }
 
   .timeline h3 {
-    margin: 0.2rem 0 0.1rem;
+    margin: 0 0 0.15rem;
     font-size: 1.15rem;
   }
 
   .where {
     color: var(--muted);
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.6rem;
     font-size: 0.95rem;
   }
 
   .timeline ul {
+    max-width: 680px;
     margin: 0;
     padding-left: 1.1rem;
   }
@@ -369,102 +354,30 @@ const faq = [
     margin-bottom: 0.3rem;
   }
 
-  .beliefs {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 1rem;
-  }
-
-  .beliefs li {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.15rem;
-  }
-
-  .beliefs li:hover {
-    border-color: var(--accent);
+  @media (max-width: 700px) {
+    .timeline > li {
+      grid-template-columns: 1fr;
+    }
   }
 
   .b-num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
     color: var(--accent-text);
-    font-weight: 700;
-    font-size: 0.85rem;
   }
 
   .beliefs h3 {
-    margin: 0.3rem 0 0.4rem;
+    margin: 0.35rem 0 0.4rem;
     font-size: 1.05rem;
   }
 
   .beliefs p {
     margin: 0;
-    color: var(--muted);
-    font-size: 0.93rem;
   }
 
-  .verified {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0.75rem;
-  }
-
-  .verified a {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0.9rem 2.2rem 0.9rem 1rem;
-    color: var(--text);
-    text-decoration: none;
-    transition:
-      border-color var(--d-fast) var(--ease-out),
-      transform var(--d-norm) var(--ease-spring);
-  }
-
-  .verified a:hover {
-    border-color: var(--accent);
-    transform: translateY(-3px);
-    color: var(--text);
-  }
-
-  .verified span {
-    color: var(--muted);
-    font-size: 0.88rem;
-  }
-
-  .verified em {
-    position: absolute;
-    right: 1rem;
-    top: 0.9rem;
-    font-style: normal;
-    color: var(--accent-text);
-  }
-
-  .three {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
-  }
-
-  .box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.2rem;
-  }
-
-  .box h2 {
-    font-size: 1.15rem;
-    margin-bottom: 0.9rem;
+  .three h3 {
+    margin: 0 0 0.9rem;
+    font-weight: 400;
   }
 
   .plain {
@@ -486,17 +399,14 @@ const faq = [
   }
 
   .meter {
-    height: 6px;
-    margin-top: 0.4rem;
-    border-radius: 999px;
-    background: var(--bg);
-    overflow: hidden;
+    height: 0.5rem;
+    margin-top: 0.45rem;
+    box-shadow: inset 0 0 0 1px #6f6961;
   }
 
   .meter div {
     height: 100%;
     width: 0;
-    border-radius: 999px;
     background: var(--accent);
     transition: width 1s var(--ease-out) 200ms;
   }
@@ -507,7 +417,7 @@ const faq = [
   }
 
   .faq {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
     max-width: 820px;
   }
 
@@ -537,6 +447,10 @@ const faq = [
     transition: transform var(--d-norm) var(--ease-out);
   }
 
+  summary:hover::after {
+    transform: rotate(90deg);
+  }
+
   details[open] summary::after {
     transform: rotate(45deg);
   }
@@ -557,49 +471,6 @@ const faq = [
       opacity: 0;
       transform: translateY(-4px);
     }
-  }
-
-  .cta {
-    margin-top: 4.5rem;
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-  }
-
-  .cta h2 {
-    margin: 0 0 0.4rem;
-  }
-
-  .cta p {
-    color: var(--muted);
-    margin: 0 0 1.4rem;
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .btn {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    color: var(--accent-text);
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .btn:hover {
-    background: var(--bg);
-  }
-
-  .btn.primary {
-    background: var(--btn-bg);
-    border-color: var(--btn-bg);
-    color: var(--btn-fg);
   }
 
   @media (prefers-reduced-motion: reduce) {

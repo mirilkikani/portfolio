@@ -220,8 +220,16 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
   }
 
   .cmd-icon {
+    display: inline-block;
     font-size: 1.05rem;
     line-height: 1;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  /* hover moves something, not only the colour: the lens tilts */
+  .cmd-open:hover .cmd-icon,
+  .cmd-open:focus-visible .cmd-icon {
+    transform: rotate(-20deg) scale(1.15);
   }
 
   kbd {

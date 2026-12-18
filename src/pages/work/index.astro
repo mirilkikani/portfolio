@@ -397,6 +397,15 @@ const short: Record<string, string> = {
     color: var(--btn-fg);
   }
 
+  /* the active view keeps its fill on hover (jury 2: "Cards" lost it) */
+  .view.active::before {
+    display: none;
+  }
+
+  .view.active:hover {
+    color: var(--btn-fg);
+  }
+
   .panel[hidden],
   .item[hidden] {
     display: none;
