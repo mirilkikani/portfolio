@@ -81,9 +81,26 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   const canvas = hero.querySelector<HTMLCanvasElement>('.hero-dots')!;
   const ctx = canvas.getContext('2d')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ACCENT = '#e07a4f';
-  const GREY = '#8a847b';
-  const INK = '#ece6dc';
+  // Dot colours come from the theme tokens, and follow the light/dark toggle.
+  let ACCENT = '';
+  let GREY = '';
+  let INK = '';
+  const readColours = () => {
+    const s = getComputedStyle(document.documentElement);
+    ACCENT = s.getPropertyValue('--accent').trim();
+    GREY = s.getPropertyValue('--dot-grey').trim();
+    INK = s.getPropertyValue('--text').trim();
+  };
+  readColours();
+  document.addEventListener('themechange', () => {
+    readColours();
+    if (calm) return;
+    // repaint once, also when the chart is frozen after a scroll (dt 0: nothing moves)
+    const was = frozen;
+    frozen = false;
+    draw(0, 0);
+    frozen = was;
+  });
 
   type Rect = { x: number; y: number; w: number; h: number };
   let W = 0;
@@ -288,9 +305,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     const n = small ? 300 : 700;
     const total = cleaning.reduce((s, r) => s + r.value, 0);
     const targets: { x: number; y: number; c: string }[] = [];
-    // Phones: the bars sit below the screen, so the dots would fly off the bottom. There they
-    // land in the word "decision" instead, and the bars fill once the chart is scrolled to.
-    const barsBelow = hero.querySelector('.bars')!.getBoundingClientRect().top > SH - 60;
+    // When the chart does not fit on screen (phones, and laptops like 1366x768 where the "Kept"
+    // row sits below the fold), the dots would fly off the bottom. Then they land in the word
+    // "decision" instead, and the bars fill once the chart is in view.
+    const barsBelow = hero.querySelector('.bar--kept')!.getBoundingClientRect().bottom > SH - 8;
     if (barsBelow) {
       const m = hero.querySelector('.mark')!.getBoundingClientRect();
       for (let i = 0; i < n; i++) {
@@ -330,7 +348,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
       onUpdate: () => Object.assign(pen, at(pen.p)),
     }, 0.3);
     // 2. the black fades away; the page is already underneath
-    tl.to(screen, { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.6, ease: 'power2.inOut' }, 2.05);
+    tl.to(screen, { '--veil': 0, duration: 0.6, ease: 'power2.inOut' }, 2.05);
     tl.to(pen, { a: 0, duration: 0.35 }, 2.15);
     // 3. every dot flies to its place in the bars; the kept count ticks down
     iDots.forEach((d, i) => {
@@ -572,7 +590,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
   .bar--raw .bar-fill {
     background: transparent;
-    box-shadow: inset 0 0 0 1px #6f6961;
+    box-shadow: inset 0 0 0 1px var(--track);
   }
 
   .bar--raw .bar-label,
@@ -609,7 +627,9 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: #000;
+    /* black in the dark theme, deep paper in the light one; --veil fades it out */
+    --veil: 1;
+    background: rgb(var(--intro-rgb) / var(--veil));
     cursor: pointer;
   }
 

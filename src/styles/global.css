@@ -1,6 +1,11 @@
-/* Colours: one theme only, warm charcoal with one orange accent (see DESIGN.md) */
+/* Colours: two themes, one orange accent (see DESIGN.md).
+   Dark = warm charcoal (default). Light = warm paper, set by data-theme="light" on <html>
+   (the toggle in the header; first visit follows prefers-color-scheme). */
 :root {
   color-scheme: dark;
+  --track: #6f6961; /* outlines of bar tracks (the "whole" a fill is part of) */
+  --dot-grey: #8a847b; /* chart dots for rows a rule removed */
+  --intro-rgb: 0 0 0; /* the intro screen, faded out to 0 alpha */
   --bg: #181716;
   --surface: #222120;
   --border: #33312e;
@@ -21,6 +26,31 @@
   --font-head: var(--font);
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
 }
+
+/* Light: contrast checked on #f6f1e8: text 15.2:1, accent-text 4.9:1, muted 5.3:1,
+   button text on accent 5.3:1, track 3.2:1 (graphics need 3:1) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f1e8;
+  --surface: #fbf8f2;
+  --border: #e3d9c9;
+  --line: #d4c8b5;
+  --text: #1f1b16;
+  --muted: #6b6258;
+  --accent: #b8532a;
+  --accent-text: #b04a22;
+  --accent-hover: #8f3a18;
+  --row-fill: rgb(184 83 42 / 0.08);
+  --on-accent: #fffaf3;
+  --btn-bg: #b04a22;
+  --btn-fg: #fffaf3;
+  --btn-bg-hover: #8f3a18;
+  --shadow: rgba(60, 40, 20, 0.16);
+  --track: #8f8577;
+  --dot-grey: #8a7f73;
+  --intro-rgb: 239 232 220;
+}
+
 
 html {
   overflow-x: clip;
@@ -142,6 +172,56 @@ a:not([class]):hover {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+}
+
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Theme toggle: shows the theme you switch TO (☀ in dark, ☾ in light); the icon turns on hover */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.t-icon {
+  grid-area: 1 / 1;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.theme-toggle:hover .t-icon,
+.theme-toggle:focus-visible .t-icon {
+  transform: rotate(-25deg) scale(1.15);
+}
+
+.t-moon,
+:root[data-theme='light'] .t-sun {
+  display: none;
+}
+
+:root[data-theme='light'] .t-moon {
+  display: inline;
 }
 
 .nav ul {
