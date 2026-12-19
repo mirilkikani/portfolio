@@ -275,6 +275,15 @@ const segs = steps.map((_, k) => {
     translate: 0.4rem 0;
   }
 
+  /* the open step answers the pointer too (jury 3) */
+  .steps li.on button:hover {
+    translate: 0.8rem 0;
+  }
+
+  .steps button:hover .s-num {
+    color: var(--accent-text);
+  }
+
   .s-num {
     font-family: var(--mono);
     font-size: 0.8rem;

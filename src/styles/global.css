@@ -10,6 +10,7 @@
   --accent: #e07a4f;
   --accent-text: #ec916a;
   --accent-hover: #f4ad8c;
+  --row-fill: rgb(224 122 79 / 0.08); /* accent at 8%, for whole-row hover fills */
   --on-accent: #181716;
   --btn-bg: #e07a4f;
   --btn-fg: #181716;
@@ -84,6 +85,20 @@ h3 {
 
 a {
   text-underline-offset: 0.18em;
+}
+
+/* plain text links: the underline thickens and drops a little on hover, not only the colour (jury 3) */
+a:not([class]) {
+  text-decoration-thickness: 1px;
+  transition:
+    color 0.2s var(--ease-out),
+    text-decoration-thickness 0.2s var(--ease-out),
+    text-underline-offset 0.2s var(--ease-out);
+}
+
+a:not([class]):hover {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 .container {
@@ -282,25 +297,28 @@ main:has(> section.hero:first-of-type) {
   view-transition-name: site-header;
 }
 
+/* The new page fills in from the left like a bar in the cleaning chart, over the old page
+   as it dims (jury 3: the plain 0.3 s fade read as "no transition"). The header stays put. */
 ::view-transition-old(root) {
-  animation: page-out 180ms var(--ease-out) both;
+  animation: page-out 460ms var(--ease-out) both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 320ms var(--ease-out) both;
+  animation: page-in 460ms var(--ease-out) both;
 }
 
 @keyframes page-out {
   to {
-    opacity: 0;
-    transform: translateY(-6px);
+    opacity: 0.25;
   }
 }
 
 @keyframes page-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -544,6 +562,14 @@ main:focus {
   border-top: 1px solid var(--line);
   color: var(--text);
   text-decoration: none;
+  /* hover: a soft fill wipes in from the left, like a bar filling (jury 3) */
+  background: linear-gradient(var(--row-fill), var(--row-fill)) no-repeat left / 0% 100%;
+  transition: background-size 0.5s var(--ease-out);
+}
+
+.rule-link:hover,
+.rule-link:focus-visible {
+  background-size: 100% 100%;
 }
 
 .rule-link::before {

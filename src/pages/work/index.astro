@@ -327,7 +327,19 @@ const short: Record<string, string> = {
     transition:
       background-color var(--d-fast) var(--ease-out),
       color var(--d-fast) var(--ease-out),
-      border-color var(--d-fast) var(--ease-out);
+      border-color var(--d-fast) var(--ease-out),
+      translate var(--d-fast) var(--ease-out),
+      filter var(--d-fast) var(--ease-out);
+  }
+
+  /* every chip answers the pointer, the active one too (jury 3) */
+  .chip:hover {
+    translate: 0 -2px;
+  }
+
+  .chip.active:hover,
+  .view.active:hover {
+    filter: brightness(1.15);
   }
 
   .chip span {
@@ -370,7 +382,7 @@ const short: Record<string, string> = {
   .view {
     position: relative;
     isolation: isolate;
-    transition: color 0.3s var(--ease-out);
+    transition: color 0.3s var(--ease-out), filter 0.3s var(--ease-out);
   }
 
   .view::before {
