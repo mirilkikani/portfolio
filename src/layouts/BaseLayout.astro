@@ -62,9 +62,20 @@ const person = {
     <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexSans600} as="font" type="font/woff2" crossorigin />
     <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+    <!-- Theme before first paint: the saved choice, else the system setting (no flash) -->
+    <script is:inline>
+      (function () {
+        var t;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <link rel="canonical" href={pageUrl} />
     <meta property="og:type" content="website" />
@@ -77,6 +88,17 @@ const person = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#181716" />
+    <script is:inline>
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.has('notrack')) localStorage.setItem('va-disable', '1');
+        if (q.has('track')) localStorage.removeItem('va-disable');
+      } catch (e) {}
+      window.webAnalyticsBeforeSend = function (event) {
+        try { if (localStorage.getItem('va-disable')) return null; } catch (e) {}
+        return event;
+      };
+    </script>
     <Analytics />
     <link rel="sitemap" href="/sitemap.xml" />
     {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
@@ -102,7 +124,13 @@ const person = {
               );
             })}
           </ul>
-          <CommandMenu />
+          <div class="nav-tools">
+            <button type="button" class="theme-toggle" aria-label="Switch to light theme">
+              <span class="t-icon t-sun" aria-hidden="true">☀</span>
+              <span class="t-icon t-moon" aria-hidden="true">☾</span>
+            </button>
+            <CommandMenu />
+          </div>
         </div>
       </nav>
     </header>
@@ -124,6 +152,39 @@ const person = {
     </footer>
 
     <script>
+      // Light/dark toggle. The head script already set data-theme before first paint.
+      {
+        const root = document.documentElement;
+        const btn = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+        const sync = () => {
+          const light = root.dataset.theme === 'light';
+          btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+          meta.content = light ? '#f6f1e8' : '#181716';
+        };
+        const apply = (t: 'light' | 'dark') => {
+          root.dataset.theme = t;
+          sync();
+          document.dispatchEvent(new Event('themechange'));
+        };
+        btn.addEventListener('click', () => {
+          const t = root.dataset.theme === 'light' ? 'dark' : 'light';
+          try {
+            localStorage.setItem('theme', t);
+          } catch (e) {}
+          apply(t);
+        });
+        // Until the visitor picks one, follow the system setting live.
+        matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+          let saved = null;
+          try {
+            saved = localStorage.getItem('theme');
+          } catch (err) {}
+          if (!saved) apply(e.matches ? 'light' : 'dark');
+        });
+        sync();
+      }
+
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Count numbers up from 0, e.g. "776,577" or "0.77" or "91%".
