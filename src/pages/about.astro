@@ -375,6 +375,20 @@ const faq = [
     margin: 0;
   }
 
+  /* five beliefs: one row of 5 on wide screens, 3 + 2 on medium, never 4 + 1 alone (jury 3) */
+  @media (min-width: 700px) {
+    .beliefs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .beliefs {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+  }
+
   .three h3 {
     margin: 0 0 0.9rem;
     font-weight: 400;

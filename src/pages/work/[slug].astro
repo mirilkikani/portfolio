@@ -213,7 +213,7 @@ const toc = [
       <span>← Previous</span>
       <strong>{prev.title}</strong>
     </a>
-    <a href="#top" class="top">Back to top ↑</a>
+    <a href="#top" class="top">Back to top <span class="up" aria-hidden="true">↑</span></a>
     <a href={`/work/${next.slug}`} class="lift right">
       <span>Next →</span>
       <strong>{next.title}</strong>
@@ -664,6 +664,16 @@ const toc = [
     font-size: 0.9rem;
     font-weight: 600;
     padding-block: 0.4rem; /* a 24 px+ tap target on phones */
+  }
+
+  /* the arrow rises on hover, not only the colour (jury 3) */
+  .top .up {
+    display: inline-block;
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  .top:hover .up {
+    translate: 0 -3px;
   }
 
   @media (max-width: 860px) {
