@@ -179,6 +179,14 @@ const paths = [
     border-bottom: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
+    /* hover: a soft fill wipes in from the left, like a bar filling (jury 3) */
+    background: linear-gradient(var(--row-fill), var(--row-fill)) no-repeat left / 0% 100%;
+    transition: background-size 0.5s var(--ease-out);
+  }
+
+  .path:hover,
+  .path:focus-visible {
+    background-size: 100% 100%;
   }
 
   .path:nth-child(odd) {
