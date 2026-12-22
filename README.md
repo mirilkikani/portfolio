@@ -11,7 +11,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 | Page | What it shows |
 |---|---|
-| Home | Headline, a "data receipt" (raw data → decision, from my Online Retail project), top tools, project groups, live data from Conflict News Radar |
+| Home | Intro (one dot draws a rising line graph, then the dots fill the chart), headline, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), my six-step method as a hexagon, top tools, project groups, live data from Conflict News Radar |
 | Work | 6 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
 | Case studies | Question, data, pipeline, step by step, trade-offs, results, what went wrong, what I learned |
 | Stack | Every tool, counted from the projects, with the projects that use it |
@@ -26,9 +26,9 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 ## Design decisions
 
-- **Paper and ink** colours with a light default and a warm dark mode; one orange accent. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast.
+- **Two themes, one orange accent:** warm charcoal (dark) and warm paper (light). The first visit follows the system setting; the ☀/☾ button switches and remembers the choice. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast in both themes.
 - **IBM Plex Sans**, self-hosted (no Google Fonts).
-- **Animations** (intro line graph, scroll reveal, count-up numbers) are short, skippable and switched off for visitors who ask their system for reduced motion.
+- **Animations** (about 4 s intro, scroll reveal, count-up numbers, a page wipe like a bar filling) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. When the chart does not fit on the screen (phones, small laptops), the intro dots land in the word "decision" instead and the bars fill when you scroll to them.
 - **Privacy:** no cookies, no tracking across sites. Visitor counts use cookieless Vercel Web Analytics; details on the [Datenschutz page](https://www.mirilkikani.com/datenschutz). No phone number or address on the site.
 
 ## What went wrong
@@ -44,7 +44,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 src/
   data/projects.ts        all projects, numbers, tools, case studies
   layouts/BaseLayout.astro header, footer, theme switch, scripts, SEO tags
-  components/             ProjectCard, Intro, CommandMenu (Ctrl+K), SqlConsole, LiveRadar
+  components/             HeroChart (intro + cleaning chart), MethodHex, WorkIndex, ProjectCard, Meter, SegmentChart, CommandMenu (Ctrl+K), SqlConsole, LiveRadar
   pages/                  index, work/, stack, about, hiring, contact, datenschutz, 404, sitemap.xml
   styles/global.css       colours (light/dark), motion
 public/
@@ -63,7 +63,7 @@ npm run build    # static site in dist/
 
 ## Tools
 
-Astro, TypeScript, CSS, sql.js (SQLite/WebAssembly), Vercel, Vercel Web Analytics, Cloudflare (domain and DNS), Git and GitHub.
+Astro, TypeScript, CSS, GSAP (intro and chart animation), sql.js (SQLite/WebAssembly), Vercel, Vercel Web Analytics, Cloudflare (domain and DNS), Git and GitHub.
 
 ## Credits
 
