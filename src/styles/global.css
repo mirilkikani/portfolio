@@ -1,9 +1,9 @@
 /* Colours: two themes, one orange accent (see DESIGN.md).
-   Dark = warm charcoal (default). Light = warm paper, set by data-theme="light" on <html>
-   (the toggle in the header; first visit follows prefers-color-scheme). */
+   Dark = warm charcoal. Light = warm paper, set by data-theme="light" on <html>
+   (the toggle in the header; first visit is light). */
 /* Look B (23.12.2026, design-lookb/HANDOFF.md): paper + ink + one orange, two themes.
-   Dark = near-black (default for dark systems). Light = warm paper, set by data-theme="light" on <html>
-   (the toggle in the header; first visit follows prefers-color-scheme). Fonts: public/fonts/fonts.css. */
+   Dark = near-black. Light = warm paper (default), set by data-theme="light" on <html>
+   (the toggle in the header; first visit is light). Fonts: public/fonts/fonts.css. */
 :root {
   color-scheme: dark;
   --bg: #121212;
