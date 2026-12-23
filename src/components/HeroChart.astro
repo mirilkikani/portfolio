@@ -1,7 +1,7 @@
 ---
 // Home hero. Concept "Count every step": the hero IS the cleaning run of the Online Retail
 // case study. On every visit Home opens with the three cards: black, orange and white fill the
-// screen, shrink into the cards, and the cards split, merge and settle (about 3.4 s, a click,
+// screen, shrink into the cards, and the cards split, merge and settle (about 4.3 s, a click,
 // key or scroll skips it). The bars fill when the chart comes into view, then dots keep
 // falling through the rules, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
@@ -217,7 +217,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   // Built from the three Home cards (Miril, 2026-12-23; it replaced the line graph intro).
   // 1. Black, orange and white fill the screen, and each one shrinks into its card.
   // 2. The real cards split apart, 3. merge into one, 4. settle back into the stack.
-  // The cards are blank while they move; the names fade in at the end. About 3.4 s; a click,
+  // The cards are blank while they move; the names fade in at the end. About 4.3 s; a click,
   // a key or the mouse wheel skips it. The page is rendered underneath from the first frame.
   const screen = document.querySelector<HTMLElement>('.intro-screen')!;
   const sc = screen.querySelector('canvas')!;
@@ -318,6 +318,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     tl.to(white, { z: rest[0], duration: 0.55 }, 2.85);
     tl.to(black, { z: rest[2], duration: 0.55, onUpdate: placeCards }, 2.85);
     tl.call(finish, [], 3.42);
+    tl.timeScale(0.8); // the speed of the whole intro: lower is slower (Miril, 2026-12-23)
 
     function finish() {
       stage.style.transform = '';

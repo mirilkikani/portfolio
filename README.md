@@ -28,7 +28,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 - **Two themes, one orange accent:** warm charcoal (dark) and warm paper (light). The first visit follows the system setting; the ☀/☾ button switches and remembers the choice. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast in both themes.
 - **IBM Plex Sans**, self-hosted (no Google Fonts).
-- **Animations** (about 3.4 s intro, scroll reveal, count-up numbers, a page wipe like a bar filling) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. The chart bars fill when they come into view. On phones the intro cards play in the middle of the screen and then move down to their place.
+- **Animations** (about 4.3 s intro, scroll reveal, count-up numbers, a page wipe like a bar filling) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. The chart bars fill when they come into view. On phones the intro cards play in the middle of the screen and then move down to their place.
 - **Privacy:** no cookies, no tracking across sites. Visitor counts use cookieless Vercel Web Analytics; details on the [Datenschutz page](https://www.mirilkikani.com/datenschutz). No phone number or address on the site.
 
 ## What went wrong
