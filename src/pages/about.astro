@@ -153,6 +153,8 @@ const faq = [
 
   <section class="sec">
     <h2 class="sec-title" data-reveal><span class="n">01</span>From Surat to Essen</h2>
+    <div class="journey">
+    <svg class="path" aria-hidden="true"></svg>
     <ol class="timeline">
       {timeline.map((t) => (
         <li data-reveal>
@@ -167,6 +169,7 @@ const faq = [
         </li>
       ))}
     </ol>
+    </div>
   </section>
 
   <section class="sec">
@@ -253,6 +256,87 @@ const faq = [
   </section>
 </BaseLayout>
 
+<script>
+  // The path beside the timeline draws itself while you scroll (Miril, 2026-12-23).
+  // One dot per station; a dot fills when the line reaches it. The line never runs backwards.
+  // Reduced motion: the whole path is there from the start.
+  const journey = document.querySelector<HTMLElement>('.journey')!;
+  const svg = journey.querySelector<SVGSVGElement>('.path')!;
+  const stations = [...journey.querySelectorAll<HTMLElement>('.timeline > li')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let line: SVGPathElement;
+  let dots: SVGCircleElement[] = [];
+  let ys: number[] = [];
+  let total = 0;
+  let reached = 0; // the lowest point the line has got to, in px from the top
+
+  function make<K extends 'path' | 'circle'>(tag: K, attrs: Record<string, string | number>) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    svg.append(el);
+    return el;
+  }
+
+  function build() {
+    const w = svg.clientWidth;
+    const x = w / 2;
+    const swing = w / 2 - 4; // how far the line bends to each side
+    const list = journey.querySelector<HTMLElement>('.timeline')!;
+    ys = stations.map((li) => {
+      const when = li.querySelector<HTMLElement>('.when')!;
+      return list.offsetTop + li.offsetTop + when.offsetTop + when.offsetHeight / 2;
+    });
+    let d = `M ${x} ${ys[0]}`;
+    for (let i = 1; i < ys.length; i++) {
+      const third = (ys[i] - ys[i - 1]) / 3;
+      const cx = x + (i % 2 ? swing : -swing);
+      d += ` C ${cx} ${ys[i - 1] + third}, ${cx} ${ys[i] - third}, ${x} ${ys[i]}`;
+    }
+    svg.replaceChildren();
+    make('path', { d, class: 'track' });
+    line = make('path', { d, class: 'line' });
+    dots = ys.map((y) => make('circle', { cx: x, cy: y, r: 7, class: 'dot' }));
+    total = line.getTotalLength();
+    line.style.strokeDasharray = String(total);
+    draw();
+  }
+
+  // The path only goes down, so the length for a height can be found by halving.
+  function lengthAt(y: number) {
+    if (y >= ys[ys.length - 1]) return total;
+    let lo = 0;
+    let hi = total;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (line.getPointAtLength(mid).y < y) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  function draw() {
+    const front = calm ? Infinity : innerHeight * 0.65 - journey.getBoundingClientRect().top;
+    reached = Math.max(reached, front);
+    line.style.strokeDashoffset = String(total - (reached <= ys[0] ? 0 : lengthAt(reached)));
+    dots.forEach((dot, i) => dot.classList.toggle('on', reached >= ys[i]));
+  }
+
+  build();
+  new ResizeObserver(build).observe(journey);
+  if (!calm) {
+    let waiting = false;
+    addEventListener('scroll', () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => {
+        waiting = false;
+        draw();
+      });
+    }, { passive: true });
+  }
+</script>
+
 <style>
   .head {
     display: grid;
@@ -300,13 +384,71 @@ const faq = [
     font-size: 1.125rem;
   }
 
+  .journey {
+    position: relative;
+  }
+
+  /* the path runs in the free space between the dates and the text */
+  .path {
+    position: absolute;
+    top: 0;
+    left: 12.6rem;
+    width: 2.5rem;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .path :global(path) {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .path :global(.track) {
+    stroke: var(--line);
+    stroke-dasharray: 2 6;
+  }
+
+  .path :global(.line) {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease-out;
+  }
+
+  .path :global(.dot) {
+    fill: var(--bg);
+    stroke: var(--line);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 0.3s ease,
+      stroke 0.3s ease,
+      transform 0.45s var(--ease-spring);
+  }
+
+  .path :global(.dot.on) {
+    fill: var(--text);
+    stroke: var(--text);
+    transform: scale(1.15);
+  }
+
+  /* Essen, where the path is today */
+  .path :global(.dot.on:nth-of-type(1)) {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
   .timeline {
+    position: relative;
     list-style: none;
     margin: -1.5rem 0 0;
     padding: 0;
   }
 
   .timeline > li {
+    position: relative;
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
     gap: 0.5rem 2rem;
@@ -315,6 +457,7 @@ const faq = [
   }
 
   .when {
+    align-self: start; /* keeps the dot of the path level with the date */
     font-family: var(--num);
     font-weight: 700;
     font-size: 1.25rem;
@@ -580,6 +723,12 @@ const faq = [
   @media (max-width: 700px) {
     .timeline > li {
       grid-template-columns: minmax(0, 1fr);
+      padding-left: 2.25rem;
+    }
+
+    .path {
+      left: 0;
+      width: 1.35rem;
     }
 
     .beliefs li {
