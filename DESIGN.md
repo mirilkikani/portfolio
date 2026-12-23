@@ -30,10 +30,10 @@ Lines: ink at 32% (light) / 30% (dark). Text on orange is always #111. Tokens li
 - Inter 400/500: body text
 
 ## Shapes
-Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section labels (h2 with class `eyebrow`): mono, uppercase, a rule above.
+Cards radius 14 px, buttons radius 8 px, theme toggle is an icon without a ring (44 px click area). Section labels (h2 with class `eyebrow`): mono, uppercase, a rule above.
 
 ## Home (done, waiting for Miril's OK)
-1. Header: logo, mono uppercase nav (active = orange text + 2 px line), round theme toggle, "Search Ctrl K".
+1. Header: logo, mono uppercase nav (active = orange text + 2 px line), theme toggle, "Search Ctrl K".
 2. Hero: copy left (7/12), 3D card stack right (5/12). White = Stack, orange = Work, black = Hiring. CSS 3D, light tilt toward the pointer (mouse only), still on touch and reduced motion.
 3. Chart: "Online Retail II, cleaned in SQL" as label | bar | number rows. The bars fill when the chart comes into view; the falling dots are unchanged.
    Intro (23.12.2026, replaces the line graph): black, orange and white fill the screen and shrink into the three cards; the cards split, merge and settle. Cards are blank while they move, names fade in at the end. About 4.3 s; click, key or wheel skips it.
@@ -43,7 +43,7 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 7. Start here: four cards. Live data: card with the radar list. Status: orange panel.
 
 ## Behaviour
-- Motion is calm. Kept: scroll reveal, bar growth, count-up, hover fills. Page change (23.12.2026): white, orange and black sweep up over the old page in 0.8 s, then the new page is there. Work: the project cards are dealt in one by one, like playing cards. About: a path beside the timeline draws itself while you scroll. Added: light tilt on project cards. No WebGL.
+- Motion is calm. Kept: scroll reveal, bar growth, count-up, hover fills. Page change (23.12.2026): white, orange and black sweep up over the old page in 0.8 s, then the new page is there. Work: the project cards are dealt in one by one, like playing cards. About: a path beside the timeline draws itself while you scroll. Page titles (all but Home) rise line by line. Added: light tilt on project cards. No WebGL.
 - Reduced motion: no intro, no tilt, no transitions (everything static and complete).
 - Case studies: the "On this page" menu is sticky and jumps to each section.
 
