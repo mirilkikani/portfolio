@@ -44,7 +44,15 @@ const actions: Item[] = [
   { group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com/in/mirilkikani', href: 'https://www.linkedin.com/in/mirilkikani', external: true },
 ];
 
-const items = [...pages, ...projectItems, ...actions, ...toolItems];
+// Two columns as in the design: pages on the left, everything else on the right.
+const columns = [
+  [{ name: 'Pages', items: pages }],
+  [
+    { name: 'Projects', items: projectItems },
+    { name: 'Actions', items: actions },
+    { name: 'Tools', items: toolItems },
+  ],
+];
 ---
 
 <button type="button" class="cmd-open" aria-haspopup="dialog">
@@ -55,31 +63,42 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
 
 <dialog class="cmd" aria-label="Quick menu">
   <div class="cmd-box">
-    <input
-      class="cmd-input"
-      type="text"
-      placeholder="Jump to a page, project or tool…"
-      aria-label="Search"
-      autocomplete="off"
-      spellcheck="false"
-    />
-    <ul class="cmd-list" role="listbox">
-      {items.map((it) => (
-        <li
-          role="option"
-          class="cmd-item"
-          data-group={it.group}
-          data-text={`${it.label} ${it.hint} ${it.group}`.toLowerCase()}
-          data-href={it.href}
-          data-action={it.action}
-          data-external={it.external ? '1' : undefined}
-        >
-          <span class="cmd-label">{it.label}</span>
-          <span class="cmd-hint">{it.hint}</span>
-          <span class="cmd-group">{it.group}</span>
-        </li>
+    <div class="cmd-top">
+      <input
+        class="cmd-input"
+        type="text"
+        placeholder="Jump to a page, project or tool…"
+        aria-label="Search"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="cmd-close">Esc ✕</button>
+    </div>
+    <div class="cmd-list" role="listbox">
+      {columns.map((col) => (
+        <ul class="cmd-col" role="presentation">
+          {col.map((g) => (
+            <>
+              <li class="cmd-head" role="presentation" data-head={g.name}>{g.name}</li>
+              {g.items.map((it) => (
+                <li
+                  role="option"
+                  class="cmd-item"
+                  data-group={it.group}
+                  data-text={`${it.label} ${it.hint} ${it.group}`.toLowerCase()}
+                  data-href={it.href}
+                  data-action={it.action}
+                  data-external={it.external ? '1' : undefined}
+                >
+                  <span class="cmd-label">{it.label}</span>
+                  <span class="cmd-hint">{it.hint}</span>
+                </li>
+              ))}
+            </>
+          ))}
+        </ul>
       ))}
-    </ul>
+    </div>
     <p class="cmd-empty" hidden>Nothing found. Try "python" or "dashboard".</p>
     <p class="cmd-foot"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
   </div>
@@ -105,12 +124,19 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
       li.hidden = !ok;
       if (ok) shown.push(li);
     }
+    // hide a heading, or a whole column, when nothing under it matches
+    dialog?.querySelectorAll<HTMLElement>('.cmd-head').forEach((h) => {
+      h.hidden = !shown.some((li) => li.dataset.group === h.dataset.head);
+    });
+    dialog?.querySelectorAll<HTMLElement>('.cmd-col').forEach((col) => {
+      col.hidden = !shown.some((li) => col.contains(li));
+    });
     if (empty) empty.hidden = shown.length > 0;
     setActive(0);
   }
 
   function setActive(i: number) {
-    shown.forEach((li) => li.classList.remove('active'));
+    all.forEach((li) => li.classList.remove('active'));
     if (shown.length === 0) return;
     active = (i + shown.length) % shown.length;
     const li = shown[active];
@@ -154,6 +180,7 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
   }
 
   openBtn?.addEventListener('click', open);
+  dialog?.querySelector('.cmd-close')?.addEventListener('click', close);
   input?.addEventListener('input', filter);
 
   document.addEventListener('keydown', (e) => {
@@ -245,15 +272,15 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
   }
 
   .cmd {
-    width: min(640px, calc(100vw - 2rem));
-    max-height: min(70vh, 560px);
-    margin: 12vh auto auto;
+    width: min(980px, calc(100vw - 2rem));
+    max-height: min(84vh, 760px);
+    margin: 7vh auto auto;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    border: 2px solid var(--text);
+    border-radius: 18px;
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 30px 80px -30px var(--shadow);
+    box-shadow: 0 30px 70px -20px var(--shadow);
   }
 
   .cmd[open] {
@@ -278,74 +305,122 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
     max-height: inherit;
   }
 
+  .cmd-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 2px solid var(--text);
+    padding-right: 1rem;
+  }
+
   .cmd-input {
-    font: inherit;
-    font-size: 1.05rem;
-    padding: 1rem 1.2rem;
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 500;
+    padding: 1.25rem 1.75rem;
     border: 0;
-    border-bottom: 1px solid var(--border);
     background: transparent;
     color: var(--text);
     outline: none;
   }
 
-  .cmd-list {
-    list-style: none;
-    margin: 0;
-    padding: 0.4rem;
-    overflow-y: auto;
+  .cmd-top:focus-within {
+    border-bottom-color: var(--accent);
   }
 
-  .cmd-item {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 1rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 10px;
+  .cmd-input:focus-visible {
+    outline: none;
+  }
+
+  .cmd-close {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    white-space: nowrap;
     cursor: pointer;
   }
 
+  .cmd-list {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.5rem 0.875rem 0.875rem;
+  }
+
+  .cmd-col {
+    flex: 1;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cmd-col:last-child {
+    flex: 1.3;
+  }
+
+  .cmd-col[hidden],
+  .cmd-head[hidden],
   .cmd-item[hidden] {
     display: none;
   }
 
+  .cmd-head {
+    margin-bottom: 0.375rem;
+    padding: 0.75rem 0.875rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cmd-item {
+    display: grid;
+    padding: 0.55rem 0.875rem;
+    border-radius: var(--r-btn);
+    cursor: pointer;
+    scroll-margin-top: 2.5rem;
+  }
+
   .cmd-item.active {
-    background: var(--bg);
-    box-shadow: inset 3px 0 0 var(--accent);
+    background: var(--accent);
+    color: #111111;
   }
 
   .cmd-label {
-    font-weight: 600;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 1.06rem;
   }
 
   .cmd-hint {
-    grid-column: 1;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .cmd-group {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    color: var(--accent-text);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   .cmd-empty {
     margin: 0;
     padding: 1.2rem;
-    color: var(--muted);
     text-align: center;
   }
 
   .cmd-foot {
     margin: 0;
     padding: 0.6rem 1rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.78rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.75rem;
   }
 
   .cmd-foot kbd {
@@ -353,6 +428,27 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
   }
 
   @media (max-width: 600px) {
+    .cmd-list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .cmd-col,
+    .cmd-col:last-child {
+      flex: none;
+    }
+
+    .cmd-input {
+      font-size: 0.95rem;
+      padding: 1rem 0.75rem;
+    }
+
+    .cmd-top {
+      gap: 0.25rem;
+      padding-right: 0.5rem;
+    }
+
     /* hidden on screen, still read out as the button's name */
     .cmd-text,
     .cmd-open kbd {

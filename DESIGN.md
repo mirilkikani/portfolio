@@ -51,7 +51,7 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 |---|---|
 | Home | built, waiting for OK |
 | Work (cards, table, matrix, SQL) | built, waiting for OK. SQL opens on the same page (banner → console), not as a separate screen |
-| Search | not started |
+| Search | built, waiting for OK |
 | Stack | built, waiting for OK |
 | About | built, waiting for OK. Quick answers are 2-column cards that still open on click |
 | Hiring | built, waiting for OK |
