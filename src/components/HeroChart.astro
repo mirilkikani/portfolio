@@ -21,6 +21,14 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
       var force = /[?&]intro\b/.test(window.location.search); // ?intro forces it, for testing
       if (force || !calm) {
         document.documentElement.classList.add('intro-on');
+        // Coming from another page, the intro waits until the page change is all black.
+        window.pageShown = new Promise(function (done) {
+          if (!('onpagereveal' in window)) return done();
+          addEventListener('pagereveal', function (e) {
+            if (e.viewTransition) e.viewTransition.ready.then(function () { setTimeout(done, 500); }, done);
+            else done();
+          }, { once: true });
+        });
       }
     } catch (e) {}
   })();
@@ -372,7 +380,8 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     }).observe(hero);
     if (root.classList.contains('intro-on')) {
       // Fonts change line heights, so measure the bars after they load, then play at once.
-      document.fonts.ready.then(() => {
+      const pageShown = (window as Window & { pageShown?: Promise<void> }).pageShown;
+      Promise.all([document.fonts.ready, pageShown]).then(() => {
         measure();
         runIntro();
       });

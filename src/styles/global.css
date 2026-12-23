@@ -386,35 +386,73 @@ main:has(> section.hero:first-of-type) {
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Smooth fade between pages (browsers that support it; others just load normally).
-   The @view-transition opt-in lives inline in BaseLayout's head. */
+/* Page change: white, orange and black sweep up over the old page, and the new page is
+   underneath when they leave (Miril, 2026-12-23; matches the Home intro). Browsers without
+   page transitions just load normally. The @view-transition opt-in is inline in BaseLayout. */
+:root {
+  --d-sweep: 800ms;
+  --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
+}
 
 .site-header {
   view-transition-name: site-header;
 }
 
-/* The new page fills in from the left like a bar in the cleaning chart, over the old page
-   as it dims (jury 3: the plain 0.3 s fade read as "no transition"). The header stays put. */
-::view-transition-old(root) {
-  animation: page-out 460ms var(--ease-out) both;
+/* Home opens on the black intro screen, so the header must not show above it */
+.intro-on .site-header {
+  view-transition-name: none;
 }
 
-::view-transition-new(root) {
-  animation: page-in 460ms var(--ease-out) both;
+/* an empty element: it only gives the transition a layer to paint the colours on */
+.sweep {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  view-transition-name: sweep;
 }
 
-@keyframes page-out {
-  to {
-    opacity: 0.25;
-  }
+::view-transition-group(sweep) {
+  z-index: 10;
+  width: 100%;
+  height: 160%; /* white 30 + orange 30 + black 100: the black part covers the whole screen */
+  background: linear-gradient(#ffffff 18.75%, var(--accent) 18.75% 37.5%, #161616 37.5%);
+  animation: sweep-up var(--d-sweep) var(--ease-sweep) both;
 }
 
-@keyframes page-in {
+::view-transition-image-pair(sweep) {
+  display: none;
+}
+
+@keyframes sweep-up {
   from {
-    clip-path: inset(0 100% 0 0);
+    transform: translateY(62.5%); /* just below the screen */
   }
   to {
-    clip-path: inset(0 0 0 0);
+    transform: translateY(-100%); /* just above it */
+  }
+}
+
+/* the pages swap at half time, while the screen is covered */
+::view-transition-old(root),
+::view-transition-old(site-header) {
+  animation: page-swap var(--d-sweep) step-end reverse both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root),
+::view-transition-new(site-header) {
+  animation: page-swap var(--d-sweep) step-end both;
+  mix-blend-mode: normal;
+}
+
+@keyframes page-swap {
+  from {
+    opacity: 0;
+  }
+  50%,
+  to {
+    opacity: 1;
   }
 }
 
