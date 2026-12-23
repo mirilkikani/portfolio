@@ -226,6 +226,34 @@ const person = {
       } else {
         const pageShown = (window as Window & { pageShown?: Promise<void> }).pageShown;
         Promise.resolve(pageShown).then(startReveal);
+        if (!calm) Promise.all([document.fonts.ready, pageShown]).then(riseTitle);
+      }
+
+      // The page title rises into place, line by line (not on Home, which has the intro).
+      function riseTitle() {
+        const h1 = document.querySelector<HTMLElement>('main h1:not([data-hero])');
+        if (!h1) return;
+        const text = h1.textContent!.trim();
+        const words = text.split(/\s+/).map((word) => {
+          const mask = document.createElement('span');
+          const inner = document.createElement('span');
+          inner.textContent = word;
+          mask.append(inner);
+          return mask;
+        });
+        h1.replaceChildren(...words.flatMap((w, i) => (i ? [' ', w] : [w])));
+        // words with the same top sit on the same line and rise together
+        const tops = [...new Set(words.map((w) => Math.round(w.getBoundingClientRect().top)))];
+        words.forEach((w) => {
+          const lineNo = tops.indexOf(Math.round(w.getBoundingClientRect().top));
+          w.style.setProperty('--line-delay', `${lineNo * 110}ms`);
+        });
+        h1.classList.add('rise');
+        // afterwards it is a plain title again
+        setTimeout(() => {
+          h1.textContent = text;
+          h1.classList.replace('rise', 'risen');
+        }, 750 + tops.length * 110);
       }
     </script>
   </body>
