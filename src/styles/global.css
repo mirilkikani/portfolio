@@ -26,7 +26,6 @@
   --shadow: rgba(0, 0, 0, 0.6);
   --track: #8f897c;
   --dot-grey: #8f897c; /* chart dots for rows a rule removed */
-  --intro-rgb: 0 0 0; /* the intro screen, faded out to 0 alpha */
   --max: 1200px;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-head: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -60,7 +59,6 @@
   --shadow: rgba(40, 30, 10, 0.2);
   --track: #7d776b;
   --dot-grey: #7d776b;
-  --intro-rgb: 241 235 221;
 }
 
 

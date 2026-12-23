@@ -71,7 +71,25 @@ const cards = [
     text-transform: uppercase;
     text-decoration: none;
     transform: translateZ(var(--z));
-    transition: transform 0.45s var(--ease-out);
+    transition: transform 0.45s var(--ease-out), color 0.4s ease;
+  }
+
+  /* During the Home intro the cards are blank and the intro moves them (HeroChart.astro). */
+  :global(html.intro-on) .stage {
+    position: relative;
+    z-index: 5;
+  }
+
+  :global(html.intro-on) .stack .card {
+    color: transparent;
+    transition: none;
+    animation: failsafe-name 0s 7s forwards; /* if the script never runs, show the names */
+  }
+
+  @keyframes failsafe-name {
+    to {
+      color: #161616;
+    }
   }
 
   .card:hover,
