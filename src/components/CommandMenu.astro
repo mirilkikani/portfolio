@@ -200,14 +200,16 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    height: 2.2rem;
-    padding: 0 0.6rem;
-    font: inherit;
-    font-size: 0.85rem;
-    color: var(--muted);
+    height: 2.75rem;
+    padding: 0 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
     background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--r-btn);
     cursor: pointer;
     transition:
       border-color var(--d-fast) var(--ease-out),
@@ -236,10 +238,10 @@ const items = [...pages, ...projectItems, ...actions, ...toolItems];
     font: inherit;
     font-size: 0.72rem;
     padding: 0.05rem 0.35rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: 5px;
-    background: var(--surface);
-    color: var(--muted);
+    background: transparent;
+    color: var(--text);
   }
 
   .cmd {

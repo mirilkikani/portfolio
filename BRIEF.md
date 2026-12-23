@@ -1,3 +1,5 @@
+> OLD (17.12.2026). Replaced on 23.12.2026 by the Look B design: see DESIGN.md and design-lookb/HANDOFF.md. Do not build from this file.
+
 # Build Brief: mirilkikani.com redesign ("six")
 
 Date: 2026-12-17 · Route: Award · Status: waiting for go

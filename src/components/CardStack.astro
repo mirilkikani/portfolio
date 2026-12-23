@@ -1,0 +1,130 @@
+---
+// Home: three cards stacked in 3D (Look B). White = Stack, orange = Work, black = Hiring.
+// Pure CSS 3D (no WebGL). A light tilt follows the pointer on devices with a mouse;
+// reduced motion and touch get the still stack. Each card is a normal link.
+const cards = [
+  { label: 'Stack', href: '/stack', cls: 'c-white', z: 0 },
+  { label: 'Work', href: '/work', cls: 'c-orange', z: 60 },
+  { label: 'Hiring', href: '/hiring', cls: 'c-black', z: 120 },
+];
+---
+
+<nav class="stage" aria-label="Quick links">
+  <div class="stack">
+    {cards.map((c) => (
+      <a class={`card ${c.cls}`} href={c.href} style={`--z: ${c.z}px`}>{c.label}</a>
+    ))}
+  </div>
+</nav>
+
+<script>
+  // Light tilt toward the pointer. Skipped for reduced motion and for touch.
+  const stage = document.querySelector<HTMLElement>('.stage');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (stage && fine && !calm) {
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 2; // -1 .. 1
+      const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      stage.style.setProperty('--tz', `${(x * 6).toFixed(2)}deg`);
+      stage.style.setProperty('--tx', `${(-y * 4).toFixed(2)}deg`);
+    });
+    stage.addEventListener('pointerleave', () => {
+      stage.style.setProperty('--tz', '0deg');
+      stage.style.setProperty('--tx', '0deg');
+    });
+  }
+</script>
+
+<style>
+  .stage {
+    --tz: 0deg;
+    --tx: 0deg;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 440px;
+    perspective: 1200px;
+  }
+
+  .stack {
+    position: relative;
+    width: 310px;
+    height: 195px;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(58deg + var(--tx))) rotateZ(calc(-32deg + var(--tz)));
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    border: 2px solid #1b1b1b;
+    border-radius: 18px;
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transform: translateZ(var(--z));
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: translateZ(calc(var(--z) + 18px));
+  }
+
+  .c-white {
+    background: #ffffff;
+    color: #161616;
+  }
+
+  .c-orange {
+    background: var(--accent);
+    color: #161616;
+  }
+
+  .c-black {
+    background: #161616;
+    color: #f1ebdd;
+    border-color: #f1ebdd;
+  }
+
+  :global(:root[data-theme='light']) .c-black {
+    border-color: #1b1b1b;
+  }
+
+  :global(:root[data-theme='dark']) .c-white,
+  :global(:root[data-theme='dark']) .c-orange {
+    border-color: #f1ebdd;
+  }
+
+  @media (max-width: 900px) {
+    .stage {
+      height: 260px;
+    }
+
+    .stack {
+      width: 230px;
+      height: 145px;
+    }
+
+    .card {
+      font-size: 1rem;
+      padding: 14px;
+      border-radius: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack,
+    .card {
+      transition: none;
+    }
+  }
+</style>
