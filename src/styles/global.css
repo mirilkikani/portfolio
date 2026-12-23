@@ -766,3 +766,31 @@ main:focus {
   font-size: 0.875rem;
   color: var(--accent-text);
 }
+
+/* Look B section label: mono capitals with a rule above */
+.sec {
+  margin-top: 4.5rem;
+}
+
+.sec > .sec-title {
+  display: block;
+  margin: 0 0 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sec > .sec-title .n {
+  font-size: inherit;
+  color: inherit;
+}
+
+.sec > .sec-title .n::after {
+  content: '·';
+  margin: 0 0.5rem;
+}
