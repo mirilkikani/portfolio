@@ -21,14 +21,6 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
       var force = /[?&]intro\b/.test(window.location.search); // ?intro forces it, for testing
       if (force || !calm) {
         document.documentElement.classList.add('intro-on');
-        // Coming from another page, the intro waits until the page change is all black.
-        window.pageShown = new Promise(function (done) {
-          if (!('onpagereveal' in window)) return done();
-          addEventListener('pagereveal', function (e) {
-            if (e.viewTransition) e.viewTransition.ready.then(function () { setTimeout(done, 500); }, done);
-            else done();
-          }, { once: true });
-        });
       }
     } catch (e) {}
   })();
