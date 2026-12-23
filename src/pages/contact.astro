@@ -39,18 +39,17 @@ const helps = [
 
   <section class="sec" data-reveal>
     <h2 class="sec-title"><span class="n">01</span>Elsewhere</h2>
-    <ul class="ruled">
+    <ul class="links">
       {profiles.map((p) => (
         <li>
           <a
-            class="rule-link"
-            href={p.href}
+                        href={p.href}
             target={p.download ? undefined : '_blank'}
             rel={p.download ? undefined : 'noopener'}
             download={p.download ? true : undefined}
           >
             <strong>{p.label}</strong>
-            <span class="muted">{p.text}</span>
+            <span>{p.text}</span>
             <em class="go">{p.download ? '↓' : '↗'}</em>
           </a>
         </li>
@@ -60,16 +59,16 @@ const helps = [
 
   <section class="sec" data-reveal>
     <h2 class="sec-title"><span class="n">02</span>Before you write</h2>
-    <div class="ruled two">
+    <div class="two">
       <div>
         <h3 class="mono-label">What helps in your message</h3>
         <ol class="helps">
           {helps.map((h) => <li>{h}</li>)}
         </ol>
       </div>
-      <div>
-        <h3 class="mono-label">Hiring?</h3>
-        <p class="muted">Role, hours, location, what I bring and my CV are all on one page.</p>
+      <div class="hire">
+        <h3>Hiring?</h3>
+        <p>Role, hours, location, what I bring and my CV are all on one page.</p>
         <a class="more" href="/hiring">Go to the Hiring page <span class="arrow">→</span></a>
       </div>
     </div>
@@ -97,29 +96,35 @@ const helps = [
 </script>
 
 <style>
+  /* dark email panel */
   .mail {
     margin-top: 3rem;
-    padding: 1.25rem 0 2rem;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--border);
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: #161616;
+    color: #f1ebdd;
   }
 
   .mail .mono-label {
     margin: 0;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: #ff8a5c;
   }
 
   .address {
-    margin: 0.5rem 0 1.5rem;
-    font-size: clamp(1.6rem, 5.4vw, 4rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-    word-break: break-all;
+    margin: 0.75rem 0 1.75rem;
+    font-family: var(--font-head);
+    font-size: clamp(1.5rem, 5vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }
 
   .address a {
     position: relative;
-    color: var(--accent-text);
+    color: inherit;
     text-decoration: none;
   }
 
@@ -141,46 +146,156 @@ const helps = [
     transform: scaleX(1);
   }
 
+  .mail .btn {
+    --text: #f1ebdd;
+    --bg: #161616;
+    --btn-bg: var(--accent);
+    --btn-fg: #161616;
+    --on-accent: #161616;
+  }
+
   .copy {
-    font: inherit;
-    font-weight: 600;
+    font-family: var(--mono);
     cursor: pointer;
   }
 
   .copied {
-    color: var(--accent-text);
+    color: #ff8a5c;
     font-size: 0.9rem;
   }
 
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .links a,
+  .hire {
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+
+  .links a {
+    display: block;
+    position: relative;
+    height: 100%;
+    padding: 1.75rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: transform var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+
+  .links a:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  .links strong {
+    display: block;
+    padding-right: 1.5rem;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .links span {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 0.94rem;
+  }
+
+  .links em {
+    position: absolute;
+    top: 1.75rem;
+    right: 1.5rem;
+    font-style: normal;
+    color: var(--accent-text);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
   .two h3 {
-    margin: 0 0 0.9rem;
+    margin: 0;
+  }
+
+  .two .mono-label {
+    font-family: var(--mono);
+    font-size: 0.82rem;
     font-weight: 400;
   }
 
   .helps {
+    list-style: none;
     margin: 0;
-    padding-left: 1.3rem;
-    color: var(--muted);
+    padding: 0;
+    counter-reset: help;
   }
 
   .helps li {
-    margin-bottom: 0.45rem;
+    counter-increment: help;
+    display: flex;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.19rem;
+    line-height: 1.5;
   }
 
-  .helps li::marker {
-    font-family: var(--mono);
-    font-size: 0.8rem;
+  .helps li::before {
+    content: counter(help);
+    font-family: var(--num);
+    font-weight: 700;
+    font-size: 1.5rem;
     color: var(--accent-text);
   }
 
-  .two p {
-    margin: 0 0 0.9rem;
+  .hire {
+    padding: 2rem;
+  }
+
+  .hire h3 {
+    font-size: 2.1rem;
+  }
+
+  .hire p {
+    margin: 0.75rem 0 1.25rem;
   }
 
   .more {
     display: inline-block;
     padding: 0.25rem 0;
-    font-weight: 600;
+    font-family: var(--mono);
+    font-size: 0.875rem;
     text-decoration: none;
+  }
+
+  @media (max-width: 800px) {
+    .links,
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .two {
+      gap: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .links a,
+    .address a::after {
+      transition: none;
+    }
   }
 </style>
