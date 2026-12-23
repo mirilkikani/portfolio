@@ -1,14 +1,5 @@
 ---
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-sans/700.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
-// Preloaded so body and heading text usually paint in Plex at once (no swap shift on slow phones)
-import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import plexSans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import CommandMenu from '../components/CommandMenu.astro';
 
@@ -59,8 +50,10 @@ const person = {
   <head>
     <meta charset="utf-8" />
     <!-- Page-transition opt-in inline, first in head: Home reveals before the linked CSS applies, which aborted the transition -->
-    <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={plexSans600} as="font" type="font/woff2" crossorigin />
+    <!-- Fonts live in public/fonts (self-hosted, no external requests); the two used above the fold are preloaded -->
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/playfair-display-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
     <!-- Theme before first paint: the saved choice, else the system setting (no flash) -->
     <script is:inline>
@@ -87,7 +80,7 @@ const person = {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#181716" />
+    <meta name="theme-color" content="#121212" />
     <script is:inline>
       try {
         var q = new URLSearchParams(location.search);
@@ -126,8 +119,8 @@ const person = {
           </ul>
           <div class="nav-tools">
             <button type="button" class="theme-toggle" aria-label="Switch to light theme">
-              <span class="t-icon t-sun" aria-hidden="true">☀</span>
-              <span class="t-icon t-moon" aria-hidden="true">☾</span>
+              <span class="t-icon t-sun" aria-hidden="true">◐</span>
+              <span class="t-icon t-moon" aria-hidden="true">◑</span>
             </button>
             <CommandMenu />
           </div>
@@ -160,7 +153,7 @@ const person = {
         const sync = () => {
           const light = root.dataset.theme === 'light';
           btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
-          meta.content = light ? '#f6f1e8' : '#181716';
+          meta.content = light ? '#f1ebdd' : '#121212';
         };
         const apply = (t: 'light' | 'dark') => {
           root.dataset.theme = t;

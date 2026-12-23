@@ -1,54 +1,66 @@
 /* Colours: two themes, one orange accent (see DESIGN.md).
    Dark = warm charcoal (default). Light = warm paper, set by data-theme="light" on <html>
    (the toggle in the header; first visit follows prefers-color-scheme). */
+/* Look B (23.12.2026, design-lookb/HANDOFF.md): paper + ink + one orange, two themes.
+   Dark = near-black (default for dark systems). Light = warm paper, set by data-theme="light" on <html>
+   (the toggle in the header; first visit follows prefers-color-scheme). Fonts: public/fonts/fonts.css. */
 :root {
   color-scheme: dark;
-  --track: #6f6961; /* outlines of bar tracks (the "whole" a fill is part of) */
-  --dot-grey: #8a847b; /* chart dots for rows a rule removed */
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --border: rgb(241 235 221 / 0.16);
+  --line: rgb(241 235 221 / 0.3);
+  --text: #f1ebdd;
+  --muted: #b3ac9e;
+  --accent: #ff7a4d;
+  --accent-text: #ff8a5e;
+  --accent-hover: #ffa07c;
+  --row-fill: rgb(255 122 77 / 0.1); /* accent at 10%, for whole-row hover fills */
+  --on-accent: #111111;
+  --btn-bg: #ff7a4d;
+  --btn-fg: #111111;
+  --btn-bg-hover: #ffa07c;
+  --card: #000000; /* the dark cards (Selected work, the black card) */
+  --card-text: #f1ebdd;
+  --card-line: rgb(241 235 221 / 0.18);
+  --shadow: rgba(0, 0, 0, 0.6);
+  --track: #8f897c;
+  --dot-grey: #8f897c; /* chart dots for rows a rule removed */
   --intro-rgb: 0 0 0; /* the intro screen, faded out to 0 alpha */
-  --bg: #181716;
-  --surface: #222120;
-  --border: #33312e;
-  --line: #3d3a36;
-  --text: #ece6dc;
-  --muted: #a39d94;
-  --accent: #e07a4f;
-  --accent-text: #ec916a;
-  --accent-hover: #f4ad8c;
-  --row-fill: rgb(224 122 79 / 0.08); /* accent at 8%, for whole-row hover fills */
-  --on-accent: #181716;
-  --btn-bg: #e07a4f;
-  --btn-fg: #181716;
-  --btn-bg-hover: #f4ad8c;
-  --shadow: rgba(0, 0, 0, 0.5);
   --max: 1200px;
-  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-head: var(--font);
-  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --mono: 'DM Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --num: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --r-card: 14px;
+  --r-btn: 8px;
 }
 
-/* Light: contrast checked on #f6f1e8: text 15.2:1, accent-text 4.9:1, muted 5.3:1,
-   button text on accent 5.3:1, track 3.2:1 (graphics need 3:1) */
+/* Light: contrast checked on #F1EBDD: ink 15.1:1, accent text #A8340C 6.6:1, muted 8.2:1,
+   button text #111 on #E4572E 5.0:1, lines 3.1:1 (graphics need 3:1) */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f1e8;
-  --surface: #fbf8f2;
-  --border: #e3d9c9;
-  --line: #d4c8b5;
-  --text: #1f1b16;
-  --muted: #6b6258;
-  --accent: #b8532a;
-  --accent-text: #b04a22;
-  --accent-hover: #8f3a18;
-  --row-fill: rgb(184 83 42 / 0.08);
-  --on-accent: #fffaf3;
-  --btn-bg: #b04a22;
-  --btn-fg: #fffaf3;
-  --btn-bg-hover: #8f3a18;
-  --shadow: rgba(60, 40, 20, 0.16);
-  --track: #8f8577;
-  --dot-grey: #8a7f73;
-  --intro-rgb: 239 232 220;
+  --bg: #f1ebdd;
+  --surface: #e8e1d0;
+  --border: rgb(27 27 27 / 0.18);
+  --line: rgb(27 27 27 / 0.32);
+  --text: #1b1b1b;
+  --muted: #4b4740;
+  --accent: #e4572e;
+  --accent-text: #a8340c;
+  --accent-hover: #c2431b;
+  --row-fill: rgb(228 87 46 / 0.12);
+  --on-accent: #111111;
+  --btn-bg: #e4572e;
+  --btn-fg: #111111;
+  --btn-bg-hover: #c2431b;
+  --card: #161616;
+  --card-text: #f1ebdd;
+  --card-line: rgb(241 235 221 / 0.18);
+  --shadow: rgba(40, 30, 10, 0.2);
+  --track: #7d776b;
+  --dot-grey: #7d776b;
+  --intro-rgb: 241 235 221;
 }
 
 
@@ -87,7 +99,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 a {
@@ -108,8 +120,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-head);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
@@ -143,7 +155,7 @@ a:not([class]):hover {
   top: 0;
   z-index: 10;
   background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .nav {
@@ -157,9 +169,10 @@ a:not([class]):hover {
 }
 
 .logo {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
   color: var(--text);
   text-decoration: none;
 }
@@ -184,16 +197,16 @@ a:not([class]):hover {
 .theme-toggle {
   display: inline-grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   line-height: 1;
-  color: var(--muted);
+  color: var(--text);
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
   cursor: pointer;
   transition:
     border-color var(--d-fast) var(--ease-out),
@@ -228,7 +241,7 @@ a:not([class]):hover {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 2rem;
   margin: 0;
   padding: 0;
 }
@@ -241,7 +254,11 @@ a:not([class]):hover {
 .nav ul a {
   display: inline-block;
   padding: 0.3rem 0;
-  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -253,7 +270,7 @@ a:not([class]):hover {
   left: 0;
   right: 0;
   bottom: 0.1rem;
-  height: 1px;
+  height: 2px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
@@ -288,9 +305,10 @@ main:has(> section.hero:first-of-type) {
 
 /* Footer */
 .site-footer {
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
   padding: 2rem 0;
 }
 
@@ -314,7 +332,7 @@ main:has(> section.hero:first-of-type) {
 .footer-row a {
   display: inline-block;
   padding: 0.25rem 0;
-  color: var(--muted);
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -497,12 +515,14 @@ main:focus {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 2.9rem;
-  padding: 0 1.35rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--text);
+  border-radius: var(--r-btn);
   color: var(--text);
-  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 400;
   text-decoration: none;
   overflow: hidden;
   isolation: isolate;
@@ -531,9 +551,9 @@ main:focus {
 }
 
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 .btn.primary:hover,
@@ -720,4 +740,32 @@ main:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+
+/* ---------- Look B shared pieces ---------- */
+/* Section label: mono, small caps, a rule above. Used on the h2 of Home sections. */
+.eyebrow {
+  margin: 0 0 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section-lead {
+  margin: 0 0 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.mono-link,
+.arrow-link {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--accent-text);
 }

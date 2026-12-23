@@ -6,8 +6,9 @@
 // After that the dots keep falling through the rules, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
 import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
+import CardStack from './CardStack.astro';
 
-const max = 0.86; // the raw bar takes 86% of the row, so its number fits after it
+const max = 1; // Look B: the number sits in its own column, so the raw bar can take the whole track
 const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 100, 0.25) }));
 ---
 
@@ -29,6 +30,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   <canvas class="hero-dots" aria-hidden="true"></canvas>
   <div class="intro-screen" aria-hidden="true"><canvas></canvas></div>
 
+  <div class="hero-top">
   <div class="hero-copy">
     <p class="kicker" data-hero>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
     <h1 id="hero-title" data-hero>
@@ -43,9 +45,11 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     </p>
     <div class="buttons" data-hero>
       <a class="btn primary" href="/work"><span>See my work</span></a>
-      <a class="btn" href="/contact"><span>Get in touch</span></a>
+      <a class="btn primary" href="/contact"><span>Get in touch</span></a>
       <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download><span>Download CV</span></a>
     </div>
+  </div>
+  <CardStack />
   </div>
 
   <figure class="chart">
@@ -55,8 +59,8 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
           <span class="bar-label">{r.label}</span>
           <span class="bar-track">
             <span class="bar-fill" data-bar={r.id}></span>
-            <span class="bar-val">{r.kind === 'rule' ? `−${fmt(r.value)}` : fmt(r.value)}</span>
           </span>
+          <span class="bar-val">{r.kind === 'rule' ? `−${fmt(r.value)}` : fmt(r.value)}</span>
         </li>
       ))}
     </ol>
@@ -426,18 +430,9 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 <style>
   .hero {
     position: relative;
-    min-height: calc(100svh - 4.5rem);
     display: grid;
-    grid-template-rows: 1fr auto;
-    gap: clamp(3rem, 7vh, 4.5rem);
+    gap: clamp(3rem, 6vh, 4.5rem);
     padding: 0 0 2rem;
-  }
-
-  /* Short laptop screens: less air above the chart, so more of it shows on load */
-  @media (max-height: 760px) and (min-width: 701px) {
-    .hero {
-      gap: 1.75rem;
-    }
   }
 
   .hero-dots {
@@ -450,34 +445,39 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     z-index: 2;
   }
 
-  .hero-copy {
+  /* Look B: copy on the left (7/12), the 3D card stack on the right (5/12) */
+  .hero-top {
     position: relative;
     z-index: 3;
-    align-self: end;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .hero-copy {
+    position: relative;
   }
 
   .kicker {
-    margin: 0 0 1.1rem;
+    margin: 0 0 1rem;
     font-family: var(--mono);
     font-size: 0.8rem;
-    letter-spacing: 0.02em;
-    color: var(--muted);
+    line-height: 1.5;
+    color: var(--accent-text);
   }
 
   h1 {
     margin: 0 0 1.5rem;
-    max-width: 14.5em;
-    font-size: clamp(2.4rem, 6.2vw, 5.6rem);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    text-indent: -0.04em;
+    font-size: clamp(2.5rem, 4.8vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
   }
 
   .mark {
     position: relative;
     white-space: nowrap;
-    color: var(--accent-text);
   }
 
   .mark::after {
@@ -486,7 +486,7 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     left: 0;
     right: 0;
     bottom: 0.02em;
-    height: 0.07em;
+    height: 0.06em;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
@@ -499,29 +499,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   }
 
   .bio {
-    max-width: 38rem;
-    margin: 0 0 2rem;
+    max-width: 40rem;
+    margin: 0 0 1.75rem;
     font-size: 1.0625rem;
-    color: var(--muted);
-  }
-
-  /* Short laptop screens (about 650 to 760 px tall): smaller headline, wider bio, tighter
-     margins, so the chart band and the intro show on load without a scroll */
-  @media (max-height: 760px) and (min-width: 701px) {
-    .kicker {
-      margin-bottom: 0.75rem;
-    }
-
-    h1 {
-      margin-bottom: 1rem;
-      font-size: clamp(2.4rem, min(6.2vw, 10.5vh), 5.6rem);
-    }
-
-    .bio {
-      max-width: 46rem;
-      margin-bottom: 1.5rem;
-      line-height: 1.55;
-    }
+    line-height: 1.65;
   }
 
   .buttons {
@@ -530,40 +511,48 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     gap: 0.75rem;
   }
 
-  /* ---------- chart ---------- */
+  /* ---------- chart: label | bar | number, one cleaning run ---------- */
   .chart {
     position: relative;
     z-index: 1;
-    margin: 0 calc(50% - 50vw) 0 0;
+    margin: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .chart::before {
+    content: 'Online Retail II · cleaned in SQL';
+    display: block;
+    margin-bottom: 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .bars {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
   }
 
   .bar {
     display: grid;
-    grid-template-columns: 12.5rem 1fr;
+    grid-template-columns: 15rem 1fr 7.5rem;
     align-items: center;
-    gap: 1rem;
-    padding: 0.36rem 0;
-    border-bottom: 1px solid var(--border);
+    gap: 1.25rem;
+    padding: 0.5rem 0;
   }
 
   .bar-label {
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
     white-space: nowrap;
   }
 
   .bar-track {
     position: relative;
     display: block;
-    height: 0.75rem;
+    height: 0.875rem;
   }
 
   .bar-fill {
@@ -572,30 +561,18 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     top: 0;
     height: 100%;
     width: var(--w);
-    min-width: 2px;
-    background: var(--line);
+    min-width: 3px;
+    border-radius: 3px;
+    background: var(--text);
     transform-origin: left center;
   }
 
   .bar-val {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--w) + 0.6rem);
-    translate: 0 -50%;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    color: var(--muted);
+    text-align: right;
+    font-family: var(--num);
+    font-weight: 700;
+    font-size: 1.125rem;
     white-space: nowrap;
-  }
-
-  .bar--raw .bar-fill {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--track);
-  }
-
-  .bar--raw .bar-label,
-  .bar--raw .bar-val {
-    color: var(--text);
   }
 
   .bar--kept .bar-fill {
@@ -604,20 +581,23 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
   .bar--kept .bar-label,
   .bar--kept .bar-val {
-    color: var(--accent-text);
-    font-weight: 600;
+    color: var(--text);
   }
 
   figcaption {
     max-width: 46rem;
     margin-top: 0.9rem;
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.65;
   }
 
   figcaption a {
-    display: inline-block;
+    display: block;
+    width: fit-content;
+    margin-top: 0.4rem;
     padding: 0.2rem 0;
+    font-family: var(--mono);
+    font-size: 0.875rem;
     white-space: nowrap;
   }
 
@@ -660,20 +640,27 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     }
   }
 
+  @media (max-width: 900px) {
+    .hero-top {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
   @media (max-width: 700px) {
     .hero {
-      min-height: auto;
-      padding-top: 1.5rem;
+      padding-top: 1rem;
     }
 
     .bar {
-      grid-template-columns: 1fr;
-      gap: 0.3rem;
-      padding: 0.45rem 0;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+      padding: 0.5rem 0;
     }
 
     .bar-track {
-      margin-right: 4.5rem;
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
   }
 </style>

@@ -1,14 +1,14 @@
 ---
-// Selected work as an index list. Hover (or focus): the row fills from the left like a bar,
-// and the project screenshot fades in. On touch the list works without any hover.
+// Selected work as dark cards (Look B). Hover (or focus): a light tilt toward the pointer and the
+// project screenshot fades in behind the text. On touch the cards work without any hover.
 import { projects } from '../data/projects';
 import { lightImages } from '../data/images';
 ---
 
 <section class="work" aria-labelledby="work-title">
   <div class="w-head" data-reveal>
-    <h2 id="work-title">Selected work</h2>
-    <p>{projects.length} projects, each with a case study, real numbers and a list of what went wrong.</p>
+    <h2 id="work-title" class="eyebrow">Selected work</h2>
+    <p class="section-lead">{projects.length} projects, each with a case study, real numbers and a list of what went wrong.</p>
   </div>
 
   <ul class="rows" data-reveal>
@@ -30,152 +30,134 @@ import { lightImages } from '../data/images';
     ))}
   </ul>
 
-  <p class="w-all"><a href="/work">All projects, grouped by kind <span class="arrow">→</span></a></p>
+  <p class="w-all"><a class="mono-link" href="/work">All projects, grouped by kind <span class="arrow">→</span></a></p>
 </section>
+
+<script>
+  // Light tilt toward the pointer on mouse devices. Skipped for reduced motion and for touch.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fine && !calm) {
+    document.querySelectorAll<HTMLElement>('.work .row').forEach((row) => {
+      row.addEventListener('pointermove', (e) => {
+        const r = row.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width - 0.5) * 2; // -1 .. 1
+        const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        row.style.setProperty('--ry', `${(x * 4).toFixed(2)}deg`);
+        row.style.setProperty('--rx', `${(-y * 3).toFixed(2)}deg`);
+      });
+      row.addEventListener('pointerleave', () => {
+        row.style.setProperty('--ry', '0deg');
+        row.style.setProperty('--rx', '0deg');
+      });
+    });
+  }
+</script>
 
 <style>
   .work {
-    margin-top: clamp(5rem, 12vh, 8rem);
-  }
-
-  .w-head {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 1.25rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .w-head h2 {
-    grid-column: 1 / span 7;
-    margin: 0;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-
-  .w-head p {
-    grid-column: 9 / -1;
-    align-self: end;
-    margin: 0;
-    color: var(--muted);
+    margin-top: clamp(4rem, 9vh, 5.5rem);
   }
 
   .rows {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .rows li {
+    perspective: 900px;
   }
 
   .row {
+    --rx: 0deg;
+    --ry: 0deg;
     position: relative;
-    display: grid;
-    grid-template-columns: 5fr 3fr 4fr 1.5rem;
-    align-items: baseline;
-    gap: 1.25rem;
-    padding: 1.35rem 0.75rem;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 15.5rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    color: var(--card-text);
     text-decoration: none;
     isolation: isolate;
-  }
-
-  /* hover fill grows from the left, like a bar in the chart */
-  .row::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--surface);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.55s var(--ease-out);
-  }
-
-  .row::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 100%;
-    height: 1px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.7s var(--ease-out);
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
   }
 
   .row:hover,
   .row:focus-visible {
-    color: var(--text);
-  }
-
-  .row:hover::before,
-  .row:focus-visible::before,
-  .row:hover::after,
-  .row:focus-visible::after {
-    transform: scaleX(1);
+    color: var(--card-text);
+    border-color: var(--accent);
   }
 
   .r-title {
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 1.5rem;
     line-height: 1.15;
-    transition: translate 0.4s var(--ease-out);
-  }
-
-  .row:hover .r-title,
-  .row:focus-visible .r-title {
-    translate: 0.5rem 0;
   }
 
   .r-type {
+    margin-top: 0.35rem;
     font-family: var(--mono);
-    font-size: 0.8rem;
-    color: var(--muted);
+    font-size: 0.75rem;
+    color: var(--accent);
   }
 
   .r-stat {
     display: flex;
     flex-direction: column;
-    font-size: 0.85rem;
-    color: var(--muted);
+    margin-top: auto;
+    padding-top: 2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
   }
 
   .r-stat strong {
-    font-family: var(--mono);
-    font-size: 1.05rem;
-    color: var(--accent-text);
+    font-family: var(--num);
+    font-weight: 700;
+    font-size: clamp(2.2rem, 3.6vw, 3rem);
+    line-height: 1.05;
+    color: var(--accent);
   }
 
   .r-go {
-    color: var(--accent-text);
+    margin-top: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
   }
 
   .row:hover .r-go {
     transform: translateX(4px);
   }
 
+  /* screenshot: fades in behind the text on hover */
   .r-img {
     position: absolute;
-    left: 40%;
-    top: 50%;
-    z-index: 2;
-    width: 15rem;
-    height: auto;
-    aspect-ratio: 16 / 10;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: top left;
-    border: 1px solid var(--line);
     opacity: 0;
-    translate: 0 -40%;
-    scale: 0.96;
+    scale: 1.04;
     pointer-events: none;
     transition:
-      opacity 0.35s var(--ease-out),
-      translate 0.5s var(--ease-out),
-      scale 0.5s var(--ease-out);
+      opacity 0.45s var(--ease-out),
+      scale 0.6s var(--ease-out);
   }
 
   /* white matplotlib charts: shown dark; hue-rotate keeps the bar colours */
@@ -183,17 +165,16 @@ import { lightImages } from '../data/images';
     filter: invert(0.9) hue-rotate(180deg);
   }
 
-  @media (hover: hover) and (min-width: 861px) {
-    .row:hover .r-img {
-      opacity: 1;
-      translate: 0 -50%;
+  @media (hover: hover) {
+    .row:hover .r-img,
+    .row:focus-visible .r-img {
+      opacity: 0.22;
       scale: 1;
     }
   }
 
   .w-all {
     margin: 1.5rem 0 0;
-    font-weight: 600;
   }
 
   .w-all a {
@@ -201,34 +182,25 @@ import { lightImages } from '../data/images';
     padding-block: 0.4rem; /* a 24 px+ tap target on phones */
   }
 
-  @media (max-width: 860px) {
-    .w-head h2,
-    .w-head p {
-      grid-column: 1 / -1;
+  @media (max-width: 960px) {
+    .rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .rows {
+      grid-template-columns: 1fr;
     }
 
     .row {
-      grid-template-columns: 1fr 1.5rem;
-      gap: 0.35rem 1rem;
-      padding: 1.1rem 0.25rem;
+      min-height: 13rem;
     }
+  }
 
-    .r-title {
-      grid-column: 1;
-    }
-
-    .r-go {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .r-type,
-    .r-stat {
-      grid-column: 1 / -1;
-    }
-
-    .r-img {
-      display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .row {
+      transform: none;
     }
   }
 </style>

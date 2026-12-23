@@ -203,6 +203,24 @@ const short: Record<string, string> = {
     if (saved && saved !== 'cards') showView(saved);
   } catch (e) {}
 
+  // Cards tilt a little towards the pointer (mouse only, off for reduced motion)
+  if (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    document.querySelectorAll<HTMLElement>('.grid .item').forEach((item) => {
+      item.addEventListener('pointermove', (e) => {
+        const r = item.getBoundingClientRect();
+        item.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 4}deg`);
+        item.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 3}deg`);
+      });
+      item.addEventListener('pointerleave', () => {
+        item.style.removeProperty('--rx');
+        item.style.removeProperty('--ry');
+      });
+    });
+  }
+
   // Sortable table
   const tbody = document.querySelector<HTMLTableSectionElement>('.tbl tbody');
   let lastCol = -1;
@@ -230,26 +248,24 @@ const short: Record<string, string> = {
 
 <style>
   h1 {
-    font-size: clamp(2.6rem, 6vw, 4.5rem);
-    letter-spacing: -0.035em;
-    line-height: 1.02;
-    margin: 0 0 1rem;
+    margin: 0;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1.05;
   }
 
   .intro {
-    color: var(--muted);
-    font-size: 1.1rem;
-    max-width: 680px;
-    margin: 0;
+    max-width: 760px;
+    margin: 1.35rem 0 0;
+    font-size: 1.19rem;
   }
 
   .numbers {
     list-style: none;
     padding: 0;
-    margin: 2.25rem 0 0;
+    margin: 3rem 0 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
   }
 
   .numbers li,
@@ -259,29 +275,27 @@ const short: Record<string, string> = {
   }
 
   .numbers li {
-    border-top: 1px solid var(--line);
-    padding: 0.9rem 0 0;
+    border-top: 3px solid var(--text);
+    padding-top: 0.9rem;
   }
 
   .numbers a {
+    color: var(--text);
     text-decoration: none;
   }
 
   .numbers strong {
-    font-family: var(--mono);
-    font-size: 2rem;
-    line-height: 1.1;
-    color: var(--text);
+    font-family: var(--num);
+    font-size: 3.5rem;
+    line-height: 1.05;
+    color: var(--accent-text);
   }
 
   .numbers span {
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-
-  .numbers a span {
-    color: var(--accent-text);
-    font-weight: 600;
+    margin-top: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.5;
     transition: translate 0.3s var(--ease-out);
   }
 
@@ -290,13 +304,14 @@ const short: Record<string, string> = {
     translate: 0.3rem 0;
   }
 
-  .numbers a:hover strong {
-    color: var(--accent-text);
-  }
-
-  @media (max-width: 600px) {
+  @media (max-width: 700px) {
     .numbers {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .numbers strong {
+      font-size: 2.75rem;
     }
   }
 
@@ -306,50 +321,36 @@ const short: Record<string, string> = {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    margin: 2.5rem 0 1.25rem;
+    margin: 3rem 0 1.5rem;
   }
 
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
 
   .chip {
-    font: inherit;
-    font-size: 0.9rem;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
     cursor: pointer;
     background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.4rem 0.95rem;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 99px;
     transition:
       background-color var(--d-fast) var(--ease-out),
-      color var(--d-fast) var(--ease-out),
       border-color var(--d-fast) var(--ease-out),
       translate var(--d-fast) var(--ease-out),
       filter var(--d-fast) var(--ease-out);
   }
 
-  /* every chip answers the pointer, the active one too (jury 3) */
+  /* every chip answers the pointer, the active one too */
   .chip:hover {
     translate: 0 -2px;
-  }
-
-  .chip.active:hover,
-  .view.active:hover {
-    filter: brightness(1.15);
-  }
-
-  .chip span {
-    margin-left: 0.3rem;
-    opacity: 0.8;
-  }
-
-  .chip:hover {
     border-color: var(--accent);
-    color: var(--text);
   }
 
   .chip.active {
@@ -358,31 +359,34 @@ const short: Record<string, string> = {
     color: var(--on-accent);
   }
 
+  .chip.active:hover,
+  .view.active:hover {
+    filter: brightness(1.12);
+  }
+
   .views {
     display: inline-flex;
-    border: 1px solid var(--border);
-    border-radius: 9px;
+    border: 1px solid var(--text);
+    border-radius: var(--r-btn);
     overflow: hidden;
-  }
-
-  .view {
-    font: inherit;
-    font-size: 0.88rem;
-    padding: 0.4rem 0.9rem;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .view + .view {
-    border-left: 1px solid var(--border);
   }
 
   .view {
     position: relative;
     isolation: isolate;
-    transition: color 0.3s var(--ease-out), filter 0.3s var(--ease-out);
+    min-height: 2.5rem;
+    padding: 0 1.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: filter 0.3s var(--ease-out);
+  }
+
+  .view + .view {
+    border-left: 1px solid var(--text);
   }
 
   .view::before {
@@ -396,26 +400,17 @@ const short: Record<string, string> = {
     transition: transform 0.4s var(--ease-out);
   }
 
-  .view:hover {
-    color: var(--text);
-  }
-
   .view:hover::before {
     transform: scaleX(1);
   }
 
   .view.active {
-    background: var(--btn-bg);
-    color: var(--btn-fg);
+    background: var(--text);
+    color: var(--bg);
   }
 
-  /* the active view keeps its fill on hover (jury 2: "Cards" lost it) */
   .view.active::before {
     display: none;
-  }
-
-  .view.active:hover {
-    color: var(--btn-fg);
   }
 
   .panel[hidden],
@@ -425,87 +420,104 @@ const short: Record<string, string> = {
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 
   .grid .item {
     display: flex;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  /* a filtered-out card must stay hidden (the flex rule above would show it) */
+  .grid .item[hidden] {
+    display: none;
   }
 
   .grid .item > :global(*) {
     flex: 1;
   }
 
+  @media (max-width: 800px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .scroll {
     overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.95rem;
   }
 
   .tbl th {
     text-align: left;
     padding: 0;
-    border-bottom: 2px solid var(--text);
+    border-bottom: 3px solid var(--text);
     white-space: nowrap;
   }
 
   .tbl th button {
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    width: 100%;
+    padding: 0.6rem 0.75rem 0.75rem 0;
     background: transparent;
     border: 0;
-    padding: 0.8rem 0.9rem;
-    cursor: pointer;
-    width: 100%;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
     text-align: left;
+    cursor: pointer;
   }
 
   .tbl th button::after {
     content: ' ↕';
-    opacity: 0.45;
   }
 
   .tbl th[aria-sort='ascending'] button::after {
     content: ' ↑';
-    opacity: 1;
     color: var(--accent-text);
   }
 
   .tbl th[aria-sort='descending'] button::after {
     content: ' ↓';
-    opacity: 1;
     color: var(--accent-text);
   }
 
   .tbl td {
-    padding: 0.8rem 0.9rem;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    padding: 1.35rem 0.75rem 1.35rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    font-size: 0.94rem;
+    line-height: 1.45;
   }
 
-  .tbl tbody tr:last-child td {
-    border-bottom: 0;
+  .tbl tbody tr,
+  .mtx tbody tr {
+    transition: background-color var(--d-fast) var(--ease-out);
   }
 
-  .tbl tbody tr:hover {
-    background: var(--bg);
+  .tbl tbody tr:hover,
+  .mtx tbody tr:hover {
+    background: var(--row-fill);
+  }
+
+  .mtx tbody tr:hover th {
+    background: linear-gradient(var(--row-fill), var(--row-fill)), var(--bg);
+  }
+
+  .tbl td:nth-child(2) {
+    font-family: var(--font-head);
+    font-size: 1.44rem;
+    line-height: 1.3;
   }
 
   .tbl td a {
     color: var(--text);
-    font-weight: 600;
     text-decoration: none;
   }
 
@@ -513,90 +525,106 @@ const short: Record<string, string> = {
     color: var(--accent-text);
   }
 
-  .num {
+  .tbl td strong {
+    font-family: var(--num);
+    font-size: 1.5rem;
+    color: var(--accent-text);
+  }
+
+  .tbl td:nth-child(1) {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+
+  .tbl td:nth-child(5) {
+    font-family: var(--num);
+    font-weight: 700;
+    font-size: 1.25rem;
     font-variant-numeric: tabular-nums;
-    color: var(--muted);
   }
 
   .sub {
     display: block;
-    color: var(--muted);
+    font-family: var(--mono);
     font-size: 0.82rem;
   }
 
   .sub-inline {
-    color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.88rem;
   }
 
-  .live {
-    display: inline-block;
-    padding: 0.1rem 0.6rem;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent) !important;
-    font-size: 0.8rem;
-  }
-
+  .live,
   .dash {
-    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .mtx {
+    table-layout: fixed;
   }
 
   .mtx th,
   .mtx td {
-    padding: 0.6rem 0.5rem;
-    border-bottom: 1px solid var(--border);
+    padding: 1.35rem 0.2rem;
+    border-bottom: 1px solid var(--line);
     text-align: center;
   }
 
   .mtx thead th {
+    padding-top: 0;
+    padding-bottom: 0.75rem;
     vertical-align: bottom;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    white-space: nowrap;
-    border-bottom: 2px solid var(--text);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    border-bottom: 3px solid var(--text);
   }
 
   .mtx .corner,
   .mtx tbody th {
+    width: 14rem;
+    padding-left: 0;
     text-align: left;
-    white-space: nowrap;
     position: sticky;
     left: 0;
-    background: var(--surface);
+    background: var(--bg);
+  }
+
+  .mtx tbody th {
+    font-family: var(--font-head);
+    font-size: 1.13rem;
+    font-weight: 500;
+    line-height: 1.35;
   }
 
   .mtx tbody th a {
     color: var(--text);
     text-decoration: none;
-    font-weight: 600;
   }
 
-  .mtx tbody tr:last-child th,
-  .mtx tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .mtx tbody tr:hover th,
-  .mtx tbody tr:hover td {
-    background: var(--bg);
+  .mtx tbody th a:hover {
+    color: var(--accent-text);
   }
 
   .dot,
   .ring {
     display: inline-block;
-    width: 12px;
-    height: 12px;
     border-radius: 50%;
+    vertical-align: middle;
   }
 
   .dot {
+    width: 18px;
+    height: 18px;
     background: var(--accent);
   }
 
   .ring {
-    border: 1px solid var(--border);
+    width: 5px;
+    height: 5px;
+    background: var(--line);
   }
 
   .sr {
@@ -608,9 +636,28 @@ const short: Record<string, string> = {
   }
 
   .hint {
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin: 0.75rem 0 0;
+    margin: 1rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 800px) {
+    .tbl {
+      min-width: 760px;
+    }
+
+    .mtx {
+      min-width: 1060px;
+    }
+
+    .mtx .corner,
+    .mtx tbody th {
+      width: 9rem;
+    }
+
+    .mtx tbody th {
+      font-size: 0.95rem;
+    }
   }
 
   .pop {
