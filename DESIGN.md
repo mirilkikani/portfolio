@@ -11,7 +11,7 @@ This file replaces the older "six" direction (the old DESIGN.md and BRIEF.md). B
 - Real screenshots from `public/projects/` go where the design has empty picture boxes.
 - Never mention the daily job-search automation. No phone number or home address on the site.
 
-## Themes (toggle in the header, first visit follows the system)
+## Themes (toggle in the header, first visit is light)
 | Token | Light | Dark |
 |---|---|---|
 | bg | #F1EBDD | #121212 |
