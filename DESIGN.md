@@ -43,7 +43,7 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 7. Start here: four cards. Live data: card with the radar list. Status: orange panel.
 
 ## Behaviour
-- Motion is calm. Kept: scroll reveal, bar growth, count-up, hover fills. Page change (23.12.2026): white, orange and black sweep up over the old page in 0.8 s, then the new page is there. Added: light tilt on project cards. No WebGL.
+- Motion is calm. Kept: scroll reveal, bar growth, count-up, hover fills. Page change (23.12.2026): white, orange and black sweep up over the old page in 0.8 s, then the new page is there. Work: the project cards are dealt in one by one, like playing cards. Added: light tilt on project cards. No WebGL.
 - Reduced motion: no intro, no tilt, no transitions (everything static and complete).
 - Case studies: the "On this page" menu is sticky and jumps to each section.
 

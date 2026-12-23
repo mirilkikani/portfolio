@@ -430,6 +430,35 @@ const short: Record<string, string> = {
     transition: transform 0.35s var(--ease-out);
   }
 
+  /* The project cards are dealt onto the page like playing cards, one after the other, when
+     they scroll into view (Miril, 2026-12-23). Reduced motion: they are simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .grid .item > :global(.card[data-reveal]) {
+      transform: translate(40px, 150px) rotate(9deg);
+      transition:
+        transform 0.75s cubic-bezier(0.3, 1.25, 0.5, 1),
+        opacity 0.3s ease,
+        border-color 0.3s var(--ease-out);
+    }
+
+    :global(.js) .grid .item:nth-child(even) > :global(.card[data-reveal]) {
+      transform: translate(-40px, 150px) rotate(-9deg);
+      transition-delay: 0.16s, 0.16s, 0s;
+    }
+
+    :global(.js) .grid .item > :global(.card[data-reveal].in) {
+      transform: none;
+    }
+  }
+
+  /* on phones the turned cards would stick out at the sides for a moment */
+  @media (max-width: 800px) {
+    .grid {
+      overflow-x: clip;
+      overflow-clip-margin: 1rem;
+    }
+  }
+
   /* a filtered-out card must stay hidden (the flex rule above would show it) */
   .grid .item[hidden] {
     display: none;

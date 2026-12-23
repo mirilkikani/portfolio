@@ -97,6 +97,14 @@ const person = {
     {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Coming from another page, animations wait until the colour sweep has covered the screen.
+      window.pageShown = new Promise(function (done) {
+        if (!('onpagereveal' in window)) return done();
+        addEventListener('pagereveal', function (e) {
+          if (e.viewTransition) e.viewTransition.ready.then(function () { setTimeout(done, 480); }, done);
+          else done();
+        }, { once: true });
+      });
     </script>
   </head>
   <body>
@@ -216,7 +224,8 @@ const person = {
       if (document.documentElement.classList.contains('intro-on')) {
         document.addEventListener('intro:done', startReveal, { once: true });
       } else {
-        startReveal();
+        const pageShown = (window as Window & { pageShown?: Promise<void> }).pageShown;
+        Promise.resolve(pageShown).then(startReveal);
       }
     </script>
   </body>
