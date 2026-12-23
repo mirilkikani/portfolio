@@ -55,7 +55,8 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 | Stack | built, waiting for OK |
 | About | built, waiting for OK. Quick answers are 2-column cards that still open on click |
 | Hiring | built, waiting for OK |
-| Contact, Datenschutz, 404 | not started |
+| Contact, Datenschutz | built, waiting for OK |
+| 404 | not started (no design; uses the shared styles) |
 | 6 case studies | not started |
 
 ## Open points (differences from the mockups, kept on purpose)
