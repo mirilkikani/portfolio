@@ -57,7 +57,7 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 | Hiring | built, waiting for OK |
 | Contact, Datenschutz | built, waiting for OK |
 | 404 | not started (no design; uses the shared styles) |
-| 6 case studies | not started |
+| 6 case studies | built (one shared template), waiting for OK |
 
 ## Open points (differences from the mockups, kept on purpose)
 - Header logo stays "Miril.Kikani" (text from `src/`), the mockup shows "MK".
