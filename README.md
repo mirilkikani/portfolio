@@ -11,7 +11,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 | Page | What it shows |
 |---|---|
-| Home | Intro (one dot draws a rising line graph, then the dots fill the chart), headline, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), my six-step method as a hexagon, top tools, project groups, live data from Conflict News Radar |
+| Home | Intro (three colours shrink into the three cards, which split, merge and settle), headline, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), my six-step method as a hexagon, top tools, project groups, live data from Conflict News Radar |
 | Work | 6 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
 | Case studies | Question, data, pipeline, step by step, trade-offs, results, what went wrong, what I learned |
 | Stack | Every tool, counted from the projects, with the projects that use it |
@@ -28,7 +28,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 - **Two themes, one orange accent:** warm charcoal (dark) and warm paper (light). The first visit follows the system setting; the ☀/☾ button switches and remembers the choice. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast in both themes.
 - **IBM Plex Sans**, self-hosted (no Google Fonts).
-- **Animations** (about 4 s intro, scroll reveal, count-up numbers, a page wipe like a bar filling) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. When the chart does not fit on the screen (phones, small laptops), the intro dots land in the word "decision" instead and the bars fill when you scroll to them.
+- **Animations** (about 3.4 s intro, scroll reveal, count-up numbers, a page wipe like a bar filling) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. The chart bars fill when they come into view. On phones the intro cards play in the middle of the screen and then move down to their place.
 - **Privacy:** no cookies, no tracking across sites. Visitor counts use cookieless Vercel Web Analytics; details on the [Datenschutz page](https://www.mirilkikani.com/datenschutz). No phone number or address on the site.
 
 ## What went wrong

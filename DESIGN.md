@@ -35,7 +35,8 @@ Cards radius 14 px, buttons radius 8 px, round 44 px theme toggle. Section label
 ## Home (done, waiting for Miril's OK)
 1. Header: logo, mono uppercase nav (active = orange text + 2 px line), round theme toggle, "Search Ctrl K".
 2. Hero: copy left (7/12), 3D card stack right (5/12). White = Stack, orange = Work, black = Hiring. CSS 3D, light tilt toward the pointer (mouse only), still on touch and reduced motion.
-3. Chart: "Online Retail II, cleaned in SQL" as label | bar | number rows. The intro (black screen, one dot draws the line, dots fly into the bars) and the falling dots are unchanged.
+3. Chart: "Online Retail II, cleaned in SQL" as label | bar | number rows. The bars fill when the chart comes into view; the falling dots are unchanged.
+   Intro (23.12.2026, replaces the line graph): black, orange and white fill the screen and shrink into the three cards; the cards split, merge and settle. Cards are blank while they move, names fade in at the end. About 3.4 s; click, key or wheel skips it.
 4. How I work: six cards; the active step (orange outline) moves on every few seconds, pauses on hover or focus. (The hexagon of the old design is gone.)
 5. Selected work: six dark cards with the number in orange; screenshot fades in behind the text on hover; light tilt.
 6. Tools I use most: boxes with "n of 6" and a thin bar that grows on scroll.

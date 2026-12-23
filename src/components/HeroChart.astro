@@ -1,9 +1,9 @@
 ---
 // Home hero. Concept "Count every step": the hero IS the cleaning run of the Online Retail
-// case study. On every visit Home opens on a black screen: one dot draws a rising line graph,
-// leaving dots behind it; the black fades, and the dots fly into the
-// real bars while the kept count ticks down (about 3.9 s, a click or key skips it).
-// After that the dots keep falling through the rules, slowly; they freeze when you scroll.
+// case study. On every visit Home opens with the three cards: black, orange and white fill the
+// screen, shrink into the cards, and the cards split, merge and settle (about 3.4 s, a click,
+// key or scroll skips it). The bars fill when the chart comes into view, then dots keep
+// falling through the rules, slowly; they freeze when you scroll.
 // Reduced motion and no-JS: the same chart, static and complete.
 import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
 import CardStack from './CardStack.astro';
@@ -133,9 +133,6 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   }
 
   // ---------- one draw loop on GSAP's ticker ----------
-  type Dot = { x: number; y: number; a: number; c: string; s: number };
-  let introDots: Dot[] = [];
-
   type Faller = { x0: number; y0: number; x1: number; y1: number; t: number; d: number; kept: boolean };
   let fallers: Faller[] = [];
   let looping = false;
@@ -183,13 +180,6 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     const dt = Math.min(deltaTime, 50) / 1000;
     ctx.clearRect(0, 0, W, H);
 
-    for (const d of introDots) {
-      if (d.a <= 0.01) continue;
-      ctx.globalAlpha = d.a;
-      ctx.fillStyle = d.c;
-      ctx.fillRect(d.x - d.s / 2, d.y - d.s / 2, d.s, d.s);
-    }
-
     if (looping) {
       spawnAcc += dt;
       while (spawnAcc > 0.09) {
@@ -224,185 +214,150 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   }
 
   // ---------- the intro ----------
-  // On every visit Home opens on a plain black screen. One bright dot draws a rising line graph
-  // (only the line, no axes; a shape, no numbers) and leaves a trail of dots behind it (Miril,
-  // 2026-12-18: "a proper line graph, like it goes up"). Then the black fades away, the page is
-  // underneath, and every dot flies to
-  // its place in the real bars while the kept count ticks down. About 3.9 s; a click or any
-  // key skips it (Miril, 2026-12-18). The page is rendered under the black from the first
-  // frame, so the headline paints at once.
+  // Built from the three Home cards (Miril, 2026-12-23; it replaced the line graph intro).
+  // 1. Black, orange and white fill the screen, and each one shrinks into its card.
+  // 2. The real cards split apart, 3. merge into one, 4. settle back into the stack.
+  // The cards are blank while they move; the names fade in at the end. About 3.4 s; a click,
+  // a key or the mouse wheel skips it. The page is rendered underneath from the first frame.
   const screen = document.querySelector<HTMLElement>('.intro-screen')!;
   const sc = screen.querySelector('canvas')!;
   const sctx = sc.getContext('2d')!;
-  type IDot = { x: number; y: number; f: number; a: number; c: string; s: number };
-  let iDots: IDot[] = [];
-  const pen = { p: 0, x: 0, y: 0, a: 0 };
-  let vertices: { x: number; y: number; f: number }[] = [];
-  let SW = 0;
-  let SH = 0;
+  type Pt = { x: number; y: number };
+  type Layer = { p: number; from: Pt[]; to: Pt[]; fill: string; line: string };
 
-  function drawIntro() {
-    sctx.clearRect(0, 0, SW, SH);
-    for (const d of iDots) {
-      // while the line is drawn, a dot shows once the pen has passed it
-      const a = pen.p < 1 && d.f > pen.p ? 0 : d.a;
-      if (a <= 0.01) continue;
-      sctx.globalAlpha = a;
-      sctx.fillStyle = d.c;
-      sctx.fillRect(d.x - d.s / 2, d.y - d.s / 2, d.s, d.s);
-    }
-    sctx.fillStyle = ACCENT;
-    for (const v of vertices) {
-      if (v.f > pen.p) continue;
-      sctx.globalAlpha = pen.a;
-      sctx.fillRect(v.x - 3, v.y - 3, 6, 6);
-    }
-    if (pen.a > 0.01) {
-      sctx.globalAlpha = pen.a;
-      sctx.fillStyle = INK;
-      sctx.fillRect(pen.x - 3.5, pen.y - 3.5, 7, 7);
-    }
-    sctx.globalAlpha = 1;
+  // The four corners of a card as they appear on screen, after the 3D tilt.
+  function corners(card: HTMLElement): Pt[] {
+    return ['left:-2px;top:-2px', 'right:-2px;top:-2px', 'right:-2px;bottom:-2px', 'left:-2px;bottom:-2px'].map((pos) => {
+      const probe = document.createElement('i');
+      probe.style.cssText = `position:absolute;width:0;height:0;${pos}`;
+      card.append(probe);
+      const r = probe.getBoundingClientRect();
+      probe.remove();
+      return { x: r.left, y: r.top };
+    });
   }
 
   function runIntro() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    SW = innerWidth;
-    SH = innerHeight;
+    const SW = innerWidth;
+    const SH = innerHeight;
     sc.width = Math.round(SW * dpr);
     sc.height = Math.round(SH * dpr);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // the line graph: a rising line with small dips, bottom left to top right (shape only)
-    const vals = [0.06, 0.24, 0.17, 0.41, 0.34, 0.6, 0.52, 0.78, 0.96];
-    const gw = Math.min(SW * 0.72, 980);
-    const gh = Math.min(SH * 0.4, 320, gw * 0.8); // not too steep on a narrow phone
-    const gx = (SW - gw) / 2;
-    const gy = SH * 0.46 - gh / 2;
-    const pts = vals.map((v, i) => ({ x: gx + (gw * i) / (vals.length - 1), y: gy + gh * (1 - v) }));
-    const seg: number[] = [];
-    let len = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-      seg.push(d);
-      len += d;
-    }
-    const at = (f: number) => {
-      let s = f * len;
-      for (let i = 0; i < seg.length; i++) {
-        if (s <= seg[i]) {
-          const k = seg[i] ? s / seg[i] : 0;
-          return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k };
-        }
-        s -= seg[i];
+    const stage = hero.querySelector<HTMLElement>('.stage')!;
+    const cards = [...stage.querySelectorAll<HTMLElement>('.card')]; // white, orange, black
+    const w = cards[0].offsetWidth;
+    const h = cards[0].offsetHeight;
+
+    // On phones the cards sit below the fold. Then they play in the middle of the screen
+    // and move down to their place at the end.
+    const sr = stage.getBoundingClientRect();
+    const mid = sr.top + sr.height / 2;
+    const lift = { y: mid > SH * 0.75 ? SH * 0.5 - mid : 0 };
+    const placeStage = () => (stage.style.transform = lift.y ? `translateY(${lift.y}px)` : '');
+    placeStage();
+
+    const m = 60; // start a little larger than the screen, so no edge shows
+    const full: Pt[] = [
+      { x: -m, y: -m },
+      { x: SW + m, y: -m },
+      { x: SW + m, y: SH + m },
+      { x: -m, y: SH + m },
+    ];
+    const layers: Layer[] = cards.map((card) => {
+      const s = getComputedStyle(card);
+      return { p: 0, from: full, to: corners(card), fill: s.backgroundColor, line: s.borderTopColor };
+    });
+    const radius = parseFloat(getComputedStyle(cards[0]).borderTopLeftRadius) * 0.7;
+
+    function drawLayers() {
+      sctx.clearRect(0, 0, SW, SH);
+      for (const l of layers) {
+        const q = l.from.map((a, i) => ({ x: a.x + (l.to[i].x - a.x) * l.p, y: a.y + (l.to[i].y - a.y) * l.p }));
+        sctx.beginPath();
+        sctx.moveTo((q[3].x + q[0].x) / 2, (q[3].y + q[0].y) / 2);
+        for (let i = 0; i < 4; i++) sctx.arcTo(q[i].x, q[i].y, q[(i + 1) % 4].x, q[(i + 1) % 4].y, radius);
+        sctx.closePath();
+        sctx.fillStyle = l.fill;
+        sctx.fill();
+        sctx.lineWidth = 1.5;
+        sctx.strokeStyle = l.line;
+        sctx.stroke();
       }
-      return pts[pts.length - 1];
+    }
+    drawLayers();
+    stage.style.visibility = 'hidden'; // the real cards take over when the colours have landed
+    screen.style.background = 'none'; // the canvas covers the page now
+
+    // where each card goes: x and y along the card, z above the stack
+    const [white, orange, black] = cards.map((card) => ({ card, x: 0, y: 0, z: parseFloat(card.style.getPropertyValue('--z')) }));
+    const rest = [white.z, orange.z, black.z];
+    const placeCards = () => {
+      for (const c of [white, orange, black]) c.card.style.transform = `translate3d(${c.x}px, ${c.y}px, ${c.z}px)`;
     };
-    let acc = 0;
-    vertices = pts.map((p, i) => {
-      if (i > 0) acc += seg[i - 1];
-      return { ...p, f: acc / len };
-    });
 
-    // where each dot ends: a random spot inside its bar (viewport coordinates)
-    const small = innerWidth < 700;
-    const n = small ? 300 : 700;
-    const total = cleaning.reduce((s, r) => s + r.value, 0);
-    const targets: { x: number; y: number; c: string }[] = [];
-    // When the chart does not fit on screen (phones, and laptops like 1366x768 where the "Kept"
-    // row sits below the fold), the dots would fly off the bottom. Then they land in the word
-    // "decision" instead, and the bars fill once the chart is in view.
-    const barsBelow = hero.querySelector('.bar--kept')!.getBoundingClientRect().bottom > SH - 8;
-    if (barsBelow) {
-      const m = hero.querySelector('.mark')!.getBoundingClientRect();
-      for (let i = 0; i < n; i++) {
-        targets.push({ x: m.left + Math.random() * m.width, y: m.top + m.height * (0.2 + Math.random() * 0.7), c: ACCENT });
-      }
-    }
-    for (const r of barsBelow ? [] : cleaning) {
-      const el = hero.querySelector<HTMLElement>(`[data-bar="${r.id}"]`)!;
-      const b = el.parentElement!.getBoundingClientRect();
-      const w = Math.max(el.offsetWidth, 3);
-      const k = Math.max(6, Math.round((n * r.value) / total));
-      const c = r.kind === 'kept' ? ACCENT : r.kind === 'rule' ? GREY : INK;
-      for (let i = 0; i < k; i++) {
-        targets.push({ x: b.left + Math.random() * w, y: b.top + el.offsetTop + Math.random() * el.offsetHeight, c });
-      }
-    }
-    targets.sort(() => Math.random() - 0.5);
-    iDots = targets.map((_, i) => {
-      const f = (i + Math.random()) / targets.length;
-      const p = at(f);
-      return { x: p.x + (Math.random() - 0.5) * 5, y: p.y + (Math.random() - 0.5) * 5, f, a: 0.9, c: INK, s: 2.4 };
-    });
-    iDots.sort((a, b) => a.f - b.f);
-
-    const keptVal = hero.querySelector<HTMLElement>('.bar--kept .bar-val')!;
-    const counter = { v: RAW };
-    gsap.ticker.add(drawIntro);
-    const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
-
-    // 1. one dot draws the line graph on the black screen, leaving dots behind it
-    tl.set(pen, { ...at(0) }, 0);
-    tl.to(pen, { a: 1, duration: 0.25, ease: 'power2.out' }, 0.2);
-    tl.to(pen, {
-      p: 1,
-      duration: 1.5,
-      ease: 'power1.inOut',
-      onUpdate: () => Object.assign(pen, at(pen.p)),
-    }, 0.3);
-    // 2. the black fades away; the page is already underneath
-    tl.to(screen, { '--veil': 0, duration: 0.6, ease: 'power2.inOut' }, 2.05);
-    tl.to(pen, { a: 0, duration: 0.35 }, 2.15);
-    // 3. every dot flies to its place in the bars; the kept count ticks down
-    iDots.forEach((d, i) => {
-      const t = targets[i];
-      tl.to(d, { x: t.x, y: t.y, s: 2, duration: 0.95, delay: Math.random() * 0.35 }, 2.25);
-      tl.set(d, { c: t.c }, 2.7 + Math.random() * 0.4);
-    });
-    const tick = () => (keptVal.textContent = Math.round(counter.v).toLocaleString('en-US'));
-    if (!barsBelow) {
-      tl.to(counter, { v: KEPT, duration: 1.3, ease: 'power2.inOut', onUpdate: tick }, 2.3);
-      // 4. the bars become solid, the dots dissolve into them
-      tl.fromTo('.bar-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' }, 3.0);
-    }
-    tl.to(iDots, { a: 0, duration: 0.4, ease: 'power2.out' }, 3.4);
-    tl.call(finish, [], 3.9);
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    // 1. the colours shrink into the cards, black first
+    tl.to(layers[2], { p: 1, duration: 0.8 }, 0.15);
+    tl.to(layers[1], { p: 1, duration: 0.8 }, 0.45);
+    tl.to(layers[0], { p: 1, duration: 0.8, onComplete: drawLayers }, 0.75);
+    tl.to({}, { duration: 1.4, onUpdate: drawLayers }, 0.15);
+    tl.set(stage, { visibility: 'visible' }, 1.55);
+    tl.to(sc, { opacity: 0, duration: 0.12, ease: 'none' }, 1.56);
+    // 2. split
+    tl.to(white, { x: -0.3 * w, y: 0.44 * h, duration: 0.5 }, 1.66);
+    tl.to(orange, { z: rest[1] + 40, duration: 0.5 }, 1.66);
+    tl.to(black, { x: 0.3 * w, y: -0.44 * h, z: rest[2] + 60, duration: 0.5, onUpdate: placeCards }, 1.66);
+    // 3. merge
+    tl.to(white, { x: 0, y: 0, z: rest[1] - 2, duration: 0.45 }, 2.32);
+    tl.to(orange, { z: rest[1], duration: 0.45 }, 2.32);
+    tl.to(black, { x: 0, y: 0, z: rest[1] + 2, duration: 0.45, onUpdate: placeCards }, 2.32);
+    // 4. back to the stack
+    tl.to(lift, { y: 0, duration: 0.55, onUpdate: placeStage }, 2.85);
+    tl.to(white, { z: rest[0], duration: 0.55 }, 2.85);
+    tl.to(black, { z: rest[2], duration: 0.55, onUpdate: placeCards }, 2.85);
+    tl.call(finish, [], 3.42);
 
     function finish() {
-      gsap.ticker.remove(drawIntro);
-      iDots = [];
-      root.classList.remove('intro-on');
+      stage.style.transform = '';
+      stage.style.visibility = '';
+      for (const c of cards) c.style.transform = '';
+      root.classList.remove('intro-on'); // the names fade in (CardStack.astro)
       hero.classList.add('opened');
-      gsap.set('.bar-fill', { clearProps: 'all' });
-      keptVal.textContent = KEPT.toLocaleString('en-US');
-      if (barsBelow) {
-        // phones: fill the bars and tick the count down when the chart comes into view
-        gsap.set('.bar-fill', { scaleX: 0 });
-        counter.v = RAW;
-        tick();
-        ScrollTrigger.create({
-          trigger: hero.querySelector('.bars'),
-          start: 'top bottom-=48px',
-          once: true,
-          onEnter: () => {
-            gsap.to('.bar-fill', { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' });
-            gsap.to(counter, { v: KEPT, duration: 1.3, ease: 'power2.inOut', onUpdate: tick });
-          },
-        });
-      }
+      removeEventListener('pointerdown', skip);
+      removeEventListener('keydown', skip);
+      removeEventListener('wheel', skip);
+      fillBars();
       document.dispatchEvent(new Event('intro:done'));
       startLoop();
     }
 
-    // a click or any key skips the intro
-    const skip = () => {
+    // a click, any key or the wheel skips the intro
+    function skip() {
       if (tl.progress() < 1) tl.progress(1);
-      removeEventListener('pointerdown', skip);
-      removeEventListener('keydown', skip);
-    };
+    }
     addEventListener('pointerdown', skip);
     addEventListener('keydown', skip);
+    addEventListener('wheel', skip, { passive: true });
+  }
+
+  // Fill the bars and tick the kept count down once the chart is in view.
+  function fillBars() {
+    const keptVal = hero.querySelector<HTMLElement>('.bar--kept .bar-val')!;
+    const counter = { v: RAW };
+    const tick = () => (keptVal.textContent = Math.round(counter.v).toLocaleString('en-US'));
+    gsap.set('.bar-fill', { scaleX: 0 });
+    tick();
+    ScrollTrigger.create({
+      trigger: hero.querySelector('.bars'),
+      start: 'top bottom-=48px',
+      once: true,
+      onEnter: () => {
+        gsap.to('.bar-fill', { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' });
+        gsap.to(counter, { v: KEPT, duration: 1.3, ease: 'power2.inOut', onUpdate: tick });
+      },
+    });
   }
 
   if (calm) {
@@ -601,15 +556,13 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     white-space: nowrap;
   }
 
-  /* ---------- intro state: a black screen over the page, the bar fills wait for the dots ---------- */
+  /* ---------- intro state: a full screen of black, until the canvas takes over ---------- */
   .intro-screen {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 1000;
-    /* black in the dark theme, deep paper in the light one; --veil fades it out */
-    --veil: 1;
-    background: rgb(var(--intro-rgb) / var(--veil));
+    background: #161616; /* the black card */
     cursor: pointer;
   }
 
