@@ -30,7 +30,7 @@ Lines: ink at 32% (light) / 30% (dark). Text on orange is always #111. Tokens li
 - Inter 400/500: body text
 
 ## Shapes
-Cards radius 14 px, buttons radius 8 px, theme toggle is an icon without a ring (44 px click area). Section labels (h2 with class `eyebrow`): mono, uppercase, a rule above.
+Cards radius 14 px, buttons radius 8 px, theme toggle is an icon without a ring (44 px click area). Section titles (h2 with class `eyebrow` or `sec-title`): Playfair, 30 to 42 px, a rule above, a small orange mono number on inner pages (25.12.2026, before: mono 13 px). Small mono labels (p) stay only above a panel with its own headline. Focus ring on the orange panel: ink.
 
 ## Home (done, waiting for Miril's OK)
 1. Header: logo, mono uppercase nav (active = orange text + 2 px line), theme toggle, "Search Ctrl K".
