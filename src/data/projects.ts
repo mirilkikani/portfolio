@@ -58,13 +58,105 @@ export interface SegmentChart {
 }
 
 export const groups: { id: GroupId; title: string; text: string }[] = [
-  { id: "live", title: "Live AI apps", text: "Running apps you can try in your browser." },
+  { id: "live", title: "Live apps", text: "Running apps you can try in your browser." },
   { id: "analysis", title: "Data analysis", text: "SQL and Python analyses with every cleaning step counted." },
   { id: "dashboards", title: "Dashboards", text: "Power BI reports with KPIs and filters." },
   { id: "automation", title: "Automation", text: "Workflows that sort and log data on their own." },
 ];
 
 export const projects: Project[] = [
+  {
+    slug: "nrw-air-quality",
+    meter: { value: 39.1, max: 100, label: "39% less error than the simple baseline (NO2)" },
+    group: "live",
+    hook: "What will the air be like tomorrow in the Ruhr area?",
+    image: "/projects/nrw-air-quality.webp",
+    imageAlt: "NRW Air home page: NO2 forecast for Düsseldorf with a slider for the hour",
+    title: "NRW Air Quality Monitor",
+    type: "Data pipeline · forecasting",
+    summary:
+      "Downloads official air quality data and weather, tests it, and forecasts NO2 and PM10 for every hour of tomorrow at 8 stations in North Rhine-Westphalia.",
+    stats: [
+      { value: "39%", label: "less error than the simple baseline (NO2)" },
+      { value: "376,648", label: "hourly measurements since January 2024" },
+      { value: "8", label: "stations in 4 cities" },
+    ],
+    tools: [
+      "Python",
+      "SQL",
+      "dbt",
+      "DuckDB",
+      "pandas",
+      "scikit-learn",
+      "pytest",
+      "GitHub Actions",
+      "Next.js",
+    ],
+    github: "https://github.com/mirilkikani/nrw-air-quality",
+    demo: "https://nrw-air-quality.vercel.app",
+    featured: true,
+    caseStudy: {
+      question:
+        "Can a small model on official open data forecast tomorrow's air in the Ruhr area better than simply repeating an earlier day?",
+      data: [
+        "Hourly NO2 and PM10 from 8 stations in Dortmund, Essen, Köln and Düsseldorf (Umweltbundesamt, with data from the state networks): 376,648 measured values from 1 January 2024 to 12 December 2026.",
+        "Hourly weather for the same places from Open-Meteo (CC BY 4.0, free for non-commercial use).",
+        "Test period: every hour from 1 December 2025 to 12 December 2026 (62,355 NO2 and 62,297 PM10 hours). The model never saw it in training.",
+      ],
+      stages: [
+        { title: "Download", tool: "Umweltbundesamt + Open-Meteo", note: "finished months are kept, recent ones are loaded again" },
+        { title: "Store", tool: "DuckDB", note: "raw tables, nothing changed" },
+        { title: "Clean and test", tool: "dbt", note: "one row per station and hour, 11 data tests" },
+        { title: "Train", tool: "scikit-learn", note: "one gradient boosting model per pollutant" },
+        { title: "Check", tool: "Python", note: "stops the update if a day, station or value looks wrong" },
+        { title: "Publish", tool: "GitHub Actions + Next.js", note: "website in English and German" },
+      ],
+      decisions: [
+        {
+          title: "Only use values that are at least 48 hours old",
+          text: "Tomorrow is forecast today, so yesterday's value is not known yet for most of tomorrow's hours. A test fails if anything newer reaches the model.",
+          cost: "the average miss grew from 6.95 to 7.08 µg/m³ for NO2 and from 5.68 to 6.07 for PM10",
+        },
+        {
+          title: "Compare with a simple baseline",
+          text: "The baseline repeats the value from 2 days earlier. A model that cannot beat that is not worth running.",
+        },
+        {
+          title: "Publish fresh data to its own branch",
+          text: "The refresh job never writes to main. If a download or test fails, the site keeps its last good data.",
+          cost: "one more branch to understand",
+        },
+      ],
+      learned: [
+        "A good score can be a mistake: my first model was better only because it could see the future.",
+        "Check the data right before publishing, not only after downloading it.",
+        "An honest baseline makes the result easy to explain to anyone.",
+      ],
+      steps: [
+        "Download hourly air values and weather since January 2024.",
+        "Load the raw files into DuckDB.",
+        "Clean them with dbt: one row per station and hour, all times in UTC, 11 data tests.",
+        "Train one gradient boosting model per pollutant with past pollution (at least 48 hours old), weather, hour, weekday, month and station.",
+        "Forecast every hour of tomorrow for each station and compare past forecasts with the measurements.",
+        "Check the result and publish it to the website, where visitors can also try to beat the model.",
+      ],
+      results: [
+        { value: "7.08", label: "average miss in µg/m³ for NO2 (baseline 11.62)" },
+        { value: "39.1%", label: "better than the baseline for NO2" },
+        { value: "6.07", label: "average miss in µg/m³ for PM10 (baseline 8.65)" },
+        { value: "29.8%", label: "better than the baseline for PM10" },
+        { value: "11", label: "dbt data tests" },
+        { value: "31", label: "automated tests (pytest)" },
+      ],
+      limitations: [
+        "My first model used the value from 24 hours before, which is not known yet when tomorrow is forecast. I moved the limit to 48 hours and published the worse, true numbers.",
+        "The model misses sudden PM10 peaks: on 25 January 2026 the stations measured 50.7 on average and it forecast 20.4.",
+        "On 23 December 2026 the site still showed the forecast for 18 December, because every update was done by hand. That is why the refresh job exists.",
+        "The test uses archived weather forecasts, which are probably closer to reality than a forecast made the day before. Real life will be a bit worse.",
+        "Essen-Schuir does not measure PM10, so it has no PM10 forecast. Values for the current year are preliminary and can still change.",
+      ],
+    },
+  },
   {
     slug: "ask-the-rules",
     meter: { value: 64, max: 70, label: "64 of 70 questions: correct page in the top 5" },
