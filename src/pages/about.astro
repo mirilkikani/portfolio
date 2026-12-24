@@ -443,7 +443,7 @@ const faq = [
   .timeline {
     position: relative;
     list-style: none;
-    margin: -1.5rem 0 0;
+    margin: -0.75rem 0 0;
     padding: 0;
   }
 
@@ -631,14 +631,16 @@ const faq = [
 
   .meter div {
     height: 100%;
-    width: 0;
+    width: var(--w);
     background: var(--accent);
-    transition: width 1s var(--ease-out) 200ms;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1s var(--ease-out) 200ms;
   }
 
   .in .meter div,
   :global(html:not(.js)) .meter div {
-    width: var(--w);
+    transform: none;
   }
 
   /* quick answers: two columns of cards that open on click */
@@ -744,7 +746,7 @@ const faq = [
 
   @media (prefers-reduced-motion: reduce) {
     .meter div {
-      width: var(--w);
+      transform: none;
       transition: none;
     }
 
