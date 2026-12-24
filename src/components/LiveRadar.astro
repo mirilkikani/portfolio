@@ -1,6 +1,9 @@
 ---
 // "Conflict News Radar today": reads the radar's latest results from its public GitHub repo
 // when the site is built. Visitors' browsers never contact GitHub (privacy).
+// The radar's daily job starts a new build through a Vercel deploy hook (its daily_update.yml).
+// The card shows the last FULL day: the newest day is sometimes still incomplete, for example
+// 21 Dec 2026 went from 22 to 157 headlines one run later.
 const base = 'https://raw.githubusercontent.com/mirilkikani/conflict-news-radar/main/results/';
 
 type Country = { date: string; country: string; index: number; headlines: number; low: boolean };
@@ -24,7 +27,7 @@ try {
     fetch(base + 'daily_global_index.csv').then((r) => (r.ok ? r.text() : Promise.reject())),
   ]);
   const glob = rows(g);
-  const last = glob[glob.length - 1];
+  const last = glob[glob.length - 2] ?? glob[glob.length - 1]; // second newest = last full day
   latest = last.date;
   globalIndex = Number(last.global_index);
   globalHeadlines = Number(last.headlines);
@@ -54,10 +57,10 @@ const nice = latest
   <div class="r-card">
   <div class="r-left">
   <div class="r-head">
-    <h2>Conflict News Radar, latest day</h2>
+    <h2>Conflict News Radar, latest full day</h2>
     <p class="r-sub">
       {latest
-        ? `From my radar's daily pipeline. Latest data: ${nice}${globalHeadlines ? `, ${globalHeadlines} headlines` : ''}.`
+        ? `From my radar's daily pipeline. Data from ${nice}${globalHeadlines ? `, ${globalHeadlines} headlines` : ''}.`
         : 'The radar updates itself every morning with GitHub Actions.'}
     </p>
   </div>
