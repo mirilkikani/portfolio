@@ -28,7 +28,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 - **Two themes, one orange accent:** warm charcoal (dark) and warm paper (light). The first visit follows the system setting; the ☀/☾ button switches and remembers the choice. A brighter orange is used only for decoration and a darker one for small text, so all text reaches at least 4.5:1 contrast in both themes.
 - **IBM Plex Sans**, self-hosted (no Google Fonts).
-- **Animations** (about 4.3 s intro, scroll reveal, count-up numbers, a three-colour sweep between pages, project cards dealt in one by one, a path on About that draws itself, rising page titles) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. The chart bars fill when they come into view. On phones the cards sit beside the headline, so they show without scrolling.
+- **Animations** (about 2.9 s intro, scroll reveal, count-up numbers, a three-colour sweep between pages, project cards dealt in one by one, a path on About that draws itself, rising page titles) are skippable with a click or key and switched off for visitors who ask their system for reduced motion. The headline is on screen from the first frame. The chart bars fill when they come into view. On phones the cards sit beside the headline, so they show without scrolling.
 - **Privacy:** no cookies, no tracking across sites. Visitor counts use cookieless Vercel Web Analytics; details on the [Datenschutz page](https://www.mirilkikani.com/datenschutz). No phone number or address on the site.
 
 ## What went wrong
@@ -36,7 +36,8 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 - My first colour scheme (dark navy, then charcoal with bright teal) looked like a generic AI template. I moved to warm paper and ink.
 - A broken edit in the theme script stopped one build. Vercel kept the previous version online, so visitors never saw it; I now check the dev server for errors before every push.
 - An editor saved an old open copy of a file over a newer version. Lesson: close changed files without saving before pulling in new changes.
-- The live radar data stopped at 10 Dec 2026: the radar's daily job runs, but the news API returns no new data to GitHub's servers. The card always shows the date of its data.
+- The live radar data stood still for a few days in December 2026, because the news API returned no new data to GitHub's servers. The card always shows the date of its data.
+- The radar card showed the newest day, which was sometimes still incomplete: 21 December 2026 went from 22 to 157 headlines one run later. It now shows the last full day, and the radar's daily job starts a new build of this site.
 
 ## Project structure
 
