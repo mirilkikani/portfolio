@@ -140,6 +140,45 @@ const cards = [
     }
   }
 
+  /* Phones: the cards sit beside the end of the headline (Miril, 2026-12-23). They share a
+     grid row with the intro text, which leaves room for them (HeroChart.astro). */
+  @media (max-width: 700px) {
+    .stage {
+      --s: 0.6;
+      grid-area: 3 / 1;
+      align-self: start;
+      justify-self: end;
+      width: 172px;
+      height: 148px;
+      margin-top: -62px;
+      padding-top: 46px;
+    }
+
+    .stack {
+      flex: none;
+      transform: scale3d(var(--s), var(--s), var(--s)) rotateX(calc(58deg + var(--tx))) rotateZ(calc(-32deg + var(--tz)));
+    }
+
+    .card {
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (max-width: 379px) {
+    .stage {
+      --s: 0.5;
+      width: 144px;
+    }
+  }
+
+  @media (max-width: 339px) {
+    .stage {
+      --s: 0.42;
+      width: 120px;
+      margin-top: -50px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .stack,
     .card {
