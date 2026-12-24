@@ -12,7 +12,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 | Page | What it shows |
 |---|---|
 | Home | Intro (three colours shrink into the three cards, which split, merge and settle), headline, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), my six-step method as a hexagon, top tools, project groups, live data from Conflict News Radar |
-| Work | 6 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
+| Work | 7 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
 | Case studies | Question, data, pipeline, step by step, trade-offs, results, what went wrong, what I learned |
 | Stack | Every tool, counted from the projects, with the projects that use it |
 | About · Hiring · Contact | Path from Surat to Essen, how I work, quick answers, role and availability, CV download |
