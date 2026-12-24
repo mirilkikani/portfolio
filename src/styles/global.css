@@ -114,6 +114,12 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+/* on the orange panel an orange ring would be invisible */
+.closer a:focus-visible,
+.closer button:focus-visible {
+  outline-color: #161616;
+}
+
 h1,
 h2,
 h3 {
@@ -856,6 +862,29 @@ main:focus {
 .sec > .sec-title .n::after {
   content: '·';
   margin: 0 0.5rem;
+}
+
+/* Section titles (h2) are real headlines; the small mono label stays only where a panel
+   with its own headline follows (Hallmark audit, 2026-12-25). */
+h2.eyebrow,
+.sec > h2.sec-title {
+  margin-bottom: 1.25rem;
+  padding-top: 1.25rem;
+  font-family: var(--font-head);
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.sec > h2.sec-title .n {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: var(--accent-text);
+  vertical-align: 0.35em;
 }
 
 /* Look B orange closing panel */
