@@ -32,7 +32,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
   <div class="hero-top">
   <div class="hero-copy">
-    <p class="kicker" data-hero>Analytics, BI and LLM apps · M.Sc. at FOM Essen · open to Werkstudent roles</p>
+    <p class="kicker" data-hero>
+      <strong>Miril Kikani</strong> · Analytics, BI and LLM apps · M.Sc. at FOM Essen
+      <span class="facts"><span>Open to Werkstudent roles ·</span> <span>up to 20 h a week ·</span> <span>start now ·</span> <span>English C1 ·</span> <span>German A2</span></span>
+    </p>
     <h1 id="hero-title" data-hero>
       From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
     </h1>
@@ -424,6 +427,20 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     color: var(--accent-text);
   }
 
+  .kicker strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .facts {
+    display: block;
+    color: var(--text);
+  }
+
+  .facts span {
+    white-space: nowrap; /* a dot never starts a new line */
+  }
+
   h1 {
     margin: 0 0 1.5rem;
     font-size: clamp(2.5rem, 4.8vw, 4.25rem);
@@ -628,7 +645,8 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     }
 
     .hero {
-      padding-top: 1rem;
+      margin-top: -1.25rem; /* room for the facts line, buttons stay on the first screen */
+      padding-top: 0;
     }
 
     .bar {
