@@ -39,6 +39,8 @@ export interface Project {
   type: string;
   summary: string;
   stats: Stat[];
+  /** second, weaker number shown under the first stat on the Home card */
+  statNote?: string;
   tools: string[];
   github: string;
   demo?: string;
@@ -171,6 +173,7 @@ export const projects: Project[] = [
       { value: "24/26", label: "cross-language questions found (was 3/26)" },
       { value: "10/10", label: "unanswerable questions refused" },
     ],
+    statNote: "66 to 67% of answers fully correct (judged by an AI model)",
     tools: [
       "Python",
       "pdfplumber",
