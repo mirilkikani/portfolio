@@ -38,7 +38,7 @@ Cards radius 14 px, buttons radius 8 px, theme toggle is an icon without a ring 
 3. Chart: "Online Retail II, cleaned in SQL" as label | bar | number rows. The bars fill when the chart comes into view; the falling dots are unchanged.
    Intro (23.12.2026, replaces the line graph): black, orange and white fill the screen and shrink into the three cards; the cards split, merge and settle. Cards are blank while they move, names fade in at the end. About 2.9 s; click, key or wheel skips it.
 4. How I work: six cards; the active step (orange outline) moves on every few seconds, pauses on hover or focus. (The hexagon of the old design is gone.)
-5. Selected work: six dark cards with the number in orange; screenshot fades in behind the text on hover; light tilt.
+5. Selected work: dark cards with the number in orange. When one card would stand alone in the rows of three, the first project is a wide card with its screenshot (25.12.2026). Other cards: screenshot fades in behind the text on hover; light tilt.
 6. Tools I use most: boxes with "n of 6" and a thin bar that grows on scroll.
 7. Start here: four cards. Live data: card with the radar list. Status: orange panel.
 

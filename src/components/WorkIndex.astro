@@ -2,7 +2,11 @@
 // Selected work as dark cards (Look B). Hover (or focus): a light tilt toward the pointer and the
 // project screenshot fades in behind the text. On touch the cards work without any hover.
 import { projects } from '../data/projects';
-import { lightImages } from '../data/images';
+import { imageSize, lightImages } from '../data/images';
+
+// When one card would stand alone in the three columns, the first project becomes a wide card
+// with its screenshot, and the others fill even rows.
+const wide = projects.length % 3 === 1 && Boolean(projects[0].image);
 ---
 
 <section class="work" aria-labelledby="work-title">
@@ -12,8 +16,8 @@ import { lightImages } from '../data/images';
   </div>
 
   <ul class="rows" data-reveal>
-    {projects.map((p) => (
-      <li>
+    {projects.map((p, i) => (
+      <li class:list={{ wide: wide && i === 0 }}>
         <a class="row" href={`/work/${p.slug}`}>
           <span class="r-title">{p.title}</span>
           <span class="r-type">{p.type}</span>
@@ -22,7 +26,10 @@ import { lightImages } from '../data/images';
             <span>{p.stats[0].label}</span>
           </span>
           <span class="r-go arrow" aria-hidden="true">→</span>
-          {p.image && (
+          {p.image && wide && i === 0 && (
+            <img class="r-shot" src={p.image} alt={p.imageAlt} width={imageSize[p.image]?.[0]} height={imageSize[p.image]?.[1]} loading="lazy" decoding="async" />
+          )}
+          {p.image && !(wide && i === 0) && (
             <img class:list={['r-img', { 'r-img--light': lightImages.has(p.image) }]} src={p.image} alt="" width="320" height="200" loading="lazy" decoding="async" />
           )}
         </a>
@@ -173,6 +180,35 @@ import { lightImages } from '../data/images';
     }
   }
 
+  /* the wide first card: text on the left, the screenshot on the right */
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .wide .row {
+    min-height: 23rem;
+    padding: 2rem;
+    padding-right: calc(58% + 2rem);
+  }
+
+  .wide .r-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+  }
+
+  .wide .r-stat strong {
+    font-size: clamp(3rem, 6vw, 5rem);
+  }
+
+  .r-shot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 58%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
   .w-all {
     margin: 1.5rem 0 0;
   }
@@ -195,6 +231,21 @@ import { lightImages } from '../data/images';
 
     .row {
       min-height: 13rem;
+    }
+
+    /* phones: the screenshot on top, the text below */
+    .wide .row {
+      min-height: 0;
+      padding: 1.5rem;
+    }
+
+    .wide .r-shot {
+      position: static;
+      order: -1;
+      width: calc(100% + 3rem);
+      max-width: none;
+      height: auto;
+      margin: -1.5rem -1.5rem 1.5rem;
     }
   }
 
