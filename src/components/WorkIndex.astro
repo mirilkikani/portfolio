@@ -24,6 +24,7 @@ const wide = projects.length % 3 === 1 && Boolean(projects[0].image);
           <span class="r-stat">
             <strong>{p.stats[0].value}</strong>
             <span>{p.stats[0].label}</span>
+            {p.statNote && <span class="r-note">{p.statNote}</span>}
           </span>
           <span class="r-go arrow" aria-hidden="true">→</span>
           {p.image && wide && i === 0 && (
@@ -137,6 +138,10 @@ const wide = projects.length % 3 === 1 && Boolean(projects[0].image);
     font-size: clamp(2.2rem, 3.6vw, 3rem);
     line-height: 1.05;
     color: var(--accent);
+  }
+
+  .r-note {
+    margin-top: 0.35rem;
   }
 
   .r-go {
