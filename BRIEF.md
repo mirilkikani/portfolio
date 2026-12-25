@@ -42,5 +42,5 @@ Date: 2026-12-17 · Route: Award · Status: waiting for go
 Award: 3D/WebGL = no (2D) · Motion = bold intro, calm page · Concept = picked inside awwwards (3 concepts)
 
 ## Rules
-- Real numbers only. No phone or home address. Never mention the job search automation.
+- Real numbers only. No phone or home address.
 - Keep reduced-motion support, accessibility, current SEO/analytics.

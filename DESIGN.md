@@ -9,7 +9,7 @@ This file replaces the older "six" direction (the old DESIGN.md and BRIEF.md). B
   (HeroChart intro and dots, LiveRadar, SqlConsole, CommandMenu, theme toggle, view switch, analytics).
 - Laptop layout is designed at 1440 px. Tablet and phone are built responsive.
 - Real screenshots from `public/projects/` go where the design has empty picture boxes.
-- Never mention the daily job-search automation. No phone number or home address on the site.
+- No phone number or home address on the site.
 
 ## Themes (toggle in the header, first visit is light)
 | Token | Light | Dark |
