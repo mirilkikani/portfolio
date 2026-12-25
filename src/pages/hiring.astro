@@ -14,10 +14,10 @@ const practical = [
 ];
 
 const roles = [
-  { group: 'Data and analytics', items: ['Data Analyst', 'BI Analyst', 'Reporting Analyst', 'Business Analyst', 'Data Quality'] },
-  { group: 'AI and NLP', items: ['NLP / LLM projects', 'RAG and chatbots', 'AI evaluation', 'Text classification'] },
-  { group: 'Automation', items: ['Workflow automation (n8n)', 'Reporting automation'] },
-  { group: 'Entry routes', items: ['Working student', 'Internship'] },
+  { t: 'Data Analyst', href: '/work/online-retail-analysis', link: 'Online Retail analysis' },
+  { t: 'BI / Reporting Analyst', href: '/work/plant-co-power-bi', link: 'Plant Co. dashboard' },
+  { t: 'NLP / LLM projects', href: '/work/ask-the-rules', link: 'Ask the rules' },
+  { t: 'Workflow automation (n8n)', href: '/work/ai-email-triage', link: 'AI Email Triage' },
 ];
 
 const bring = [
@@ -85,10 +85,8 @@ const bring = [
       <div class="roles">
       {roles.map((r) => (
         <div class="role-group">
-          <h3>{r.group}</h3>
-          <ul class="chips">
-            {r.items.map((i) => <li>{i}</li>)}
-          </ul>
+          <h3>{r.t}</h3>
+          <a class="mono-link" href={r.href}>{r.link} <span class="arrow">→</span></a>
         </div>
       ))}
       </div>
@@ -218,6 +216,10 @@ const bring = [
   }
 
   .role-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
     padding: 1.5rem;
   }
 
@@ -225,23 +227,6 @@ const bring = [
     margin: 0 0 1rem;
     font-size: 1.4rem;
     line-height: 1.15;
-  }
-
-  .chips {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .chips li {
-    padding: 0.3rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: 99px;
-    font-family: var(--mono);
-    font-size: 0.78rem;
   }
 
   .note {
