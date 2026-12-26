@@ -153,6 +153,16 @@ const faq = [
 
   <section class="sec">
     <h2 class="sec-title" data-reveal><span class="n">01</span>From Surat to Essen</h2>
+    <div class="personal" data-reveal>
+      <p class="big">
+        My biggest project is not on this page. <span class="nb">It's me:</span> new country, new language,{' '}
+        <span class="km">6,500 km</span> from home.
+      </p>
+      <p>
+        I like starting with a question and finding the answer in the numbers. When I'm not working,
+        I learn new technology and try to get a little better every day.
+      </p>
+    </div>
     <div class="journey">
     <svg class="path" aria-hidden="true"></svg>
     <ol class="timeline">
@@ -338,6 +348,34 @@ const faq = [
 </script>
 
 <style>
+  .personal {
+    max-width: 46rem;
+    margin: 1.5rem 0 3rem;
+  }
+
+  .personal p {
+    margin: 0;
+  }
+
+  .personal .big {
+    margin-bottom: 1rem;
+    font-family: var(--font-head);
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .nb,
+  .km {
+    white-space: nowrap;
+  }
+
+  .km {
+    font-family: var(--num);
+    font-size: 0.94em;
+    color: var(--accent-text);
+  }
+
   .head {
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
