@@ -24,3 +24,6 @@ pnpm-debug.log*
 .idea/
 .shots/
 .jury/
+
+# working tickets
+.scratch/
