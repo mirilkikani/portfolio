@@ -649,6 +649,7 @@ main:focus {
    instead of rounded card boxes. Hovers move something (a line wipes in,
    the arrow nudges), never colour alone. */
 .page-kicker {
+  text-wrap: balance; /* no single word on the second line */
   margin: 0 0 0.9rem;
   font-family: var(--mono);
   font-size: 0.82rem;
@@ -809,6 +810,19 @@ main:focus {
 }
 
 
+/* phones: button groups fill the row, so their edges line up */
+@media (max-width: 700px) {
+  .buttons > .btn {
+    flex: 1 1 10rem;
+    justify-content: center;
+  }
+
+  .buttons > .btn:first-child:nth-last-child(3),
+  .buttons > .copied {
+    flex-basis: 100%;
+  }
+}
+
 /* ---------- Look B shared pieces ---------- */
 /* Section label: mono, small caps, a rule above. Used on the h2 of Home sections. */
 .eyebrow {
@@ -925,4 +939,17 @@ h2.eyebrow,
 
 .sec > .closer {
   margin-top: 0;
+}
+
+/* narrow phones: the whole menu fits, no word is cut */
+@media (max-width: 385px) {
+  .site-header .nav ul {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .site-header .nav ul a {
+    font-size: 0.72rem;
+    letter-spacing: 0;
+  }
 }
