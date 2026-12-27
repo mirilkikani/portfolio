@@ -265,7 +265,7 @@ export const projects: Project[] = [
       limitations: [
         "One question (ai16) was answered wrongly in every run: the model mixed up Article 100 and Article 99. Article-aware chunking could fix this.",
         "In the red team test, a false fact planted in a document was repeated in 1 of 2 runs.",
-        "An LLM judge rated 66 to 67% of the 70 answers fully correct. The judge itself has not been checked by a human yet.",
+        "An LLM judge rated 66 to 67% of the 70 answers fully correct. A second AI model then marked a sample of 20 answers and agreed with the judge on 16. No human has checked the judge yet.",
         "The free Streamlit app sleeps after about 12 hours without visits, so a GitHub Actions job opens it every 6 hours.",
         "The DSK papers are downloaded live. If their links change, the app loses those two documents.",
       ],
@@ -526,7 +526,7 @@ export const projects: Project[] = [
         "How is Plant Co. doing this year compared with last year, and which countries, product types and accounts drive sales and profit?",
       data: [
         "Plant_DTS.xls: a sales table with 2,440 transactions (sales, quantity, price, cost of goods, date, product, account) and lookup tables for accounts, countries and products.",
-        "January 2022 to April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
+        "1 January 2022 to 14 April 2024. Products are grouped by family, size and type (indoor, outdoor, landscape).",
         "The dataset is for academic, non-commercial use.",
       ],
       stages: [
@@ -570,9 +570,14 @@ export const projects: Project[] = [
         { value: "948", label: "accounts with sales" },
         { value: "915", label: "products sold" },
         { value: "50", label: "countries with sales" },
+        { value: "$13.51M to $13.00M", label: "sales from 2022 to 2023, 3.8% lower" },
+        { value: "40.1% to 39.6%", label: "gross profit margin from 2022 to 2023" },
+        { value: "3.7% lower", label: "sales from 1 January to 14 April 2024 than on the same days of 2023" },
+        { value: "33%", label: "of all sales from China, the largest market" },
+        { value: "36%", label: "of all sales from outdoor plants, the largest product type" },
       ],
       limitations: [
-        "2024 has only January to April, so it cannot be compared directly with full years.",
+        "2024 has only January to 14 April, so it cannot be compared directly with full years.",
         "It is a teaching dataset for academic use, not real company data.",
         "The dashboard is descriptive: it shows what happened, not why.",
       ],
@@ -591,7 +596,7 @@ export const projects: Project[] = [
     stats: [
       { value: "€1.20M", label: "total sales analysed" },
       { value: "8,523", label: "sales records (12 columns)" },
-      { value: "3.9", label: "average rating" },
+      { value: "3.97", label: "average rating" },
     ],
     tools: ["Power BI Desktop", "Power Query", "Excel"],
     github: "https://github.com/mirilkikani/Flink-Grocery-PowerBI-Dashboard",
@@ -642,6 +647,7 @@ export const projects: Project[] = [
       limitations: [
         "The trend chart uses the year an outlet opened, not a sales date, so it shows sales by outlet age, not sales over time.",
         "Some figures in the dashboard are rounded (for example ~€0.18M).",
+        "The dashboard card shows a rating of 3.9. The average of the 8,523 ratings in the Excel file is 3.97.",
         "It is a practice dataset for academic use, not real company data.",
         "The dashboard is descriptive: it shows where sales come from, not why.",
       ],
