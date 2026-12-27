@@ -116,7 +116,7 @@ const person = {
       // Last safety net: if the page script did not start at all, show everything without animation.
       setTimeout(function () {
         var root = document.documentElement;
-        if (!root.dataset.ready) root.classList.remove('js', 'intro-on');
+        if (!root.dataset.ready) root.classList.remove('js', 'intro-on', 'burning');
       }, 8000);
     </script>
   </head>
@@ -150,9 +150,17 @@ const person = {
       </nav>
     </header>
 
-    <main id="main" class="container" tabindex="-1">
-      <slot />
-    </main>
+    {/* Home has a hero as wide as the screen, above the normal column */}
+    {Astro.slots.has('hero') ? (
+      <main id="main" class="with-hero" tabindex="-1">
+        <slot name="hero" />
+        <div class="container"><slot /></div>
+      </main>
+    ) : (
+      <main id="main" class="container" tabindex="-1">
+        <slot />
+      </main>
+    )}
 
     <footer class="site-footer">
       <div class="container footer-row">

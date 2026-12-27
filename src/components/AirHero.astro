@@ -1,0 +1,794 @@
+---
+// Home hero: my NO2 forecast for four cities, as the sky it describes. The visitor drags the sun
+// through the day; the daylight follows the hour and the haze follows the forecast. The number is
+// solid type that gives off more smoke in dirtier hours (Miril's pick, 2026-12-27).
+// On every visit the page opens as a dark night sky, then the sun burns through it (about
+// 3 s; a click, key or scroll skips it). Cream paper with black smoke looked wrong
+// (Miril, 2026-12-27). Reduced motion: no opening, everything stands still.
+// Without WebGL the same number and a plain sky are shown. Without JavaScript: Essen around sunset.
+import { air } from '../data/airForecast';
+import { projects } from '../data/projects';
+
+const start = Math.min(23, Math.max(0, Math.round(air.set))); // around sunset, the best light
+const top = Math.max(...air.cities.flatMap((c) => c.no2));
+const first = air.cities[0];
+const better = projects.find((p) => p.slug === 'nrw-air-quality')!.stats[0].value;
+const at = (h: number) => `${String(h).padStart(2, '0')}:00`;
+// The curve in a 23 by 100 box that stretches to the width of the page.
+const y = (v: number) => 90 - (76 * v) / top;
+const line = (no2: number[]) => 'M' + no2.map((v, h) => `${h} ${y(v).toFixed(2)}`).join('L');
+---
+
+<script is:inline>
+  // Before the first paint: the header lies on the sky, and the page starts as night.
+  // No opening for reduced motion, or when the page opens further down (back button, reload).
+  (function () {
+    var c = document.documentElement.classList;
+    c.add('over-sky');
+    try {
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!calm && scrollY < 40 && !location.hash) c.add('intro-on');
+    } catch (e) {}
+  })();
+</script>
+
+<section
+  class="air"
+  aria-labelledby="hero-title"
+  data-air={JSON.stringify({ cities: air.cities, rise: air.rise, set: air.set, start, top })}
+>
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <div class="night" aria-hidden="true"></div>
+  <canvas class="smoke" aria-hidden="true"></canvas>
+
+  <div class="in container">
+    <div class="top">
+      <div class="copy">
+        <h1 id="hero-title" data-hero>I forecast the air over <span class="town">{first.name}</span>.</h1>
+        <p class="lede">I'm Miril Kikani, data analyst and M.Sc. student, ready for a Werkstudent role now.</p>
+        <div class="buttons">
+          <a class="btn primary" href="/work"><span>See my work</span></a>
+          <a class="btn" href="/cv/Miril_Kikani_CV.pdf" download><span>Download CV</span></a>
+        </div>
+        <p class="facts">Up to 20 h a week, English C1, German A2</p>
+      </div>
+      <div class="stage">
+        <p class="big" aria-hidden="true">{first.no2[start].toFixed(1)}</p>
+        <p class="say">{first.no2[start].toFixed(1)} µg/m³ of NO₂ at {at(start)}, {first.station}.</p>
+      </div>
+    </div>
+
+    <div class="ctl">
+      <div class="row">
+        <div class="cities" role="group" aria-label="City">
+          {air.cities.map((c, i) => <button type="button" data-city={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+        </div>
+        <button type="button" class="play">Play the day</button>
+        <button type="button" class="pause">Pause motion</button>
+      </div>
+      <div class="path">
+        <svg viewBox="0 0 23 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(first.no2)} /></svg>
+        <i class="sun" style={`left:${(start / 23) * 100}%;top:${y(first.no2[start])}%`}></i>
+        <input class="hour" type="range" min="0" max="23" step="1" value={start} aria-label="Hour of the forecast" />
+      </div>
+      <div class="hrs" aria-hidden="true">
+        {[0, 6, 12, 18, 23].map((h) => <span style={`left:${(h / 23) * 100}%`}>{at(h)}</span>)}
+      </div>
+      <p class="proof">
+        My model's NO₂ forecast for {air.niceDay}. Its error is {better} lower than a simple baseline.{' '}
+        <a href="/work/nrw-air-quality">How it works</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { program, SKY, SMOKE } from '../lib/airShaders';
+
+  type City = { name: string; station: string; no2: number[] };
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('.air')!;
+  const get = <T extends Element = HTMLElement>(s: string) => hero.querySelector<T>(s)!;
+  const data = JSON.parse(hero.dataset.air!) as { cities: City[]; rise: number; set: number; start: number; top: number };
+  const stage = get('.stage');
+  const say = get('.say');
+  const big = get('.big');
+  const path = get('.path');
+  const sun = get('.sun');
+  const slider = get<HTMLInputElement>('.hour');
+  const playBtn = get<HTMLButtonElement>('.play');
+  const pauseBtn = get<HTMLButtonElement>('.pause');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let city = data.cities[0];
+  let hour = data.start;
+  let paused = calm.matches;
+  let timer = 0;
+  const value = () => city.no2[hour];
+  // Same scale every day, so a clean day also looks clean. 40 µg/m³ is a full haze.
+  const haze = () => Math.min(1, value() / 40);
+
+  // ---------- controls ----------
+  const label = () => (pauseBtn.textContent = paused ? 'Resume motion' : 'Pause motion');
+  function stop() {
+    clearInterval(timer);
+    timer = 0;
+    playBtn.textContent = 'Play the day';
+    say.setAttribute('aria-live', 'polite');
+  }
+  function play() {
+    playBtn.textContent = 'Stop';
+    say.setAttribute('aria-live', 'off'); // a screen reader must not read 24 hours aloud
+    timer = window.setInterval(() => {
+      hour = (hour + 1) % 24;
+      update();
+    }, 900);
+  }
+  playBtn.addEventListener('click', () => (timer ? stop() : play()));
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) stop();
+    label();
+    wake();
+  });
+  slider.addEventListener('input', () => {
+    stop();
+    hour = Number(slider.value);
+    update();
+  });
+  const cityBtns = [...hero.querySelectorAll<HTMLButtonElement>('[data-city]')];
+  cityBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      city = data.cities[Number(btn.dataset.city)];
+      cityBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      get('.town').textContent = city.name;
+      update();
+    }),
+  );
+
+  // ---------- the state on the page ----------
+  const y = (v: number) => 90 - (76 * v) / data.top; // the same curve as in the markup
+  let sunGoal = [0.7, 0.2];
+  function placeSun() {
+    sun.style.left = `${(hour / 23) * 100}%`;
+    sun.style.top = `${y(value())}%`;
+    const p = path.getBoundingClientRect();
+    const h = hero.getBoundingClientRect();
+    const sx = p.left - h.left + (hour / 23) * p.width;
+    const sy = p.top - h.top + (y(value()) / 100) * p.height;
+    hero.style.setProperty('--sx', `${sx}px`);
+    hero.style.setProperty('--sy', `${sy}px`);
+    sunGoal = [sx / h.width, 1 - sy / h.height];
+  }
+  function update() {
+    const time = `${String(hour).padStart(2, '0')}:00`;
+    const v = value().toFixed(1);
+    slider.value = String(hour);
+    slider.setAttribute('aria-valuetext', `${time}, ${v} micrograms of NO2 in ${city.name}`);
+    big.textContent = v;
+    say.textContent = `${v} µg/m³ of NO₂ at ${time}, ${city.station}.`;
+    get('path').setAttribute('d', 'M' + city.no2.map((n, h) => `${h} ${y(n).toFixed(2)}`).join('L'));
+    placeSun();
+    setNumber();
+    wake();
+  }
+
+  // ---------- drawing ----------
+  const skyCanvas = get<HTMLCanvasElement>('.sky');
+  const smokeCanvas = get<HTMLCanvasElement>('.smoke');
+  let sky = program(skyCanvas, SKY, ['r', 's', 't', 'day', 'dusk', 'haze']);
+  let smoke = program(smokeCanvas, SMOKE, ['A', 'B', 'r', 'm', 'box', 't', 'k', 'haze', 'px', 'push']);
+  const mouse = { x: -9e3, y: -9e3, on: 0 };
+  const now = { day: 0.3, dusk: 1, haze: 0.5 };
+  const sunNow = [0.7, 0.2];
+  let W = 0;
+  let H = 0;
+  let box = [0, 0, 1, 1]; // the picture of the number, in page pixels
+  let fade = 1;
+  let shown = '';
+  let sharp = Math.min(devicePixelRatio || 1, 2); // goes down on slow devices
+  const TW = 2048;
+  const TH = 1024;
+
+  // Picture of the number for the shader. It has room around it, so the smoke is not cut off.
+  function picture(text: string) {
+    const c = document.createElement('canvas');
+    c.width = TW;
+    c.height = TH;
+    if (!text) return c;
+    const g = c.getContext('2d')!;
+    const w = box[2] / 1.2;
+    const h = box[3] / 1.4;
+    g.scale(TW / box[2], TH / box[3]);
+    const font = (px: number) => (g.font = `700 ${px}px Archivo, Inter, sans-serif`);
+    font(100);
+    // one size for the whole day, so the number does not jump
+    const widest = Math.max(...data.cities.flatMap((c) => c.no2).map((v) => g.measureText(v.toFixed(1)).width));
+    font(Math.min(h * 1.12, ((w * 0.98) / widest) * 100));
+    const m = g.measureText(text);
+    g.fillText(
+      text,
+      w * 0.1 + (w * 0.98 - m.width) * (W < 900 ? 0.5 : 0.6),
+      h * 0.7 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    );
+    return c;
+  }
+  function loadPicture(unit: number, text: string) {
+    const { gl } = smoke!;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture(text));
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  function setNumber() {
+    if (!smoke || !W) return;
+    const key = `${value().toFixed(1)} ${W} ${H}`;
+    if (key === shown) return;
+    loadPicture(0, shown.split(' ')[0]);
+    loadPicture(1, value().toFixed(1));
+    shown = key;
+    fade = paused ? 1 : 0;
+  }
+  if (smoke) {
+    const { gl, u } = smoke;
+    for (const unit of [0, 1]) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    gl.uniform1i(u.A, 0);
+    gl.uniform1i(u.B, 1);
+    gl.enable(gl.SCISSOR_TEST);
+    hero.classList.add('smoking'); // hides the plain number
+  }
+  // If the browser drops the graphics, the plain number and the plain sky come back.
+  smokeCanvas.addEventListener('webglcontextlost', () => {
+    smoke = null;
+    hero.classList.remove('smoking');
+  });
+  skyCanvas.addEventListener('webglcontextlost', () => {
+    sky = null;
+    skyCanvas.hidden = true;
+  });
+  if (!sky) skyCanvas.hidden = true;
+
+  hero.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = hero.getBoundingClientRect();
+    mouse.x = e.clientX - b.left;
+    mouse.y = e.clientY - b.top;
+    mouse.on = 1;
+  });
+  hero.addEventListener('pointerleave', () => (mouse.on = 0));
+
+  const smooth = (a: number, b: number, x: number) => {
+    const p = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return p * p * (3 - 2 * p);
+  };
+  const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
+
+
+  function draw(t: number, dt: number) {
+    const { rise, set } = data;
+    const goal = {
+      day: smooth(rise - 1.2, rise + 1.4, hour) * (1 - smooth(set - 2, set + 1.1, hour)),
+      dusk: Math.max(bump(hour, rise - 0.2, 1.1), bump(hour, set - 0.2, 1.2)),
+      haze: haze(),
+    };
+    const ease = (perSecond: number) => (paused ? 1 : 1 - Math.exp(-perSecond * dt));
+    for (const k of ['day', 'dusk', 'haze'] as const) now[k] += (goal[k] - now[k]) * ease(3);
+    for (const i of [0, 1]) sunNow[i] += (sunGoal[i] - sunNow[i]) * ease(9);
+
+    if (sky) {
+      const { gl, u } = sky;
+      gl.uniform2f(u.r, skyCanvas.width, skyCanvas.height);
+      gl.uniform2f(u.s, sunNow[0], sunNow[1]);
+      gl.uniform1f(u.t, t);
+      for (const k of ['day', 'dusk', 'haze'] as const) gl.uniform1f(u[k], now[k]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    if (smoke) {
+      fade = paused ? 1 : Math.min(1, fade + dt / 0.45);
+      const { gl, u } = smoke;
+      gl.uniform2f(u.r, smokeCanvas.width, smokeCanvas.height);
+      gl.uniform1f(u.px, sharp);
+      gl.uniform4f(u.box, box[0], box[1], box[2], box[3]);
+      gl.uniform2f(u.m, mouse.x, mouse.y);
+      gl.uniform1f(u.push, paused ? 0 : mouse.on);
+      gl.uniform1f(u.t, t + 20);
+      gl.uniform1f(u.k, fade * fade * (3 - 2 * fade));
+      gl.uniform1f(u.haze, now.haze);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+  }
+
+  let raf = 0;
+  let seen = true;
+  let clock = 0;
+  let last = 0;
+  let slow = 0;
+  function frame(ms: number) {
+    raf = 0;
+    const gap = last ? (ms - last) / 1000 : 0;
+    last = ms;
+    const dt = Math.min(gap, 0.1);
+    if (!paused) clock += dt;
+    // Slow device: draw the smoke with fewer pixels, step by step.
+    slow = gap > 0.03 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 15 && sharp > 0.6) {
+      slow = 0;
+      sharp *= 0.75;
+      sizeSmoke();
+    }
+    // Still under 10 pictures a second (no graphics chip): stand still, the button starts it again.
+    if (slow > 15 && gap > 0.1 && !paused && isOpen) {
+      slow = 0;
+      paused = true;
+      stop();
+      label();
+    }
+    draw(clock, dt);
+    if (!paused && seen) wake();
+    else last = 0;
+  }
+  function wake() {
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen) wake();
+  }).observe(hero);
+
+  function sizeSmoke() {
+    smokeCanvas.width = Math.round(W * sharp);
+    smokeCanvas.height = Math.round(H * sharp);
+    if (!smoke) return;
+    smoke.gl.viewport(0, 0, smokeCanvas.width, smokeCanvas.height);
+    // only the part around the number is ever drawn
+    const x = box[0] - box[3] * 0.1;
+    const top = box[1] - box[3] * 0.3;
+    smoke.gl.scissor(
+      Math.max(0, Math.round(x * sharp)),
+      Math.max(0, Math.round((H - box[1] - box[3] * 1.1) * sharp)),
+      Math.round((box[2] + box[3] * 0.9) * sharp),
+      Math.round((box[1] + box[3] * 1.1 - Math.max(0, top)) * sharp),
+    );
+  }
+  function resize() {
+    W = hero.clientWidth;
+    H = hero.clientHeight;
+    const h = hero.getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
+    const room = say.getBoundingClientRect().top - s.top - 16;
+    box = [s.left - h.left - s.width * 0.1, s.top - h.top - room * 0.2, s.width * 1.2, room * 1.4];
+    skyCanvas.width = Math.round(W * 0.6);
+    skyCanvas.height = Math.round(H * 0.6);
+    sky?.gl.viewport(0, 0, skyCanvas.width, skyCanvas.height);
+    sizeSmoke();
+    update();
+  }
+
+  // ---------- header: on the sky it is see-through, below the hero it is the normal bar ----------
+  const headerRoom = document.querySelector<HTMLElement>('.site-header')!.offsetHeight;
+  new IntersectionObserver(([e]) => root.classList.toggle('over-sky', e.isIntersecting), {
+    rootMargin: `-${headerRoom}px 0px 0px`,
+  }).observe(hero);
+
+  // ---------- the opening ----------
+  const opens = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'];
+  let burnTimer = 0;
+  let isOpen = false;
+  function finish() {
+    if (isOpen) return;
+    isOpen = true;
+    clearTimeout(burnTimer);
+    opens.forEach((k) => removeEventListener(k, finish));
+    root.classList.remove('intro-on', 'burning');
+    document.dispatchEvent(new Event('intro:done'));
+  }
+  function burn() {
+    placeSun();
+    // burn exactly as far as the corner that is furthest from the sun
+    const x = sunGoal[0] * W;
+    const y = (1 - sunGoal[1]) * H;
+    hero.style.setProperty('--all', `${Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 100}px`);
+    root.classList.add('burning');
+    burnTimer = window.setTimeout(finish, 1550);
+  }
+
+  calm.addEventListener('change', () => {
+    paused = calm.matches;
+    if (paused) {
+      stop();
+      finish();
+    }
+    label();
+    wake();
+  });
+
+  label();
+  const pageShown = (window as Window & { pageShown?: Promise<void> }).pageShown;
+  const fontReady = Promise.race([document.fonts.load('700 100px Archivo', '0123456789.'), new Promise((r) => setTimeout(r, 1500))]);
+  const begin = () => {
+    new ResizeObserver(resize).observe(hero);
+    if (!root.classList.contains('intro-on')) return finish();
+    opens.forEach((k) => addEventListener(k, finish, { passive: true }));
+    burnTimer = window.setTimeout(burn, 1400);
+  };
+  Promise.all([fontReady.catch(() => {}), pageShown]).then(begin);
+</script>
+
+<style>
+  @property --hole {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* The sky is the same in both themes, so its colours are fixed. */
+  .air {
+    --cream: #f1ebdd;
+    --sun: #ff7a4d;
+    position: relative;
+    display: grid;
+    min-height: max(100svh, 640px);
+    overflow: clip;
+    color: var(--cream);
+    background: linear-gradient(#101a33, #24304a 55%, #6d3a28); /* seen only without WebGL */
+  }
+
+  .sky,
+  .smoke,
+  .night {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .in {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    width: 100%;
+    padding-top: 5rem; /* the header lies on top */
+    padding-bottom: 1.4rem;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    gap: 2rem;
+    align-items: center;
+    padding-block: 1rem;
+  }
+
+  h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .lede {
+    max-width: 34ch;
+    margin: 0 0 1.6rem;
+    font-size: 1.19rem;
+    line-height: 1.5;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .air .btn:not(.primary) {
+    color: inherit;
+    border-color: currentColor;
+  }
+
+  .air .btn:not(.primary)::before {
+    background: var(--cream);
+  }
+
+  .air .btn:not(.primary):hover,
+  .air .btn:not(.primary):focus-visible {
+    color: #1b1b1b;
+    border-color: var(--cream);
+  }
+
+  .air .btn.primary {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: #111111;
+  }
+
+  .facts {
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-self: stretch;
+    min-height: 18rem;
+  }
+
+  .big {
+    margin: auto 0;
+    font-family: 'Archivo', var(--font);
+    font-size: clamp(7rem, 21vw, 17rem);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .smoking .big {
+    visibility: hidden;
+  }
+
+  .say {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  /* ---------- controls ---------- */
+  .ctl {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  :global(html:not(.js)) .row,
+  :global(html:not(.js)) .hour {
+    display: none;
+  }
+
+  .row,
+  .cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cities {
+    margin-right: auto;
+  }
+
+  .row button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+    border-radius: var(--r-btn);
+    background: none;
+    color: inherit;
+    font: 500 0.9375rem var(--font);
+    cursor: pointer;
+    transition: scale var(--d-fast) var(--ease-out);
+  }
+
+  .row button:hover {
+    border-color: var(--sun);
+  }
+
+  .row button:active {
+    scale: 0.96;
+  }
+
+  .row button[aria-pressed='true'] {
+    border-color: var(--cream);
+    background: var(--cream);
+    color: #1b1b1b;
+  }
+
+  .path {
+    position: relative;
+    height: 6.5rem;
+    margin-inline: 1rem;
+  }
+
+  .path svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .path path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .sun {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    margin: -17px;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 0 0 10px rgb(255 122 77 / 0.25);
+    pointer-events: none;
+  }
+
+  .hour {
+    position: absolute;
+    inset: 0;
+    width: calc(100% + 34px);
+    height: 100%;
+    margin: 0 -17px;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .hour:active {
+    cursor: grabbing;
+  }
+
+  .hour::-webkit-slider-thumb {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hour::-moz-range-thumb {
+    width: 34px;
+    height: 34px;
+  }
+
+  .path:has(.hour:focus-visible) .sun {
+    outline: 3px solid currentColor;
+    outline-offset: 12px;
+  }
+
+  .hrs {
+    position: relative;
+    height: 1.4rem;
+    margin-inline: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .hrs span {
+    position: absolute;
+    translate: -50%;
+  }
+
+  .hrs span:first-child {
+    translate: -1rem;
+  }
+
+  .hrs span:last-child {
+    translate: calc(-100% + 1rem);
+  }
+
+  .proof {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .proof a {
+    color: inherit;
+  }
+
+  .air a:focus-visible,
+  .air button:focus-visible {
+    outline-color: currentColor;
+  }
+
+  /* ---------- the opening: a night sky with a hole where the sun burns through ---------- */
+  .night {
+    display: none;
+    background: linear-gradient(#070b18, #0e1629 70%, #1a1d33);
+    -webkit-mask: radial-gradient(circle at var(--sx, 70%) var(--sy, 80%), #0000 var(--hole), #000 calc(var(--hole) + 2px));
+    mask: radial-gradient(circle at var(--sx, 70%) var(--sy, 80%), #0000 var(--hole), #000 calc(var(--hole) + 2px));
+  }
+
+  /* the burning edge */
+  .night::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--sx, 70%) var(--sy, 80%),
+      #0000 var(--hole),
+      #ffd9a8 calc(var(--hole) + 3px),
+      var(--sun) calc(var(--hole) + 12px),
+      rgb(90 40 15 / 0.55) calc(var(--hole) + 34px),
+      #0000 calc(var(--hole) + 90px)
+    );
+    opacity: 0;
+  }
+
+  :global(html.intro-on) .night {
+    display: block;
+  }
+
+  :global(html.burning) .air {
+    animation: burn 1.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  }
+
+  :global(html.burning) .night::after {
+    opacity: 1;
+  }
+
+  @keyframes burn {
+    to {
+      --hole: var(--all, 170vmax);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: space-evenly;
+    }
+
+    .stage {
+      min-height: 15rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .in {
+      padding-top: 6.75rem; /* the header has two lines here */
+      padding-bottom: 1rem;
+    }
+
+    .top {
+      gap: 1rem;
+      padding-block: 0.5rem;
+    }
+
+    h1 {
+      margin-bottom: 0.7rem;
+      font-size: clamp(2.1rem, 10.4vw, 2.6rem);
+    }
+
+    .lede {
+      margin-bottom: 1rem;
+      font-size: 1.0625rem;
+    }
+
+    .buttons {
+      gap: 0.5rem;
+    }
+
+    .air .btn {
+      padding-inline: 1.1rem;
+    }
+
+    .facts {
+      margin-top: 0.7rem;
+      font-size: 0.875rem;
+    }
+
+    .stage {
+      min-height: 10rem;
+    }
+
+    .ctl {
+      gap: 0.45rem;
+    }
+
+    .say,
+    .proof {
+      font-size: 0.875rem;
+    }
+
+    .row button {
+      padding-inline: 0.7rem;
+      font-size: 0.875rem;
+    }
+
+    .path {
+      height: 4rem;
+    }
+  }
+</style>
