@@ -104,13 +104,20 @@ const person = {
     <script is:inline>
       document.documentElement.classList.add('js');
       // Coming from another page, animations wait until the colour sweep has covered the screen.
+      // If that signal never comes, go on after 1.5 s: content must never stay hidden.
       window.pageShown = new Promise(function (done) {
+        setTimeout(done, 1500);
         if (!('onpagereveal' in window)) return done();
         addEventListener('pagereveal', function (e) {
           if (e.viewTransition) e.viewTransition.ready.then(function () { setTimeout(done, 480); }, done);
           else done();
         }, { once: true });
       });
+      // Last safety net: if the page script did not start at all, show everything without animation.
+      setTimeout(function () {
+        var root = document.documentElement;
+        if (!root.dataset.ready) root.classList.remove('js', 'intro-on');
+      }, 8000);
     </script>
   </head>
   <body>
@@ -223,10 +230,14 @@ const person = {
             seen.unobserve(el);
           }
         },
-        { threshold: 0.15 },
+        // as soon as a part is 8% into the screen, however tall it is
+        { rootMargin: '0px 0px -8% 0px' },
       );
       // On Home, wait for the intro animation to finish before revealing the page.
-      const startReveal = () => document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+      const startReveal = () => {
+        document.documentElement.dataset.ready = 'true';
+        document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+      };
       if (document.documentElement.classList.contains('intro-on')) {
         document.addEventListener('intro:done', startReveal, { once: true });
       } else {
