@@ -33,8 +33,8 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
   <div class="hero-top">
   <div class="hero-copy">
     <p class="kicker" data-hero>
-      <strong>Miril Kikani</strong> · Analytics, BI and LLM apps · M.Sc. at FOM Essen
-      <span class="facts"><span>Open to Werkstudent roles ·</span> <span>up to 20 h a week ·</span> <span>start now ·</span> <span>English C1 ·</span> <span>German A2</span></span>
+      <strong>Miril Kikani</strong><i class="sep"> · </i><span class="role">Analytics, BI and LLM apps</span><i class="sep"> · </i><span class="role">M.Sc. at FOM Essen</span>
+      <span class="facts"><span>Open to Werkstudent roles</span><i class="sep"> · </i><span>up to 20 h a week</span><i class="sep"> · </i><span>start now</span><i class="sep"> · </i><span>English C1</span><i class="sep"> · </i><span>German A2</span></span>
     </p>
     <h1 id="hero-title" data-hero>
       From raw data to a <span class="mark">decision</span>, with the numbers to prove it.
@@ -437,6 +437,10 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
     color: var(--text);
   }
 
+  .sep {
+    font-style: normal;
+  }
+
   .facts span {
     white-space: nowrap; /* a dot never starts a new line */
   }
@@ -631,6 +635,44 @@ const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * max * 10
 
     .hero h1 {
       max-width: 8.1em; /* keeps the last line short, so the cards have room */
+    }
+
+    /* phones: the header right above already says the name, so role and facts get tidy rows */
+    .kicker {
+      font-size: 0.875rem;
+    }
+
+    .kicker strong {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .sep {
+      display: none;
+    }
+
+    .role {
+      display: block;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.15rem 1rem;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .facts span:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .facts span::first-letter {
+      text-transform: uppercase;
     }
 
     .bio {
