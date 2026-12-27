@@ -298,43 +298,9 @@ main {
   min-height: 70vh;
 }
 
-/* Home: the sky starts at the top of the screen, under the header */
-main.with-hero {
-  padding-top: 0;
-}
-
-body:has(> .with-hero) .site-header {
-  position: fixed;
-  inset: 0 0 auto;
-}
-
-/* On the sky the header is see-through and cream; below it, the normal bar comes back. */
-.site-header {
-  transition:
-    background-color var(--d-norm) var(--ease-out),
-    border-color var(--d-norm) var(--ease-out);
-}
-
-.over-sky .site-header {
-  background: transparent;
-  border-color: transparent;
-}
-
-.over-sky.scrolled .site-header {
-  background: #0e1629;
-  border-color: rgb(241 235 221 / 0.2);
-}
-
-.over-sky .site-header :is(.logo, .logo span, .nav-right > ul a, .theme-toggle, .cmd-open, .cmd-open kbd) {
-  color: #f1ebdd;
-}
-
-.over-sky .site-header kbd {
-  border-color: rgb(241 235 221 / 0.45);
-}
-
-.over-sky .site-header :is(a, button):focus-visible {
-  outline-color: #f1ebdd;
+/* Home: the hero fills the first screen, so it needs less space under the header */
+main:has(> section.hero:first-of-type) {
+  padding-top: clamp(1.75rem, 4.5vh, 2.75rem);
 }
 
 /* Footer */
@@ -432,6 +398,11 @@ body:has(> .with-hero) .site-header {
 
 .site-header {
   view-transition-name: site-header;
+}
+
+/* Home opens on the black intro screen, so the header must not show above it */
+.intro-on .site-header {
+  view-transition-name: none;
 }
 
 /* an empty element: it only gives the transition a layer to paint the colours on */
