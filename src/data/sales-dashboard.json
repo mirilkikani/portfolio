@@ -1,0 +1,1254 @@
+{
+ "currency": "GBP",
+ "all": {
+  "revenue": 17068568,
+  "orders": 36594,
+  "customers": 5852,
+  "countries": [
+   [
+    "United Kingdom",
+    14288759
+   ],
+   [
+    "EIRE",
+    586626
+   ],
+   [
+    "Netherlands",
+    549773
+   ],
+   [
+    "Germany",
+    383289
+   ],
+   [
+    "France",
+    309403
+   ]
+  ],
+  "products": [
+   [
+    "REGENCY CAKESTAND 3 TIER",
+    277656
+   ],
+   [
+    "WHITE HANGING HEART T-LIGHT HOLDER",
+    247203
+   ],
+   [
+    "PAPER CRAFT , LITTLE BIRDIE",
+    168470
+   ],
+   [
+    "RED RETROSPOT JUMBO BAG",
+    167921
+   ],
+   [
+    "ASSORTED COLOUR BIRD ORNAMENT",
+    124352
+   ]
+  ]
+ },
+ "months": [
+  {
+   "month": "2009-12",
+   "revenue": 677916,
+   "orders": 1497,
+   "customers": 951,
+   "countries": [
+    [
+     "United Kingdom",
+     608656
+    ],
+    [
+     "EIRE",
+     17167
+    ],
+    [
+     "Netherlands",
+     15046
+    ],
+    [
+     "Germany",
+     8768
+    ],
+    [
+     "Spain",
+     7754
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     16426
+    ],
+    [
+     "EDWARDIAN PARASOL BLACK",
+     8633
+    ],
+    [
+     "PAPER CHAIN KIT 50'S CHRISTMAS",
+     7561
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     7272
+    ],
+    [
+     "JUMBO BAG RED WHITE SPOTTY",
+     6513
+    ]
+   ]
+  },
+  {
+   "month": "2010-01",
+   "revenue": 533713,
+   "orders": 959,
+   "customers": 701,
+   "countries": [
+    [
+     "United Kingdom",
+     404511
+    ],
+    [
+     "EIRE",
+     58669
+    ],
+    [
+     "Netherlands",
+     29168
+    ],
+    [
+     "Germany",
+     11261
+    ],
+    [
+     "Denmark",
+     7871
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     14280
+    ],
+    [
+     "JUMBO BAG RED WHITE SPOTTY",
+     6065
+    ],
+    [
+     "DOOR MAT UNION FLAG",
+     4803
+    ],
+    [
+     "EDWARDIAN PARASOL RED",
+     4569
+    ],
+    [
+     "EDWARDIAN PARASOL BLACK",
+     4415
+    ]
+   ]
+  },
+  {
+   "month": "2010-02",
+   "revenue": 497938,
+   "orders": 1093,
+   "customers": 771,
+   "countries": [
+    [
+     "United Kingdom",
+     408815
+    ],
+    [
+     "Denmark",
+     19810
+    ],
+    [
+     "EIRE",
+     19083
+    ],
+    [
+     "Netherlands",
+     17210
+    ],
+    [
+     "Sweden",
+     8163
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     7630
+    ],
+    [
+     "SMALL FAIRY CAKE FRIDGE MAGNETS",
+     6468
+    ],
+    [
+     "RED SPOTTY COIR DOORMAT",
+     6209
+    ],
+    [
+     "JUMBO BAG RED WHITE SPOTTY",
+     4651
+    ],
+    [
+     "SPOTTY  HOME SWEET HOME DOORMAT",
+     4005
+    ]
+   ]
+  },
+  {
+   "month": "2010-03",
+   "revenue": 665974,
+   "orders": 1509,
+   "customers": 1051,
+   "countries": [
+    [
+     "United Kingdom",
+     574744
+    ],
+    [
+     "Netherlands",
+     24241
+    ],
+    [
+     "EIRE",
+     21778
+    ],
+    [
+     "Germany",
+     15347
+    ],
+    [
+     "France",
+     8008
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     12612
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     7957
+    ],
+    [
+     "JUMBO BAG RED WHITE SPOTTY",
+     5636
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     4953
+    ],
+    [
+     "DOOR MAT UNION FLAG",
+     4114
+    ]
+   ]
+  },
+  {
+   "month": "2010-04",
+   "revenue": 585127,
+   "orders": 1315,
+   "customers": 939,
+   "countries": [
+    [
+     "United Kingdom",
+     499984
+    ],
+    [
+     "Germany",
+     21667
+    ],
+    [
+     "EIRE",
+     20096
+    ],
+    [
+     "Sweden",
+     15868
+    ],
+    [
+     "France",
+     6907
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     12892
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     9660
+    ],
+    [
+     "RED RETROSPOT JUMBO BAG",
+     6837
+    ],
+    [
+     "PARTY BUNTING",
+     5477
+    ],
+    [
+     "DOOR MAT UNION FLAG",
+     4369
+    ]
+   ]
+  },
+  {
+   "month": "2010-05",
+   "revenue": 592734,
+   "orders": 1365,
+   "customers": 965,
+   "countries": [
+    [
+     "United Kingdom",
+     500974
+    ],
+    [
+     "Netherlands",
+     22222
+    ],
+    [
+     "EIRE",
+     18012
+    ],
+    [
+     "France",
+     13299
+    ],
+    [
+     "Switzerland",
+     9745
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     11722
+    ],
+    [
+     "PARTY BUNTING",
+     8064
+    ],
+    [
+     "RED RETROSPOT JUMBO BAG",
+     6202
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     5879
+    ],
+    [
+     "VINTAGE UNION JACK BUNTING",
+     4383
+    ]
+   ]
+  },
+  {
+   "month": "2010-06",
+   "revenue": 628809,
+   "orders": 1479,
+   "customers": 1034,
+   "countries": [
+    [
+     "United Kingdom",
+     535053
+    ],
+    [
+     "Netherlands",
+     24135
+    ],
+    [
+     "EIRE",
+     22449
+    ],
+    [
+     "Germany",
+     14373
+    ],
+    [
+     "France",
+     8440
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     14950
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     11489
+    ],
+    [
+     "PINK PAPER PARASOL",
+     9401
+    ],
+    [
+     "RED RETROSPOT JUMBO BAG",
+     7482
+    ],
+    [
+     "VINTAGE UNION JACK BUNTING",
+     5253
+    ]
+   ]
+  },
+  {
+   "month": "2010-07",
+   "revenue": 581488,
+   "orders": 1362,
+   "customers": 924,
+   "countries": [
+    [
+     "United Kingdom",
+     501944
+    ],
+    [
+     "EIRE",
+     31587
+    ],
+    [
+     "Germany",
+     18227
+    ],
+    [
+     "France",
+     7129
+    ],
+    [
+     "Netherlands",
+     5384
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     16648
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     10228
+    ],
+    [
+     "SET/4 WHITE RETRO STORAGE CUBES",
+     7689
+    ],
+    [
+     "RED RETROSPOT JUMBO BAG",
+     6243
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     4854
+    ]
+   ]
+  },
+  {
+   "month": "2010-08",
+   "revenue": 594561,
+   "orders": 1276,
+   "customers": 910,
+   "countries": [
+    [
+     "United Kingdom",
+     503634
+    ],
+    [
+     "Netherlands",
+     24882
+    ],
+    [
+     "EIRE",
+     22419
+    ],
+    [
+     "France",
+     16285
+    ],
+    [
+     "Germany",
+     8982
+    ]
+   ],
+   "products": [
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     12103
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     11003
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     4927
+    ],
+    [
+     "DOORMAT FANCY FONT HOME SWEET HOME",
+     4219
+    ],
+    [
+     "JUMBO BAG STRAWBERRY",
+     4150
+    ]
+   ]
+  },
+  {
+   "month": "2010-09",
+   "revenue": 805545,
+   "orders": 1659,
+   "customers": 1136,
+   "countries": [
+    [
+     "United Kingdom",
+     662372
+    ],
+    [
+     "Netherlands",
+     44773
+    ],
+    [
+     "EIRE",
+     35287
+    ],
+    [
+     "Germany",
+     16161
+    ],
+    [
+     "France",
+     12315
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     22460
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     11988
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     11380
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     6610
+    ],
+    [
+     "VINTAGE UNION JACK BUNTING",
+     6310
+    ]
+   ]
+  },
+  {
+   "month": "2010-10",
+   "revenue": 1011557,
+   "orders": 2108,
+   "customers": 1492,
+   "countries": [
+    [
+     "United Kingdom",
+     868649
+    ],
+    [
+     "EIRE",
+     36097
+    ],
+    [
+     "Germany",
+     19381
+    ],
+    [
+     "Netherlands",
+     16858
+    ],
+    [
+     "France",
+     14395
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     21460
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     12101
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     9265
+    ],
+    [
+     "ROTATING SILVER ANGELS T-LIGHT HLDR",
+     8301
+    ],
+    [
+     "PAPER CHAIN KIT 50'S CHRISTMAS",
+     7624
+    ]
+   ]
+  },
+  {
+   "month": "2010-11",
+   "revenue": 1155978,
+   "orders": 2570,
+   "customers": 1606,
+   "countries": [
+    [
+     "United Kingdom",
+     976567
+    ],
+    [
+     "Netherlands",
+     35630
+    ],
+    [
+     "Germany",
+     27669
+    ],
+    [
+     "EIRE",
+     26968
+    ],
+    [
+     "Australia",
+     18236
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     22143
+    ],
+    [
+     "ROTATING SILVER ANGELS T-LIGHT HLDR",
+     20549
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     17026
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     14292
+    ],
+    [
+     "PAPER CHAIN KIT 50'S CHRISTMAS",
+     13470
+    ]
+   ]
+  },
+  {
+   "month": "2010-12",
+   "revenue": 565200,
+   "orders": 1394,
+   "customers": 884,
+   "countries": [
+    [
+     "United Kingdom",
+     496169
+    ],
+    [
+     "Germany",
+     13244
+    ],
+    [
+     "Netherlands",
+     8754
+    ],
+    [
+     "France",
+     8530
+    ],
+    [
+     "EIRE",
+     8514
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     17582
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     9602
+    ],
+    [
+     "VINTAGE UNION JACK MEMOBOARD",
+     6938
+    ],
+    [
+     "WOOD BLACK BOARD ANT WHITE FINISH",
+     6685
+    ],
+    [
+     "BLACK RECORD COVER FRAME",
+     6249
+    ]
+   ]
+  },
+  {
+   "month": "2011-01",
+   "revenue": 562683,
+   "orders": 983,
+   "customers": 739,
+   "countries": [
+    [
+     "United Kingdom",
+     440767
+    ],
+    [
+     "Netherlands",
+     26596
+    ],
+    [
+     "EIRE",
+     21704
+    ],
+    [
+     "France",
+     16174
+    ],
+    [
+     "Germany",
+     15297
+    ]
+   ],
+   "products": [
+    [
+     "MEDIUM CERAMIC TOP STORAGE JAR",
+     77184
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     14962
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     10765
+    ],
+    [
+     "FAIRY CAKE FLANNEL ASSORTED COLOUR",
+     6840
+    ],
+    [
+     "CHILLI LIGHTS",
+     5738
+    ]
+   ]
+  },
+  {
+   "month": "2011-02",
+   "revenue": 442294,
+   "orders": 992,
+   "customers": 757,
+   "countries": [
+    [
+     "United Kingdom",
+     354464
+    ],
+    [
+     "Netherlands",
+     22832
+    ],
+    [
+     "Australia",
+     14695
+    ],
+    [
+     "EIRE",
+     9962
+    ],
+    [
+     "Germany",
+     8825
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     9560
+    ],
+    [
+     "VINTAGE UNION JACK MEMOBOARD",
+     6810
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     5191
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     4913
+    ],
+    [
+     "GROW A FLYTRAP OR SUNFLOWER IN TIN",
+     3799
+    ]
+   ]
+  },
+  {
+   "month": "2011-03",
+   "revenue": 583144,
+   "orders": 1312,
+   "customers": 973,
+   "countries": [
+    [
+     "United Kingdom",
+     465237
+    ],
+    [
+     "Netherlands",
+     22206
+    ],
+    [
+     "EIRE",
+     17850
+    ],
+    [
+     "Australia",
+     17224
+    ],
+    [
+     "France",
+     13685
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     14785
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     8497
+    ],
+    [
+     "PARTY BUNTING",
+     6129
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     5262
+    ],
+    [
+     "JUMBO BAG STRAWBERRY",
+     4910
+    ]
+   ]
+  },
+  {
+   "month": "2011-04",
+   "revenue": 454441,
+   "orders": 1139,
+   "customers": 853,
+   "countries": [
+    [
+     "United Kingdom",
+     406005
+    ],
+    [
+     "Germany",
+     10995
+    ],
+    [
+     "EIRE",
+     7270
+    ],
+    [
+     "Japan",
+     6548
+    ],
+    [
+     "France",
+     3899
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     12721
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     9582
+    ],
+    [
+     "PARTY BUNTING",
+     7278
+    ],
+    [
+     "FAIRY CAKE FLANNEL ASSORTED COLOUR",
+     6611
+    ],
+    [
+     "PAPER CHAIN KIT EMPIRE",
+     6423
+    ]
+   ]
+  },
+  {
+   "month": "2011-05",
+   "revenue": 659242,
+   "orders": 1544,
+   "customers": 1054,
+   "countries": [
+    [
+     "United Kingdom",
+     541667
+    ],
+    [
+     "Netherlands",
+     28943
+    ],
+    [
+     "Germany",
+     23502
+    ],
+    [
+     "France",
+     16166
+    ],
+    [
+     "EIRE",
+     15727
+    ]
+   ],
+   "products": [
+    [
+     "PARTY BUNTING",
+     13408
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     11504
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     10700
+    ],
+    [
+     "SPOTTY BUNTING",
+     7773
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     6585
+    ]
+   ]
+  },
+  {
+   "month": "2011-06",
+   "revenue": 653265,
+   "orders": 1390,
+   "customers": 990,
+   "countries": [
+    [
+     "United Kingdom",
+     522927
+    ],
+    [
+     "Netherlands",
+     26753
+    ],
+    [
+     "Australia",
+     25188
+    ],
+    [
+     "EIRE",
+     19411
+    ],
+    [
+     "France",
+     14693
+    ]
+   ],
+   "products": [
+    [
+     "PICNIC BASKET WICKER SMALL",
+     40002
+    ],
+    [
+     "PARTY BUNTING",
+     8266
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     8216
+    ],
+    [
+     "REGENCY TEAPOT ROSES",
+     6961
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     6628
+    ]
+   ]
+  },
+  {
+   "month": "2011-07",
+   "revenue": 591604,
+   "orders": 1321,
+   "customers": 946,
+   "countries": [
+    [
+     "United Kingdom",
+     483223
+    ],
+    [
+     "EIRE",
+     40404
+    ],
+    [
+     "Germany",
+     14743
+    ],
+    [
+     "France",
+     9171
+    ],
+    [
+     "Spain",
+     7117
+    ]
+   ],
+   "products": [
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     12174
+    ],
+    [
+     "PARTY BUNTING",
+     10311
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     8295
+    ],
+    [
+     "SPOTTY BUNTING",
+     6362
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     5655
+    ]
+   ]
+  },
+  {
+   "month": "2011-08",
+   "revenue": 635514,
+   "orders": 1267,
+   "customers": 933,
+   "countries": [
+    [
+     "United Kingdom",
+     493984
+    ],
+    [
+     "Netherlands",
+     40328
+    ],
+    [
+     "Australia",
+     22489
+    ],
+    [
+     "Germany",
+     17637
+    ],
+    [
+     "EIRE",
+     16708
+    ]
+   ],
+   "products": [
+    [
+     "JUMBO BAG RED RETROSPOT",
+     9697
+    ],
+    [
+     "ASSORTED COLOUR BIRD ORNAMENT",
+     9652
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     8922
+    ],
+    [
+     "JUMBO BAG VINTAGE DOILY",
+     7670
+    ],
+    [
+     "PARTY BUNTING",
+     6306
+    ]
+   ]
+  },
+  {
+   "month": "2011-09",
+   "revenue": 938753,
+   "orders": 1739,
+   "customers": 1259,
+   "countries": [
+    [
+     "United Kingdom",
+     789283
+    ],
+    [
+     "EIRE",
+     40233
+    ],
+    [
+     "Netherlands",
+     26832
+    ],
+    [
+     "France",
+     21898
+    ],
+    [
+     "Germany",
+     16549
+    ]
+   ],
+   "products": [
+    [
+     "SET OF TEA COFFEE SUGAR TINS PANTRY",
+     9843
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     8570
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     7988
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     6777
+    ],
+    [
+     "HOT WATER BOTTLE KEEP CALM",
+     6082
+    ]
+   ]
+  },
+  {
+   "month": "2011-10",
+   "revenue": 1002327,
+   "orders": 1903,
+   "customers": 1361,
+   "countries": [
+    [
+     "United Kingdom",
+     811917
+    ],
+    [
+     "Netherlands",
+     40379
+    ],
+    [
+     "Germany",
+     28413
+    ],
+    [
+     "France",
+     23994
+    ],
+    [
+     "EIRE",
+     23803
+    ]
+   ],
+   "products": [
+    [
+     "RABBIT NIGHT LIGHT",
+     11955
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     11895
+    ],
+    [
+     "DOORMAT KEEP CALM AND COME IN",
+     10998
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     9763
+    ],
+    [
+     "PAPER CHAIN KIT 50'S CHRISTMAS",
+     8846
+    ]
+   ]
+  },
+  {
+   "month": "2011-11",
+   "revenue": 1136534,
+   "orders": 2642,
+   "customers": 1660,
+   "countries": [
+    [
+     "United Kingdom",
+     967883
+    ],
+    [
+     "France",
+     28733
+    ],
+    [
+     "EIRE",
+     28598
+    ],
+    [
+     "Netherlands",
+     25640
+    ],
+    [
+     "Germany",
+     24195
+    ]
+   ],
+   "products": [
+    [
+     "RABBIT NIGHT LIGHT",
+     23190
+    ],
+    [
+     "PAPER CHAIN KIT 50'S CHRISTMAS",
+     16110
+    ],
+    [
+     "WHITE HANGING HEART T-LIGHT HOLDER",
+     13850
+    ],
+    [
+     "REGENCY CAKESTAND 3 TIER",
+     11039
+    ],
+    [
+     "JUMBO BAG RED RETROSPOT",
+     10712
+    ]
+   ]
+  }
+ ]
+}

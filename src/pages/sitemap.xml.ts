@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { projects } from '../data/projects';
 
 // Builds /sitemap.xml at build time, so Google can find every page.
-const pages = ['/', '/work', '/stack', '/about', '/hiring', '/hiring/de', '/contact', '/datenschutz'];
+const pages = ['/', '/work', '/stack', '/about', '/hiring', '/hiring/de', '/dashboard', '/contact', '/datenschutz'];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://www.mirilkikani.com');
