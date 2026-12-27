@@ -44,6 +44,8 @@ export interface Project {
   tools: string[];
   github: string;
   demo?: string;
+  /** One extra live link, such as a public dashboard. */
+  extra?: { label: string; href: string };
   featured: boolean;
   caseStudy?: CaseStudy;
   /** One honest "part of a whole" number, drawn as a bar on the Work cards. */
@@ -93,9 +95,11 @@ export const projects: Project[] = [
       "pytest",
       "GitHub Actions",
       "Next.js",
+      "Tableau",
     ],
     github: "https://github.com/mirilkikani/nrw-air-quality",
     demo: "https://nrw-air-quality.vercel.app",
+    extra: { label: "Tableau dashboard", href: "https://public.tableau.com/app/profile/mirl.kikani/viz/Canyoubreathetoday/Dashboard1" },
     featured: true,
     caseStudy: {
       question:
@@ -112,6 +116,7 @@ export const projects: Project[] = [
         { title: "Train", tool: "scikit-learn", note: "one gradient boosting model per pollutant" },
         { title: "Check", tool: "Python", note: "stops the update if a day, station or value looks wrong" },
         { title: "Publish", tool: "GitHub Actions + Next.js", note: "website in English and German" },
+        { title: "Explore", tool: "Tableau Public", note: "station map and monthly NO2, click a station to filter" },
       ],
       decisions: [
         {
