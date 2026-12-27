@@ -637,7 +637,7 @@ export const projects: Project[] = [
         { value: "€0.79M", label: "from Supermarket Type 1 (5,577 items), the strongest outlet type" },
         { value: "~€0.18M", label: "each for Fruits & Vegetables and Snack Foods, the top categories" },
         { value: "€472K", label: "from Tier 3 locations, ahead of Tier 2 (€393K) and Tier 1 (€336K)" },
-        { value: "€776K vs €425K", label: "regular vs low-fat products" },
+        { value: "€776K vs €425K", label: "low-fat vs regular products" },
       ],
       limitations: [
         "The trend chart uses the year an outlet opened, not a sales date, so it shows sales by outlet age, not sales over time.",
