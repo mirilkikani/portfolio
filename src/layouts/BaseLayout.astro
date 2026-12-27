@@ -6,11 +6,16 @@ import CommandMenu from '../components/CommandMenu.astro';
 interface Props {
   title: string;
   description?: string;
+  lang?: 'en' | 'de';
+  /** the same page in each language, for Google */
+  alternates?: Record<string, string>;
 }
 
 const {
   title,
   description = 'Miril Kikani - analytics, BI and LLM apps. M.Sc. student at FOM Essen, open to Werkstudent roles. Python, SQL, Power BI, NLP and RAG projects with real numbers.',
+  lang = 'en',
+  alternates = {},
 } = Astro.props;
 
 const path = Astro.url.pathname;
@@ -46,7 +51,7 @@ const person = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <!-- Page-transition opt-in inline, first in head: Home reveals before the linked CSS applies, which aborted the transition -->
@@ -71,6 +76,7 @@ const person = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <link rel="canonical" href={pageUrl} />
+    {Object.entries(alternates).map(([l, href]) => <link rel="alternate" hreflang={l} href={new URL(href, Astro.site)} />)}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Miril Kikani" />
     <meta property="og:title" content={title} />
@@ -109,8 +115,8 @@ const person = {
   </head>
   <body>
     <div class="sweep" aria-hidden="true"></div>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
+    <a class="skip-link" href="#main" lang="en">Skip to content</a>
+    <header class="site-header" lang="en">
       <nav class="container nav" aria-label="Main">
         <a class="logo" href="/">Miril<span>.</span>Kikani</a>
         <div class="nav-right">
