@@ -90,6 +90,7 @@ const line = (no2: number[]) => 'M' + no2.map((v, h) => `${h} ${y(v).toFixed(2)}
   const hero = document.querySelector<HTMLElement>('.air')!;
   const get = <T extends Element = HTMLElement>(s: string) => hero.querySelector<T>(s)!;
   const data = JSON.parse(hero.dataset.air!) as { cities: City[]; rise: number; set: number; start: number; top: number };
+  hero.classList.add('live'); // the controls work from here on
   const stage = get('.stage');
   const say = get('.say');
   const big = get('.big');
@@ -374,6 +375,10 @@ const line = (no2: number[]) => 'M' + no2.map((v, h) => `${h} ${y(v).toFixed(2)}
   new IntersectionObserver(([e]) => root.classList.toggle('over-sky', e.isIntersecting), {
     rootMargin: `-${headerRoom}px 0px 0px`,
   }).observe(hero);
+  // once the page moves, a dark bar keeps the menu readable above the buttons
+  const onScroll = () => root.classList.toggle('scrolled', scrollY > 12);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   // ---------- the opening ----------
   const opens = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'];
@@ -544,8 +549,7 @@ const line = (no2: number[]) => 'M' + no2.map((v, h) => `${h} ${y(v).toFixed(2)}
     gap: 0.6rem;
   }
 
-  :global(html:not(.js)) .row,
-  :global(html:not(.js)) .hour {
+  :global(html:not(.js)) .air:not(.live) :is(.row, .hour) {
     display: none;
   }
 

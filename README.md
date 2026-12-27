@@ -11,7 +11,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 
 | Page | What it shows |
 |---|---|
-| Home | My NO₂ forecast as the first screen: drag the sun through the day and the sky and the number change with it. Then my six-step method, selected work, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), top tools, and live data from Conflict News Radar |
+| Home | My NO₂ forecast as the first screen: drag the sun through the day and the sky and the number change with it. Then a scroll story from raw rows to one decision, my six-step method, selected work, the real cleaning run of my Online Retail project as a bar chart (1,067,371 rows in, 776,577 kept), top tools, and live data from Conflict News Radar |
 | Work | 7 case studies as cards, a sortable table or a skills matrix, plus a **SQL console**: query my portfolio with real SQLite in the browser |
 | Case studies | Question, data, pipeline, step by step, trade-offs, results, what went wrong, what I learned |
 | Stack | Every tool, counted from the projects, with the projects that use it |
@@ -46,7 +46,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 src/
   data/projects.ts        all projects, numbers, tools, case studies
   layouts/BaseLayout.astro header, footer, theme switch, scripts, SEO tags
-  components/             AirHero (first screen), CleaningChart, MethodHex, WorkIndex, ProjectCard, Meter, SegmentChart, CommandMenu (Ctrl+K), SqlConsole, LiveRadar
+  components/             AirHero (first screen), Dive (scroll story), CleaningChart, MethodHex, WorkIndex, ProjectCard, Meter, SegmentChart, CommandMenu (Ctrl+K), SqlConsole, LiveRadar
   pages/                  index, work/, stack, about, hiring, contact, datenschutz, 404, sitemap.xml
   styles/global.css       colours (light/dark), motion
 public/

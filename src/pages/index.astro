@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AirHero from '../components/AirHero.astro';
 import CleaningChart from '../components/CleaningChart.astro';
+import Dive from '../components/Dive.astro';
 import MethodHex from '../components/MethodHex.astro';
 import WorkIndex from '../components/WorkIndex.astro';
 import LiveRadar from '../components/LiveRadar.astro';
@@ -29,6 +30,7 @@ const paths = [
 
 <BaseLayout title="Miril Kikani - Analytics, BI and LLM apps">
   <AirHero slot="hero" />
+  <Dive />
   <MethodHex />
   <WorkIndex />
   <CleaningChart />
@@ -44,7 +46,7 @@ const paths = [
         </li>
       ))}
     </ul>
-    <p class="hint">Number of my {projects.length} projects that use each tool. <a class="mono-link" href="/stack">All {allTools.length} tools <span class="arrow">→</span></a></p>
+    <p class="hint">Number of my {projects.length} projects that use each tool. <a class="mono-link nowrap" href="/stack">All {allTools.length} tools <span class="arrow">→</span></a></p>
   </section>
 
   <section class="block" data-reveal>
@@ -81,6 +83,10 @@ const paths = [
 </BaseLayout>
 
 <style>
+  .nowrap {
+    white-space: nowrap;
+  }
+
   .block {
     margin-top: clamp(4rem, 9vh, 5.5rem);
   }
