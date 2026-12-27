@@ -74,6 +74,9 @@ const toc = [
       {project.demo && (
         <a class="btn primary" href={project.demo} target="_blank" rel="noopener"><span>Live demo ↗</span></a>
       )}
+      {project.extra && (
+        <a class="btn" href={project.extra.href} target="_blank" rel="noopener"><span>{project.extra.label} ↗</span></a>
+      )}
       <a class="btn" href={project.github} target="_blank" rel="noopener"><span>Code on GitHub ↗</span></a>
     </div>
     </div>
