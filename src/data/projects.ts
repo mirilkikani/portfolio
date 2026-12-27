@@ -424,6 +424,7 @@ export const projects: Project[] = [
       { value: "~23%", label: "of customers buy again after 1 month" },
     ],
     tools: ["Python", "DuckDB", "SQL", "pandas", "matplotlib", "Jupyter"],
+    demo: "/dashboard",
     github: "https://github.com/mirilkikani/online-retail-analysis",
     featured: true,
     caseStudy: {
