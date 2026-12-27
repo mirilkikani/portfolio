@@ -44,7 +44,7 @@ const paths = [
         </li>
       ))}
     </ul>
-    <p class="hint">Number of my {projects.length} projects that use each tool. <a class="mono-link" href="/stack">All {allTools.length} tools <span class="arrow">→</span></a></p>
+    <p class="hint">Number of my {projects.length} projects that use each tool. <a class="mono-link nowrap" href="/stack">All {allTools.length} tools <span class="arrow">→</span></a></p>
   </section>
 
   <section class="block" data-reveal>
@@ -81,6 +81,10 @@ const paths = [
 </BaseLayout>
 
 <style>
+  .nowrap {
+    white-space: nowrap;
+  }
+
   .block {
     margin-top: clamp(4rem, 9vh, 5.5rem);
   }
