@@ -1,0 +1,435 @@
+---
+// Hiring page in two languages. The text lives in `texts`, the layout below is shared.
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+const email = 'mirilkikani@gmail.com';
+
+const texts = {
+  en: {
+    title: 'Hiring - Miril Kikani',
+    description:
+      'Looking for a working student role (Werkstudent) or internship in analytics, BI or AI/NLP, up to 20 hours a week, in NRW or remote. Start immediately.',
+    kicker: 'Hiring · Werkstudent or internship · NRW or remote',
+    h1: 'Looking for a working student in data?',
+    lead: "I'm open to Werkstudent roles and internships in analytics, BI and AI/NLP. Here is everything you need in one place: the practical details, the roles I fit, what I bring, and my CV.",
+    note: '',
+    numbers: [
+      { n: '20 h', t: 'a week, at most, next to my M.Sc.' },
+      { n: 'Now', t: 'start date, no notice period' },
+      { n: '9 mo', t: 'at Keylogic: 3 as intern, 6 as junior data analyst' },
+      { n: '1 page', t: 'CV as a PDF →', href: '#cv' },
+    ],
+    h: ['The practical details', 'Roles I fit', 'What I bring', 'CV and contact'],
+    practical: [
+      { k: 'Role', v: 'Working student (Werkstudent) or internship' },
+      { k: 'Hours', v: 'Up to 20 hours a week' },
+      { k: 'Where', v: 'NRW (based in Essen) · on-site, hybrid or remote' },
+      { k: 'Start', v: 'Immediately' },
+      { k: 'Languages', v: 'English C1 · German A2, learning B1' },
+      { k: 'Studying', v: 'M.Sc. Big Data & Business Analytics, FOM Essen · expected graduation April 2028' },
+    ],
+    roles: [
+      { t: 'Data Analyst', href: '/work/online-retail-analysis', link: 'Online Retail analysis' },
+      { t: 'BI / Reporting Analyst', href: '/work/plant-co-power-bi', link: 'Plant Co. dashboard' },
+      { t: 'NLP / LLM projects', href: '/work/ask-the-rules', link: 'Ask the rules' },
+      { t: 'Workflow automation (n8n)', href: '/work/ai-email-triage', link: 'AI Email Triage' },
+    ],
+    rolesNote:
+      'Job titles differ from company to company. If your role is not listed but my projects fit it, please get in touch.',
+    bring: [
+      {
+        t: 'Reporting that people use',
+        d: '9 months at Keylogic (3 as intern, 6 as junior data analyst): 5+ Power BI dashboards for sales, operations and finance, an estimated 30% less manual reporting time.',
+        href: '/work/plant-co-power-bi',
+        link: 'See a dashboard',
+      },
+      {
+        t: 'Clean data first',
+        d: 'SQL and pandas pipelines with every cleaning step counted, for example 1,067,371 → 776,577 rows.',
+        href: '/work/online-retail-analysis',
+        link: 'Online Retail analysis',
+      },
+      {
+        t: 'AI with measured quality',
+        d: 'A bilingual RAG app with 91% correct page in the top 5, and an NLP classifier tested against 200 hand labels.',
+        href: '/work/ask-the-rules',
+        link: 'Ask the rules',
+      },
+      {
+        t: 'Honest results',
+        d: 'Every case study has a "what went wrong" section, so you see the limits before you rely on the numbers.',
+        href: '/work',
+        link: 'All case studies',
+      },
+    ],
+    cvTitle: 'Download my CV',
+    cvText:
+      "One page as a PDF. It leaves out my phone number and photo for privacy; I'm happy to send the full version by email.",
+    buttons: ['Download CV (PDF)', 'Ask for the full CV', 'Contact page'],
+    subject: 'CV request from your portfolio',
+  },
+  de: {
+    title: 'Werkstudent Datenanalyse und BI - Miril Kikani',
+    description:
+      'Ich suche eine Werkstudentenstelle oder ein Praktikum in Datenanalyse, BI oder KI/NLP: bis zu 20 Stunden pro Woche, in NRW oder remote, ab sofort.',
+    kicker: 'Werkstudent oder Praktikum · NRW oder remote',
+    h1: 'Werkstudent für Ihre Daten gesucht?',
+    lead: 'Ich suche eine Werkstudentenstelle oder ein Praktikum in Datenanalyse, BI oder KI/NLP. Hier finden Sie alles auf einen Blick: die Eckdaten, passende Rollen, was ich mitbringe und meinen Lebenslauf.',
+    note: 'Diese Seite habe ich mit Unterstützung übersetzt. Im Gespräch bin ich auf Englisch (C1) am sichersten. Mein Deutsch ist auf A2-Niveau, B1 ist mein nächstes Ziel. Alle weiteren Seiten sind auf Englisch.',
+    numbers: [
+      { n: '20 Std.', t: 'pro Woche, maximal, neben dem Master' },
+      { n: 'Sofort', t: 'verfügbar, ohne Kündigungsfrist' },
+      { n: '9 Mon.', t: 'bei Keylogic: 3 als Praktikant, 6 als Junior Data Analyst' },
+      { n: '1 Seite', t: 'Lebenslauf als PDF →', href: '#cv' },
+    ],
+    h: ['Die Eckdaten', 'Passende Rollen', 'Was ich mitbringe', 'Lebenslauf und Kontakt'],
+    practical: [
+      { k: 'Position', v: 'Werkstudentenstelle oder Praktikum' },
+      { k: 'Umfang', v: 'Bis zu 20 Stunden pro Woche' },
+      { k: 'Ort', v: 'NRW (Wohnort Essen) · vor Ort, hybrid oder remote' },
+      { k: 'Start', v: 'Ab sofort' },
+      { k: 'Sprachen', v: 'Englisch C1 · Deutsch A2, B1 in Arbeit' },
+      { k: 'Studium', v: 'M.Sc. Big Data & Business Analytics, FOM Essen · voraussichtlicher Abschluss: April 2028' },
+    ],
+    roles: [
+      { t: 'Data Analyst', href: '/work/online-retail-analysis', link: 'Online Retail' },
+      { t: 'BI / Reporting Analyst', href: '/work/plant-co-power-bi', link: 'Plant Co.' },
+      { t: 'NLP- und LLM-Projekte', href: '/work/ask-the-rules', link: 'Ask the rules' },
+      { t: 'Workflow-Automation (n8n)', href: '/work/ai-email-triage', link: 'AI Email Triage' },
+    ],
+    rolesNote:
+      'Jobtitel sind in jedem Unternehmen anders. Ihre Stelle steht nicht in der Liste, passt aber zu meinen Projekten? Dann schreiben Sie mir gern.',
+    bring: [
+      {
+        t: 'Berichte, die genutzt werden',
+        d: '9 Monate bei Keylogic (3 als Praktikant, 6 als Junior Data Analyst): 5+ Power-BI-Dashboards für Vertrieb, Operations und Finanzen, geschätzt 30 % weniger Zeitaufwand für manuelle Berichte.',
+        href: '/work/plant-co-power-bi',
+        link: 'Dashboard ansehen',
+      },
+      {
+        t: 'Erst saubere Daten',
+        d: 'Pipelines mit SQL und pandas, in denen jeder Bereinigungsschritt gezählt wird, zum Beispiel 1.067.371\u00a0→\u00a0776.577 Zeilen.',
+        href: '/work/online-retail-analysis',
+        link: 'Online Retail ansehen',
+      },
+      {
+        t: 'KI mit gemessener Qualität',
+        d: 'Eine zweisprachige RAG-App, bei der in 91 % der Testfragen die richtige Seite unter den Top 5 ist, und ein NLP-Klassifikator, getestet an 200 von Hand gelabelten Schlagzeilen.',
+        href: '/work/ask-the-rules',
+        link: 'Ask the rules ansehen',
+      },
+      {
+        t: 'Ehrliche Ergebnisse',
+        d: 'Jedes Projekt zeigt auch, was schiefgelaufen ist. So kennen Sie die Grenzen, bevor Sie sich auf die Zahlen verlassen.',
+        href: '/work',
+        link: 'Alle Projekte',
+      },
+    ],
+    cvTitle: 'Lebenslauf herunterladen',
+    cvText:
+      'Eine Seite als PDF, auf Englisch. Telefonnummer und Foto fehlen aus Datenschutzgründen. Die vollständige Version schicke ich Ihnen gern per E-Mail.',
+    buttons: ['Lebenslauf (PDF)', 'Vollständige Version anfragen', 'Kontakt'],
+    subject: 'Anfrage: vollständiger Lebenslauf',
+  },
+};
+
+const t = texts[lang];
+const cvMail = `mailto:${email}?subject=${encodeURIComponent(t.subject)}`;
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} alternates={{ en: '/hiring', de: '/hiring/de' }}>
+  <div class="langs" role="group" aria-label={lang === 'de' ? 'Sprache' : 'Language'}>
+    <a href="/hiring" lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+    <a href="/hiring/de" lang="de" hreflang="de" aria-current={lang === 'de' ? 'true' : undefined}>Deutsch</a>
+  </div>
+
+  <header class="head">
+    <p class="page-kicker">{t.kicker}</p>
+    <h1 class="page-title">{t.h1}</h1>
+    <p class="page-lead">{t.lead}</p>
+    {t.note && <p class="lang-note">{t.note}</p>}
+  </header>
+
+  <ul class="numbers" data-reveal>
+    {t.numbers.map((n) => (
+      <li>
+        {'href' in n
+          ? <a href={n.href}><strong>{n.n}</strong><span>{n.t}</span></a>
+          : <><strong>{n.n}</strong><span>{n.t}</span></>}
+      </li>
+    ))}
+  </ul>
+
+  <section class="sec" data-reveal>
+      <h2 class="sec-title"><span class="n">01</span>{t.h[0]}</h2>
+      <dl class="facts">
+        {t.practical.map((f) => (
+          <div>
+            <dt>{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))}
+      </dl>
+  </section>
+
+  <section class="sec" data-reveal>
+      <h2 class="sec-title"><span class="n">02</span>{t.h[1]}</h2>
+      <div class="roles">
+      {t.roles.map((r) => (
+        <div class="role-group">
+          <h3>{r.t}</h3>
+          <a class="mono-link" href={r.href}>{r.link} <span class="arrow">→</span></a>
+        </div>
+      ))}
+      </div>
+      <p class="note">{t.rolesNote}</p>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-title" data-reveal><span class="n">03</span>{t.h[2]}</h2>
+    <ul class="bring">
+      {t.bring.map((b, i) => (
+        <li data-reveal style={`--delay: ${i * 70}ms`}>
+          <a href={b.href}>
+            <span class="b-num">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{b.t}</strong>
+            <span class="desc">{b.d}</span>
+            <em class="more">{b.link} <span class="arrow">→</span></em>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="cv" class="sec" data-reveal>
+    <p class="sec-title">{t.h[3]}</p>
+    <div class="closer">
+    <h2>{t.cvTitle}</h2>
+    <p>{t.cvText}</p>
+    <div class="buttons">
+      <a class="btn primary" href="/cv/Miril_Kikani_CV.pdf" download><span>{t.buttons[0]}</span></a>
+      <a class="btn" href={cvMail}><span>{t.buttons[1]}</span></a>
+      <a class="btn" href="/contact"><span>{t.buttons[2]}</span></a>
+    </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .langs {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0 0 1.75rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .langs a {
+    padding: 0.6rem 0;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .langs a:hover,
+  .langs a[aria-current] {
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .lang-note {
+    max-width: 44rem;
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .numbers {
+    list-style: none;
+    padding: 0;
+    margin: 3rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .numbers li {
+    border-top: 3px solid var(--text);
+    padding-top: 0.9rem;
+  }
+
+  .numbers li,
+  .numbers a {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .numbers a {
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .numbers strong {
+    font-family: var(--num);
+    font-size: 3.5rem;
+    line-height: 1.05;
+    color: var(--accent-text);
+  }
+
+  .numbers span {
+    margin-top: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .numbers a span {
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  .numbers a:hover span,
+  .numbers a:focus-visible span {
+    translate: 0.3rem 0;
+    color: var(--accent-text);
+  }
+
+  .facts {
+    margin: -0.25rem 0 0;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dt {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .role-group,
+  .bring a {
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+
+  .role-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1.5rem;
+  }
+
+  .role-group h3 {
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    line-height: 1.15;
+  }
+
+  .note {
+    margin: 1.15rem 0 0;
+  }
+
+  .bring {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .bring a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.9rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: transform var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+
+  .bring a:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  .b-num {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--accent-text);
+  }
+
+  .bring strong {
+    margin: 0.5rem 0 0.6rem;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .bring .more {
+    margin-top: auto;
+    padding-top: 1rem;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 900px) {
+    .numbers,
+    .roles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .bring,
+    .roles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.15rem;
+    }
+
+    .numbers {
+      gap: 1.25rem 1rem;
+    }
+
+    .numbers strong {
+      font-size: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bring a,
+    .numbers a span {
+      transition: none;
+    }
+  }
+</style>
