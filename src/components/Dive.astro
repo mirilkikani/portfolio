@@ -1,371 +1,252 @@
 ---
-// "Go deeper": a scroll story on Home. Numbers: Online Retail project
-// (1,067,371 raw rows, 776,577 clean, 5,852 customers, 25.1% bring 69.1% of revenue).
+// A scroll story on Home: a till receipt that prints as you scroll.
+// Numbers: Online Retail project. Sample lines are real rows from the public
+// UCI Online Retail II data, without customer IDs.
+// Props per line: item, quantity, price in GBP, why it is removed (if it is).
+const rows: [string, number, string, string?][] = [
+  ['15CM CHRISTMAS GLASS BALL', 12, '6.95'],
+  ['LUNCHBOX WITH CUTLERY', 12, '2.55'],
+  ['PAPER BUNTING WHITE LACE', -12, '2.95', 'cancelled'],
+  ['VINTAGE SNAKES & LADDERS', 1, '3.75'],
+  ['VINTAGE SNAKES & LADDERS', 1, '3.75', 'double'],
+  ['RED TOADSTOOL NIGHT LIGHT', 12, '1.65'],
+  ['BLUE PULL BACK RACING CAR', 1, '0.55', 'no customer'],
+  ['RING OF ROSES BIRTHDAY CARD', 12, '0.42'],
+  ['21733 mixed', -96, '0.00', 'price zero'],
+  ['ROSE HEART HAIR SLIDES', 3, '3.75'],
+  ['BLUE/BROWN DOTS UMBRELLA', 3, '5.95'],
+  ['CREAM FELT EASTER BASKET', -6, '1.65', 'cancelled'],
+  ['HOME SWEET HOME DOORMAT', 2, '6.75'],
+];
+const fell = [
+  ['No customer ID', '243,007'],
+  ['Doubles', '34,335'],
+  ['Returns, zero or less', '22,950'],
+  ['Cancelled', '19,494'],
+  ['Price zero', '6,207'],
+];
+// 100 bars = 100 groups of customers; 25 are the big spenders
+const big = new Set([2, 5, 6, 11, 15, 19, 22, 27, 31, 34, 38, 43, 47, 52, 55, 59, 63, 68, 71, 76, 80, 84, 88, 93, 97]);
+const bars = [...Array(100).keys()].map((i) => big.has(i));
 ---
 
-<section class="dive still" aria-label="How a messy table becomes one decision">
-  <div class="dive-stage" data-level="0">
-    <canvas class="dive-dots" aria-hidden="true"></canvas>
-    <ol class="dive-steps">
+<section class="till still" aria-label="How a messy table becomes one decision">
+  <div class="till-stage">
+    <ol class="till-steps">
       <li class="on">
-        <p class="dive-num" data-from="1067371">1,067,371</p>
+        <p class="till-num">1,067,371</p>
         <h2>This is a mess.</h2>
-        <p>Rows and rows of shop data. Something valuable is hidden in here.</p>
+        <p>A shop's sales data, printed like a receipt. Keep scrolling.</p>
       </li>
       <li>
-        <p class="dive-num" data-clean>776,577</p>
+        <p class="till-num" data-clean>776,577</p>
         <h2>First, I clean it.</h2>
-        <p>Double, cancelled and incomplete rows fall out. But who is behind the rest?</p>
+        <p>Double, cancelled and incomplete rows get struck out.</p>
       </li>
       <li>
-        <p class="dive-num">5,852</p>
+        <p class="till-num">5,852</p>
         <h2>Now you see people.</h2>
-        <p>These 100 circles stand for all 5,852 customers. Are they all the same?</p>
+        <p>Behind the clean rows are customers. Are they all the same?</p>
       </li>
       <li>
-        <p class="dive-num">25 of 100</p>
+        <p class="till-num">25 of 100</p>
         <h2>No. A few matter most.</h2>
-        <p>The orange ones bring 69% of the money. The bigger the circle, the more they spend.</p>
+        <p>25 of 100 customers bring 69% of the money.</p>
       </li>
       <li>
         <h2>So: keep these customers happy.</h2>
         <p>Messy data in, one clear decision out. That is what I do.</p>
-        <a class="dive-link" href="/work/online-retail-analysis">See how I found it <span aria-hidden="true">→</span></a>
+        <a class="till-link" href="/work/online-retail-analysis">See how I found it <span aria-hidden="true">→</span></a>
       </li>
     </ol>
-    <button type="button" class="dive-next" hidden><span class="dive-hint-text">Go deeper</span> <span class="dive-arrow" aria-hidden="true">↓</span></button>
-    <p class="dive-key" aria-hidden="true"></p>
+
+    <div class="till-window">
+      <div class="till-paper">
+        <div class="till-block" data-step="0">
+          <p class="till-title">THE SHOP</p>
+          <p class="till-center">Online retail, 1 Dec 2009 to 9 Dec 2011</p>
+          <p class="till-center">A few real rows from 1,067,371</p>
+          <hr />
+          <p class="till-row head"><span>Item</span><span>Qty</span><span>£</span></p>
+        </div>
+        <div class="till-block" data-step="1">
+          {rows.map(([item, qty, price, why]) => (
+            <p class:list={['till-row', { bad: why }]}>
+              <span>{item}</span><span>{qty}</span><span>{price}</span>
+              {why && <em>{why}</em>}
+            </p>
+          ))}
+          <hr />
+          <p class="till-title small">WHAT FELL OUT</p>
+          {fell.map(([why, n]) => <p class="till-pair"><span>{why}</span><span>{n}</span></p>)}
+          <p class="till-fine">Also postage and fees. One row can have two problems, so these overlap.</p>
+          <hr />
+          <p class="till-pair total"><span>Rows left</span><span>776,577</span></p>
+        </div>
+        <div class="till-block" data-step="2">
+          <hr />
+          <p class="till-pair"><span>Orders</span><span>36,594</span></p>
+          <p class="till-pair"><span>Products</span><span>4,619</span></p>
+          <p class="till-pair"><span>Countries</span><span>41</span></p>
+          <p class="till-pair"><span>Money, GBP</span><span>17.07M</span></p>
+          <p class="till-pair total"><span>Customers</span><span>5,852</span></p>
+        </div>
+        <div class="till-block" data-step="3">
+          <hr />
+          <div class="till-bars" role="img" aria-label="100 bars for the customers. 25 tall orange bars stand for the ones who bring 69% of the money.">
+            {bars.map((hot) => <i class:list={{ hot }}></i>)}
+          </div>
+          <p class="till-center">25 of every 100 customers</p>
+          <p class="till-stamp">69%<small>of the money</small></p>
+        </div>
+        <div class="till-block" data-step="4">
+          <hr />
+          <p class="till-title">THANK YOU</p>
+          <p class="till-center">Tear here. Take the decision with you.</p>
+        </div>
+      </div>
+    </div>
+    <div class="till-slot" aria-hidden="true"></div>
   </div>
 </section>
 
 <script>
 // @ts-nocheck
-  // The dive: one scroll story in five levels. Every level is tied to the scroll position,
-  // so visitors can go back up too. Dots push away from the pointer while the data is messy.
+  // Scroll position drives everything, so scrolling up "un-prints" the receipt.
   (() => {
-    const box = document.querySelector('.dive');
+    const box = document.querySelector('.till');
     if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     box.classList.remove('still');
-    const stage = box.querySelector('.dive-stage');
-    const canvas = box.querySelector('canvas');
-    const ctx = canvas.getContext('2d');
-    const steps = [...box.querySelectorAll('.dive-steps li')];
+    const stage = box.querySelector('.till-stage');
+    const view = box.querySelector('.till-window');
+    const paper = box.querySelector('.till-paper');
+    const steps = [...box.querySelectorAll('.till-steps li')];
+    const blocks = [...box.querySelectorAll('.till-block')];
+    const bad = [...box.querySelectorAll('.till-row.bad')];
     const clean = box.querySelector('[data-clean]');
-    const key = box.querySelector('.dive-key');
-    const hint = box.querySelector('.dive-hint-text');
-    const next = box.querySelector('.dive-next');
-    const KEYS = ['1 dot = about 700 rows', '1 dot = about 700 rows', '1 circle = 1% of customers', 'size = money they bring', ''];
-    const HINTS = ['Go deeper', 'Go deeper', 'Even deeper', 'Fall in', ''];
-    const STOPS = [0, 1, 2, 3, 4.75]; // where each level rests, in scroll units
+    const stamp = box.querySelector('.till-stamp');
+    const RAW = 1067371, KEPT = 776577, LINE = 12;
 
-    const END = 5; // scroll units from top to bottom of the story
-    const RAW = 1067371;
-    const KEPT = 776577;
-    const N = 1500;
-    const keep = Math.round((N * KEPT) / RAW);
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const order = [...Array(N).keys()];
-    for (let i = N - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    const dots = order.map((n) => ({
-      n, kept: n < keep, u: rnd(), v: rnd(), r: 1.4 + rnd() * 2.2, ph: rnd() * 6.28, a: rnd() * 6.28, d: Math.sqrt(rnd()),
-      fall: rnd() * 0.45, px: 0, py: 0,
-    }));
-    // 25 of 100 circles are Champions; the one in the middle is where the camera dives in.
-    const FOCUS = 44;
-    const champs = new Set([FOCUS]);
-    while (champs.size < 25) champs.add(Math.floor(rnd() * 100));
-
-    // The fall: every circle gets its own depth, so near ones rush past and far ones wait.
-    const FAR = 9; // depth of the orange circle we land in
-    const depth = [...Array(100).keys()].map((c) => (c === FOCUS ? FAR : 1.2 + rnd() * 7));
-    const stars = [...Array(320)].map(() => ({ a: rnd() * 6.283, d: 0.04 + rnd() * 0.9, z: 0.8 + rnd() * 8, hot: rnd() < 0.2 }));
-
-    let W = 0, H = 0, R = { x: 0, y: 0, w: 0, h: 0 }, grid = { cols: 1, gap: 1 }, cell = 1, ox = 0, oy = 0;
-    const mouse = { x: -999, y: -999 };
-
-    function size() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      W = stage.clientWidth;
-      H = stage.clientHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      R = W > 760
-        ? { x: W * 0.47, y: 100, w: Math.min(W * 0.49, 760), h: H - 180 }
-        : { x: 16, y: Math.max(H * 0.42, 318), w: W - 32, h: Math.max(180, H - Math.max(H * 0.42, 318) - 128) };
-      grid.gap = Math.sqrt((R.w * R.h) / keep);
-      grid.cols = Math.floor(R.w / grid.gap);
-      const side = Math.min(R.w, R.h);
-      cell = side / 10;
-      ox = R.x + (R.w - side) / 2;
-      oy = R.y + (R.h - side) / 2;
-    }
-
-    const clamp = (x) => Math.max(0, Math.min(1, x));
-    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-    const mix = (a, b, t) => a + (b - a) * t;
-    const cx = (c) => ox + (c % 10) * cell + cell / 2;
-    const cy = (c) => oy + Math.floor(c / 10) * cell + cell / 2;
-
-    let level = -1, s = 0, shown = 0;
-    function setLevel(l) {
-      if (l === level) return;
-      level = l;
-      stage.dataset.level = String(l);
-      steps.forEach((el, i) => {
-        el.classList.toggle('on', i === l);
-        el.classList.toggle('past', i < l);
-      });
-      key.textContent = KEYS[l];
-      hint.textContent = HINTS[l];
-      next.hidden = l === 4;
-    }
-
-    let last = 0, cam0 = 0;
-    function frame(now) {
-      const dt = Math.min(50, now - last) / 16.7;
-      last = now;
-      raf = visible ? requestAnimationFrame(frame) : 0;
+    let queued = false;
+    function draw() {
+      queued = false;
       const b = box.getBoundingClientRect();
-      const goal = clamp(-b.top / (b.height - H)) * END;
-      s += (goal - s) * (1 - Math.pow(0.84, dt)); // the camera follows the finger softly
-      if (Math.abs(goal - s) < 0.0005) s = goal;
-      const t = [1, 2, 3].map((k) => ease(clamp((s - (k - 0.65)) / 0.65)));
-      const u = clamp((s - 3.3) / 1.25);
-      const fall = u * u * (3 - 2 * u);
-      const far = Math.hypot(W, H);
-      const cam = FAR * (1 - (cell * 0.45) / (far * 1.1)) * fall;
-      const hx = mix(cx(FOCUS), W / 2, fall), hy = mix(cy(FOCUS), H / 2, fall);
-      const land = (cell * 0.45 * FAR) / (FAR - cam); // size of the orange circle now
-      setLevel(land > far * 0.62 ? 4 : Math.min(3, Math.floor(s + 0.38)));
+      const run = b.height - stage.clientHeight;
+      const p = Math.max(0, Math.min(1, -b.top / run));
+      const h = view.clientHeight;
+      const full = paper.offsetHeight;
+      const start = Math.min(blocks[0].offsetHeight + 40, h);
+      // how much paper has come out; it moves in small jerks, like a real printer
+      const out = Math.round((start + (full - start) * Math.min(1, p / 0.92)) / LINE) * LINE;
+      const shown = p >= 0.92 ? full : Math.min(out, full);
+      paper.style.translate = `0 ${h - shown}px`;
 
-      stage.classList.toggle('diving', fall > 0.003 && level < 4);
+      // a line is struck once it has moved a little way up from the slot
+      let struck = 0;
+      for (const row of bad) {
+        const done = shown - (row.offsetTop + row.offsetHeight) > Math.min(90, h * 0.2);
+        row.classList.toggle('struck', done);
+        if (done) struck++;
+      }
+      clean.textContent = Math.round(RAW - ((RAW - KEPT) * struck) / bad.length).toLocaleString('en-US');
 
-      const rows = Math.round(mix(RAW, KEPT, t[0]));
-      if (rows !== shown) {
-        clean.textContent = rows.toLocaleString('en-US');
-        shown = rows;
-      }
-
-      ctx.clearRect(0, 0, W, H);
-      const dark = level >= 2 || document.documentElement.dataset.theme === 'dark';
-      if (t[1] < 1) {
-        ctx.fillStyle = dark ? '#f1ebdd' : '#1b1b1b';
-        const lost = new Path2D();
-        ctx.beginPath();
-        for (const o of dots) {
-          const wob = 1 - t[0];
-          let x = R.x + o.u * R.w + Math.sin(now / 1500 + o.ph) * 9 * wob;
-          let y = R.y + o.v * R.h + Math.cos(now / 1800 + o.ph) * 9 * wob;
-          let r = o.r;
-          if (o.kept) {
-            const gx = R.x + ((o.n % grid.cols) + 0.5) * grid.gap;
-            const gy = R.y + (Math.floor(o.n / grid.cols) + 0.5) * grid.gap;
-            x = mix(x, gx, t[0]);
-            y = mix(y, gy, t[0]);
-            r = mix(r, Math.min(2.6, grid.gap * 0.3), t[0]);
-            if (t[1] > 0) {
-              const c = o.n % 100;
-              const reach = cell * 0.26 * (1 - t[1] * 0.4);
-              x = mix(x, cx(c) + Math.cos(o.a) * o.d * reach, t[1]);
-              y = mix(y, cy(c) + Math.sin(o.a) * o.d * reach, t[1]);
-            }
-          } else {
-            const f = clamp((t[0] - o.fall) / 0.55);
-            if (f >= 1) continue;
-            y += f * f * (H - y + 20);
-          }
-          // push away from the pointer or finger
-          const dx = x - mouse.x, dy = y - mouse.y, m = Math.hypot(dx, dy);
-          const push = m < 80 && t[1] === 0 ? (80 - m) * 0.55 : 0;
-          o.px += ((push * dx) / (m || 1) - o.px) * 0.14;
-          o.py += ((push * dy) / (m || 1) - o.py) * 0.14;
-          x += o.px;
-          y += o.py;
-          const p = o.kept || t[0] === 0 ? ctx : lost;
-          p.moveTo(x + r, y);
-          p.arc(x, y, r, 0, 6.283);
-        }
-        ctx.fill();
-        ctx.fillStyle = '#8f7f68';
-        ctx.fill(lost);
-      }
-      if (t[1] > 0.35) {
-        const grow = clamp((t[1] - 0.35) / 0.65);
-        const turn = fall * 1.1, cos = Math.cos(turn), sin = Math.sin(turn);
-        const speed = Math.max(-0.5, Math.min(0.5, (cam - cam0) / dt)) * 2.2;
-        const orange = t[2] > 0 ? blend(t[2]) : '#f1ebdd';
-        // data dust: streaks while falling, dots when the visitor stops
-        if (fall > 0 && level < 4) {
-          ctx.lineCap = 'round';
-          for (const o of stars) {
-            const z = o.z - cam;
-            if (z < 0.12) continue;
-            const k = o.z / z, k2 = o.z / Math.max(0.12, z + speed);
-            const dx = Math.cos(o.a + turn) * o.d * far * 0.32, dy = Math.sin(o.a + turn) * o.d * far * 0.32;
-            ctx.globalAlpha = clamp(fall * 14) * clamp(z / 0.6) * 0.85;
-            ctx.strokeStyle = o.hot ? '#ff7a4d' : '#f1ebdd';
-            ctx.lineWidth = Math.min(5, 1.3 * Math.sqrt(k));
-            ctx.beginPath();
-            ctx.moveTo(hx + dx * k2, hy + dy * k2);
-            ctx.lineTo(hx + dx * k + 0.01, hy + dy * k);
-            ctx.stroke();
-          }
-        }
-        if (level < 4) {
-          for (let c = 0; c < 100; c++) {
-            const z = depth[c] - cam;
-            if (c === FOCUS || z < 0.1) continue;
-            const hot = champs.has(c), k = depth[c] / z;
-            const dx = (cx(c) - cx(FOCUS)) * k, dy = (cy(c) - cy(FOCUS)) * k;
-            const x = hx + dx * cos - dy * sin, y = hy + dx * sin + dy * cos;
-            const r = mix(0.29, hot ? 0.45 : 0.175, t[2]) * cell * grow * k;
-            if (x < -r || y < -r || x > W + r || y > H + r) continue;
-            ctx.globalAlpha = clamp(z / 1.1); // near circles fade, so nothing flashes
-            ctx.fillStyle = hot ? orange : '#f1ebdd';
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, 6.283);
-            ctx.fill();
-          }
-        }
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = fall > 0 ? '#e4572e' : orange;
-        ctx.beginPath();
-        ctx.arc(hx, hy, fall > 0 ? land : mix(0.29, 0.45, t[2]) * cell * grow, 0, 6.283);
-        ctx.fill();
-      }
-      cam0 = cam;
+      // the text follows the block that is printing now
+      let step = 0;
+      blocks.forEach((el, i) => {
+        if (shown > el.offsetTop + Math.min(el.offsetHeight * 0.45, 150)) step = i;
+      });
+      steps.forEach((el, i) => {
+        el.classList.toggle('on', i === step);
+        el.classList.toggle('past', i < step);
+      });
+      stamp.classList.toggle('hit', shown >= stamp.offsetTop + stamp.offsetHeight);
+      stage.classList.toggle('torn', p > 0.95);
     }
-    const blend = (t) => `rgb(${mix(241, 228, t) | 0} ${mix(235, 87, t) | 0} ${mix(221, 46, t) | 0})`;
-
-    next.addEventListener('click', () => {
-      const top = scrollY + box.getBoundingClientRect().top;
-      scrollTo({ top: top + ((box.offsetHeight - H) * STOPS[Math.min(4, level + 1)]) / END, behavior: 'smooth' });
-    });
-
-    let raf = 0, visible = false;
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(frame);
-    }).observe(box);
-    addEventListener('resize', size);
-    const move = (e) => {
-      const b = stage.getBoundingClientRect();
-      mouse.x = e.clientX - b.left;
-      mouse.y = e.clientY - b.top;
+    const ask = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(draw);
+      }
     };
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerdown', move);
-    for (const n of ['pointerleave', 'pointerup', 'pointercancel']) stage.addEventListener(n, () => (mouse.x = mouse.y = -999));
-    size();
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    document.fonts?.ready.then(ask);
+    draw();
   })();
 </script>
 
 <style>
-  .dive {
+  .till {
     position: relative;
-    height: 580vh;
+    height: 520vh;
     width: 100vw;
     margin: clamp(4rem, 9vh, 5.5rem) calc(50% - 50vw) 0;
   }
 
-  .dive-stage {
-    --d-bg: #f1ebdd;
-    --d-ink: #1b1b1b;
-    --d-hot: #a8340c;
+  .till-stage {
+    --t-bg: #e9e0cc;
+    --t-ink: #1b1b1b;
+    --t-hot: #a8340c;
+    --t-side: max(1.25rem, calc(50vw - 580px));
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100svh;
     overflow: hidden;
-    background: var(--d-bg);
-    color: var(--d-ink);
-    transition: background-color 0.7s ease, color 0.5s ease;
+    background: var(--t-bg);
+    color: var(--t-ink);
   }
 
-  /* in the dark theme the story starts dark too */
-  :global([data-theme='dark']) .dive-stage[data-level='0'],
-  :global([data-theme='dark']) .dive-stage[data-level='1'] {
-    --d-bg: #121212;
-    --d-ink: #f1ebdd;
-    --d-hot: #ff7a4d;
+  :global([data-theme='dark']) .till-stage {
+    --t-bg: #121212;
+    --t-ink: #f1ebdd;
+    --t-hot: #ff7a4d;
   }
 
-  .dive-stage[data-level='2'],
-  .dive-stage[data-level='3'] {
-    --d-bg: #141210;
-    --d-ink: #f1ebdd;
-    --d-hot: #ff7a4d;
-  }
-
-  .dive-stage[data-level='4'] {
-    --d-bg: #e4572e;
-    --d-ink: #111111;
-    --d-hot: #111111;
-  }
-
-  .dive-dots {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .dive-steps {
+  /* the text on the side */
+  .till-steps {
     list-style: none;
     margin: 0;
     padding: 0;
     position: absolute;
-    left: max(1.25rem, calc(50vw - 580px));
+    left: var(--t-side);
     top: 50%;
     width: min(27rem, 38vw);
   }
 
-  .dive-steps li {
+  .till-steps li {
     position: absolute;
     left: 0;
     right: 0;
-    translate: 0 calc(-50% + 2.5rem);
+    translate: 0 calc(-50% + 2rem);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.35s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s;
+    transition: opacity 0.3s ease, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.3s;
   }
 
-  .dive-steps li.past {
-    translate: 0 calc(-50% - 2.5rem);
+  .till-steps li.past {
+    translate: 0 calc(-50% - 2rem);
   }
 
-  .dive-steps li.on {
+  .till-steps li.on {
     opacity: 1;
     visibility: visible;
     translate: 0 -50%;
-    transition-delay: 0.12s, 0.12s, 0s;
+    transition-delay: 0.1s, 0.1s, 0s;
   }
 
-  .dive-stage.diving .dive-steps li,
-  .dive-stage.diving .dive-next,
-  .dive-stage.diving .dive-key {
-    opacity: 0;
-    transition-delay: 0s;
-  }
-
-  .dive-num {
+  .till-num {
     margin: 0 0 0.5rem;
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     font-weight: 700;
-    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-size: clamp(2.5rem, 5.5vw, 4.5rem);
     line-height: 1;
-    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    color: var(--d-hot);
+    color: var(--t-hot);
   }
 
-  .dive-steps h2 {
+  .till-steps h2 {
     margin: 0 0 0.75rem;
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 500;
@@ -374,20 +255,16 @@
     color: inherit;
   }
 
-  .dive-steps li p:not(.dive-num) {
+  .till-steps li p:not(.till-num) {
     margin: 0;
     font-size: 1.125rem;
     line-height: 1.55;
     color: inherit;
   }
 
-  .dive-steps li:last-child h2 {
-    font-size: clamp(2.4rem, 5vw, 4.25rem);
-  }
-
-  .dive-link {
+  .till-link {
     display: inline-block;
-    margin-top: 1.75rem;
+    margin-top: 1.5rem;
     padding: 0.95rem 1.4rem;
     border-radius: 8px;
     background: #111111;
@@ -397,127 +274,334 @@
     text-decoration: none;
   }
 
-  .dive-link:hover {
-    background: #2b2825;
-    color: #f1ebdd;
+  :global([data-theme='dark']) .till-link {
+    background: #f1ebdd;
+    color: #111111;
   }
 
-  .dive-link:focus-visible {
-    outline: 3px solid #111111;
+  .till-link:focus-visible {
+    outline: 3px solid var(--t-hot);
     outline-offset: 3px;
   }
 
-  .dive-next {
+  /* the printer and the paper */
+  .till-window,
+  .till-slot {
     position: absolute;
-    left: max(1.25rem, calc(50vw - 580px));
-    bottom: 2rem;
-    min-height: 48px;
-    padding: 0 1.3rem;
-    border: 0;
-    border-radius: 8px;
-    background: var(--d-ink);
-    color: var(--d-bg);
+    right: max(1.25rem, calc(50vw - 520px));
+    width: min(27rem, 46vw);
+  }
+
+  .till-window {
+    top: 0;
+    bottom: 4.5rem;
+    overflow: hidden;
+  }
+
+  .till-slot {
+    bottom: 3.25rem;
+    height: 1.25rem;
+    margin-inline: -1rem;
+    width: calc(min(27rem, 46vw) + 2rem);
+    border-radius: 10px;
+    background: #111111;
+    box-shadow: 0 -10px 24px rgb(228 87 46 / 0.35);
+    transition: translate 0.5s ease;
+  }
+
+  .till-paper {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    padding: 2rem 1.4rem 1.5rem;
+    background: #fffdf7;
+    color: #1b1b1b;
     font-family: 'DM Mono', ui-monospace, monospace;
-    font-size: 0.95rem;
-    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+    transition: translate 0.12s linear, rotate 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+    /* zigzag tear at the top */
+    clip-path: polygon(0 10px, 4% 0, 8% 10px, 12% 0, 16% 10px, 20% 0, 24% 10px, 28% 0, 32% 10px, 36% 0, 40% 10px, 44% 0, 48% 10px, 52% 0, 56% 10px, 60% 0, 64% 10px, 68% 0, 72% 10px, 76% 0, 80% 10px, 84% 0, 88% 10px, 92% 0, 96% 10px, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .till-paper p {
+    margin: 0;
+  }
+
+  .till-paper hr {
+    margin: 0.9rem 0;
+    border: 0;
+    border-top: 2px dashed #1b1b1b;
+  }
+
+  .till-title {
+    text-align: center;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .till-title.small {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem !important;
+  }
+
+  .till-center,
+  .till-fine {
+    text-align: center;
+  }
+
+  .till-fine {
+    margin-top: 0.4rem !important;
+    font-size: 0.72rem;
+  }
+
+  .till-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.6rem 2.8rem;
+    gap: 0.4rem;
+    padding: 0.22rem 0;
+    text-align: right;
+  }
+
+  .till-row span:first-child {
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .till-row.head {
+    font-weight: 500;
+    border-bottom: 1px solid #1b1b1b;
+  }
+
+  /* the orange pen: a line across bad rows, then the reason */
+  .till-row.bad::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: 50%;
+    height: 3px;
+    background: #e4572e;
+    transform: scaleX(0);
+    transform-origin: left;
+    rotate: -0.6deg;
+    transition: transform 0.28s ease-out;
+  }
+
+  .till-row em {
+    position: absolute;
+    right: 5.8rem;
+    top: 50%;
+    padding: 0 0.4rem;
+    border: 2px solid #a8340c;
+    background: #fffdf7;
+    color: #a8340c;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    translate: 0 -50%;
+    rotate: -6deg;
+    opacity: 0;
+    scale: 2;
+    z-index: 1;
+    transition: opacity 0.15s, scale 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .till-row.struck::after,
+  .till.still .till-row.bad::after {
+    transform: scaleX(1);
+  }
+
+  .till-row.struck em,
+  .till.still .till-row em {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .till-row.struck span {
+    opacity: 0.45;
     transition: opacity 0.3s;
   }
 
-  .dive-next:focus-visible {
-    outline: 3px solid var(--d-hot);
-    outline-offset: 3px;
+  .till-pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.12rem 0;
   }
 
-  .dive-next[hidden] {
-    display: none;
+  .till-pair.total {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.45rem;
   }
 
-  .dive-key {
-    position: absolute;
-    bottom: 2.6rem;
-    margin: 0;
-    font-family: 'DM Mono', ui-monospace, monospace;
-    font-size: 0.82rem;
-    color: inherit;
+  .till-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    height: 5.5rem;
+    margin-bottom: 0.5rem;
   }
 
-  .dive-key {
-    right: max(1.25rem, calc(50vw - 580px));
+  .till-bars i {
+    flex: 1;
+    height: 40%;
+    background: #1b1b1b;
   }
 
-  .dive-arrow {
-    display: inline-block;
-    animation: dive-nudge 1.4s ease-in-out infinite;
+  .till-bars i.hot {
+    height: 100%;
+    background: #e4572e;
   }
 
-  .dive-stage[data-level='4'] .dive-next,
-  .dive-stage[data-level='4'] .dive-key {
+  .till-stamp {
+    width: max-content;
+    margin: 1rem auto 0.5rem !important;
+    padding: 0.2rem 1.2rem 0.5rem;
+    border: 6px double #a8340c;
+    color: #a8340c;
+    text-align: center;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(4rem, 8vw, 6rem);
+    line-height: 1;
+    rotate: -7deg;
     opacity: 0;
+    scale: 2.6;
+    transition: opacity 0.2s, scale 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
   }
 
-  @keyframes dive-nudge {
-    50% {
-      transform: translateY(5px);
-    }
+  .till-stamp small {
+    display: block;
+    font-size: 1rem;
+  }
+
+  .till-stamp.hit,
+  .till.still .till-stamp {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* the end: the receipt rips off the printer */
+  .till-stage.torn .till-paper {
+    rotate: -3deg;
+    margin-top: -2rem;
+    clip-path: polygon(0 10px, 4% 0, 8% 10px, 12% 0, 16% 10px, 20% 0, 24% 10px, 28% 0, 32% 10px, 36% 0, 40% 10px, 44% 0, 48% 10px, 52% 0, 56% 10px, 60% 0, 64% 10px, 68% 0, 72% 10px, 76% 0, 80% 10px, 84% 0, 88% 10px, 92% 0, 96% 10px, 100% 0, 100% calc(100% - 10px), 96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%, 76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px), 56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%, 36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px), 16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0 100%);
+  }
+
+  .till-stage.torn .till-slot {
+    translate: 0 6rem;
   }
 
   @media (max-width: 760px) {
-    .dive-next {
-      bottom: 3.25rem;
-    }
-
-    .dive-key {
-      bottom: 1.1rem;
-    }
-
-    .dive-steps {
-      top: 7.75rem;
+    .till-steps {
+      top: 7rem;
+      left: 1.25rem;
       right: 1.25rem;
       width: auto;
     }
 
-    .dive-steps li,
-    .dive-steps li.past,
-    .dive-steps li.on {
+    .till-steps li,
+    .till-steps li.past,
+    .till-steps li.on {
       translate: 0 0;
     }
 
-    .dive-steps li p:not(.dive-num) {
-      font-size: 1.0625rem;
+    .till-num {
+      font-size: 2.5rem;
     }
 
-    .dive-steps li:last-child {
-      top: 14vh;
+    .till-steps h2 {
+      font-size: 1.75rem;
+    }
+
+    .till-steps li p:not(.till-num) {
+      font-size: 1rem;
+    }
+
+    .till-link {
+      margin-top: 0.75rem;
+      padding: 0.7rem 1rem;
+    }
+
+    .till-window,
+    .till-slot {
+      right: 1.25rem;
+      left: 1.25rem;
+      width: auto;
+    }
+
+    .till-window {
+      top: 20.75rem;
+      bottom: 3rem;
+    }
+
+    .till-slot {
+      bottom: 1.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      margin-inline: 0;
+    }
+
+    .till-paper {
+      font-size: 0.74rem;
+      padding-inline: 0.9rem;
+    }
+
+    .till-row em {
+      right: 5.4rem;
     }
   }
 
-  /* No motion wanted, or no script: the same story as a plain list */
-  .dive.still {
+  /* No motion wanted, or no script: the whole receipt, already marked */
+  .till.still {
     height: auto;
   }
 
-  .dive.still .dive-stage {
+  .till.still .till-stage {
     position: static;
     height: auto;
-    padding: 3rem max(1.25rem, calc(50vw - 580px));
+    padding: 3rem 1.25rem;
+    overflow: visible;
   }
 
-  .dive.still .dive-steps,
-  .dive.still .dive-steps li {
+  .till.still .till-steps,
+  .till.still .till-steps li {
     position: static;
     width: auto;
+    max-width: 30rem;
+    margin-inline: auto;
     opacity: 1;
     visibility: visible;
     translate: none;
   }
 
-  .dive.still .dive-steps li + li {
-    margin-top: 2.75rem;
+  .till.still .till-steps li + li {
+    margin-top: 2.5rem;
   }
 
-  .dive.still .dive-dots,
-  .dive.still .dive-next,
-  .dive.still .dive-key {
+  .till.still .till-window,
+  .till.still .till-paper {
+    position: static;
+    overflow: visible;
+  }
+
+  .till.still .till-window {
+    width: auto;
+    max-width: 27rem;
+    margin: 3rem auto 0;
+  }
+
+  .till.still .till-slot {
     display: none;
   }
 </style>
