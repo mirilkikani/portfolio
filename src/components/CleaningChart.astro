@@ -1,0 +1,245 @@
+---
+// "How I clean a million rows": the real cleaning run of the Online Retail case study. When the
+// chart comes into view the bars fill, and for a few seconds dots fall from the raw rows to the
+// rule that removed them or to the kept rows. It was the Home hero until 27.12.2026.
+// Reduced motion and no-JS: the same chart, static and complete.
+import { cleaning, fmt, RAW, KEPT } from '../data/cleaning';
+
+const rows = cleaning.map((r) => ({ ...r, w: Math.max((r.value / RAW) * 100, 0.25) }));
+---
+
+<section class="cleaning" aria-labelledby="cleaning-title">
+  <h2 id="cleaning-title" class="eyebrow" data-reveal>How I clean a million rows</h2>
+  <canvas class="dots" aria-hidden="true"></canvas>
+  <figure class="chart">
+    <ol class="bars">
+      {rows.map((r) => (
+        <li class={`bar bar--${r.kind}`} style={`--w: ${r.w.toFixed(3)}%`}>
+          <span class="bar-label">{r.label}</span>
+          <span class="bar-track">
+            <span class="bar-fill" data-bar={r.id}></span>
+          </span>
+          <span class="bar-val">{r.kind === 'rule' ? `−${fmt(r.value)}` : fmt(r.value)}</span>
+        </li>
+      ))}
+    </ol>
+    <figcaption>
+      Online Retail II, cleaned in SQL: {fmt(RAW)} rows in, {fmt(KEPT)} kept. One row can break
+      several rules, so the counts overlap.
+      <a href="/work/online-retail-analysis">Read the case study <span class="arrow">→</span></a>
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { cleaning, RAW, KEPT } from '../data/cleaning';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const chart = document.querySelector<HTMLElement>('.cleaning')!;
+  const canvas = chart.querySelector<HTMLCanvasElement>('.dots')!;
+  const ctx = canvas.getContext('2d')!;
+
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Faller = { x0: number; y0: number; x1: number; y1: number; t: number; d: number; kept: boolean };
+  let rects: Record<string, Rect> = {};
+  let fallers: Faller[] = [];
+  let left = 6; // seconds in which new dots start
+  let wait = 0;
+
+  function measure() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const box = chart.getBoundingClientRect();
+    canvas.width = Math.round(box.width * dpr);
+    canvas.height = Math.round(box.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rects = {};
+    chart.querySelectorAll<HTMLElement>('[data-bar]').forEach((el) => {
+      // offsetWidth ignores the scaleX of the fill, so this is the final bar
+      const track = el.parentElement!.getBoundingClientRect();
+      rects[el.dataset.bar!] = {
+        x: track.left - box.left,
+        y: track.top - box.top + el.offsetTop,
+        w: Math.max(el.offsetWidth, 3),
+        h: el.offsetHeight,
+      };
+    });
+  }
+
+  const ruleRows = cleaning.filter((r) => r.kind === 'rule');
+  const ruleSum = ruleRows.reduce((s, r) => s + r.value, 0);
+
+  function spawn() {
+    const { raw, kept } = rects;
+    if (!raw || !kept) return;
+    const x0 = raw.x + Math.random() * raw.w;
+    const isKept = Math.random() < KEPT / RAW;
+    let dest = kept;
+    if (!isKept) {
+      let pick = Math.random() * ruleSum;
+      for (const r of ruleRows) {
+        pick -= r.value;
+        if (pick <= 0) {
+          dest = rects[r.id];
+          break;
+        }
+      }
+    }
+    const x1 = x0 + 12 + Math.random() * 36;
+    fallers.push({
+      x0,
+      y0: raw.y + raw.h / 2,
+      x1: isKept ? Math.min(x1, kept.x + kept.w - 3) : x1,
+      y1: dest.y + dest.h / 2,
+      t: 0,
+      d: 2.2 + Math.random() * 1.4,
+      kept: isKept,
+    });
+  }
+
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function draw(_time: number, deltaTime: number) {
+    const dt = Math.min(deltaTime, 50) / 1000;
+    const s = getComputedStyle(chart); // the theme can change while the dots fall
+    const accent = s.getPropertyValue('--accent');
+    const grey = s.getPropertyValue('--dot-grey');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    left -= dt;
+    for (wait += dt; wait > 0.09; wait -= 0.09) if (left > 0) spawn();
+    fallers = fallers.filter((f) => f.t < 1);
+    for (const f of fallers) {
+      f.t = Math.min(f.t + dt / f.d, 1);
+      const x = f.x0 + (f.x1 - f.x0) * f.t;
+      const y = f.y0 + (f.y1 - f.y0) * ease(f.t);
+      ctx.globalAlpha = (f.t < 0.12 ? f.t / 0.12 : f.t > 0.8 ? (1 - f.t) / 0.2 : 1) * (f.kept ? 0.95 : 0.7);
+      ctx.fillStyle = f.kept ? (f.t > 0.55 ? accent : s.color) : grey;
+      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    }
+    if (left <= 0 && !fallers.length) gsap.ticker.remove(draw);
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const keptVal = chart.querySelector<HTMLElement>('.bar--kept .bar-val')!;
+    const counter = { v: RAW };
+    const tick = () => (keptVal.textContent = Math.round(counter.v).toLocaleString('en-US'));
+    gsap.set('.bar-fill', { scaleX: 0 });
+    tick();
+    ScrollTrigger.create({
+      trigger: chart.querySelector('.bars'),
+      start: 'top 80%',
+      once: true,
+      onEnter: () => {
+        gsap.to('.bar-fill', { scaleX: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' });
+        gsap.to(counter, { v: KEPT, duration: 1.3, ease: 'power2.inOut', onUpdate: tick });
+        new ResizeObserver(measure).observe(chart);
+        gsap.ticker.add(draw);
+      },
+    });
+  }
+</script>
+
+<style>
+  .cleaning {
+    position: relative;
+    margin-top: clamp(4rem, 9vh, 5.5rem);
+  }
+
+  .dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .chart {
+    margin: 0;
+  }
+
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 15rem 1fr 7.5rem;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.5rem 0;
+  }
+
+  .bar-label {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    position: relative;
+    display: block;
+    height: 0.875rem;
+  }
+
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: var(--w);
+    min-width: 3px;
+    border-radius: 3px;
+    background: var(--text);
+    transform-origin: left center;
+  }
+
+  .bar-val {
+    text-align: right;
+    font-family: var(--num);
+    font-weight: 700;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .bar--kept .bar-fill {
+    background: var(--accent);
+  }
+
+  .bar--kept .bar-label,
+  .bar--kept .bar-val {
+    color: var(--text);
+  }
+
+  figcaption {
+    max-width: 46rem;
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  figcaption a {
+    display: block;
+    width: fit-content;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 700px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .bar-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>
