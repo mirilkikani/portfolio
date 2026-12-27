@@ -236,6 +236,13 @@ const person = {
             el.classList.add('in');
             el.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
             seen.unobserve(el);
+            // a fast scroll on a slow computer can skip parts: show everything before this one too
+            for (const other of document.querySelectorAll('[data-reveal]:not(.in)')) {
+              if (other.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
+                other.classList.add('in');
+                seen.unobserve(other);
+              }
+            }
           }
         },
         // as soon as a part is 8% into the screen, however tall it is
