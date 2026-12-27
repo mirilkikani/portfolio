@@ -7,6 +7,16 @@ const short = (n: number) => (n >= 1e6 ? `£${(n / 1e6).toFixed(2)}M` : `£${Mat
 const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const max = Math.max(...data.months.map((m) => m.revenue));
 const peakIds = [...data.months].sort((a, b) => b.revenue - a.revenue).slice(0, 2).map((m) => m.month);
+const full = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const lists = [
+  { key: 'countries' as const, title: 'Top countries' },
+  { key: 'products' as const, title: 'Top products' },
+];
+// What the page script needs: the whole period first, then each month.
+const periods = [
+  { label: 'All two years', ...data.all },
+  ...data.months.map((m) => ({ ...m, label: `${full[Number(m.month.slice(5)) - 1]} ${m.month.slice(0, 4)}` })),
+];
 const months = data.months.map((m, i) => {
   const [year, month] = m.month.split('-');
   return {
@@ -41,24 +51,110 @@ const months = data.months.map((m, i) => {
 
   <section class="sky" data-reveal aria-labelledby="sky-title">
     <h2 id="sky-title">Revenue by month</h2>
+    <p class="hint">Click a month to see its numbers.</p>
+    <div class="readout">
+      <p class="period" aria-live="polite">All two years</p>
+      <dl>
+        <div><dt>revenue</dt><dd data-v="revenue">{pounds(data.all.revenue)}</dd></div>
+        <div><dt>orders</dt><dd data-v="orders">{data.all.orders.toLocaleString('en-US')}</dd></div>
+        <div><dt>customers</dt><dd data-v="customers">{data.all.customers.toLocaleString('en-US')}</dd></div>
+      </dl>
+      <button type="button" class="reset" hidden>Show all months</button>
+    </div>
     <ol>
       {months.map((m) => (
-        <li class:list={{ peak: m.peak }} style={`--h: ${m.height}%; --i: ${m.i}`} title={`${m.name}: ${pounds(m.revenue)}`}>
-          {m.peak && <b aria-hidden="true">{short(m.revenue)}</b>}
-          <i aria-hidden="true"></i>
-          <span aria-hidden="true">{m.letter}<em>{m.year}</em></span>
-          <span class="sr">{m.name}: {pounds(m.revenue)}</span>
+        <li class:list={{ peak: m.peak }} style={`--h: ${m.height}%; --i: ${m.i}`}>
+          <button type="button" data-p={m.i + 1} aria-pressed="false" aria-label={`${m.name}: ${pounds(m.revenue)}`} title={`${m.name}: ${pounds(m.revenue)}`}>
+            {m.peak && <b aria-hidden="true">{short(m.revenue)}</b>}
+            <i aria-hidden="true"></i>
+            <span aria-hidden="true">{m.letter}<em>{m.year}</em></span>
+          </button>
         </li>
       ))}
     </ol>
   </section>
 
+  <div class="tops" data-reveal>
+    {lists.map((l) => (
+      <section class="sec">
+        <h2 class="sec-title">{l.title}</h2>
+        <ol data-list={l.key}>
+          {data.all[l.key].map(([name, value]) => (
+            <li style={`--w: ${Number(value) / Number(data.all[l.key][0][1])}`}>
+              <span>{name}</span><strong>{pounds(Number(value))}</strong><i aria-hidden="true"></i>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <script type="application/json" id="periods" set:html={JSON.stringify(periods).replace(/</g, '\\u003c')}></script>
+
   <p class="source">
     Data: Online Retail II (Daqing Chen), UCI Machine Learning Repository, CC BY 4.0. Cancelled orders, returns and rows
     without a customer are removed. The chart leaves out December 2011, which ends on day 9.
-    <a href="/work/online-retail-analysis">How the data was cleaned</a>
+    {' '}<a href="/work/online-retail-analysis">How the data was cleaned</a>
   </p>
 </BaseLayout>
+
+<script>
+  type Row = [string, number];
+  type Period = { label: string; revenue: number; orders: number; customers: number; countries: Row[]; products: Row[] };
+  const source = document.getElementById('periods');
+  if (source) {
+    const periods: Period[] = JSON.parse(source.textContent!);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bars = document.querySelectorAll<HTMLButtonElement>('.sky button[data-p]');
+    const reset = document.querySelector<HTMLButtonElement>('.sky .reset')!;
+    const cells = document.querySelectorAll<HTMLElement>('.readout [data-v]');
+    const running = new Map<HTMLElement, number>();
+    let picked = 0;
+
+    // Roll a number from where it is now to the new value.
+    function roll(el: HTMLElement, to: number, prefix: string) {
+      const from = Number(el.textContent!.replace(/[^0-9]/g, ''));
+      const start = performance.now();
+      cancelAnimationFrame(running.get(el) ?? 0);
+      const step = (now: number) => {
+        const t = calm ? 1 : Math.min((now - start) / 700, 1);
+        el.textContent = prefix + Math.round(from + (to - from) * (1 - (1 - t) ** 3)).toLocaleString('en-US');
+        if (t < 1) running.set(el, requestAnimationFrame(step));
+      };
+      running.set(el, requestAnimationFrame(step));
+    }
+
+    function show(n: number) {
+      picked = n;
+      const p = periods[n];
+      document.querySelector('.period')!.textContent = p.label;
+      cells.forEach((el) => {
+        const key = el.dataset.v as 'revenue' | 'orders' | 'customers';
+        roll(el, p[key], key === 'revenue' ? '£' : '');
+      });
+      document.querySelectorAll<HTMLOListElement>('[data-list]').forEach((list) => {
+        const rows = p[list.dataset.list as 'countries' | 'products'];
+        [...list.children].forEach((li, i) => {
+          const row = rows[i];
+          (li as HTMLElement).hidden = !row;
+          if (!row) return;
+          (li as HTMLElement).style.setProperty('--w', String(row[1] / rows[0][1]));
+          li.querySelector('span')!.textContent = row[0];
+          roll(li.querySelector('strong')!, row[1], '£');
+        });
+      });
+      bars.forEach((bar) => bar.setAttribute('aria-pressed', String(Number(bar.dataset.p) === n)));
+      document.querySelector('.sky')!.classList.toggle('picking', n > 0);
+      reset.hidden = n === 0;
+    }
+
+    bars.forEach((bar) => bar.addEventListener('click', () => {
+      const n = Number(bar.dataset.p);
+      show(n === picked ? 0 : n);
+    }));
+    reset.addEventListener('click', () => show(0));
+  }
+</script>
 
 <style>
   .totals { margin-top: 3.5rem; border-top: 1px solid var(--line); }
@@ -71,12 +167,35 @@ const months = data.months.map((m, i) => {
   .totals li strong { font-size: clamp(2rem, 6vw, 4rem); }
 
   .sky { margin-top: 3.5rem; padding: clamp(1rem, 3vw, 2.25rem); border-radius: var(--r-card); background: var(--card); color: var(--card-text); }
-  .sky h2 { margin: 0 0 2.5rem; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 500; }
-  .sky ol { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(2px, 0.7vw, 10px); height: clamp(280px, 52vh, 460px); margin: 0; padding: 0 0 2.6rem; list-style: none; }
-  .sky li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
-  .sky i { display: block; height: var(--h); border-radius: 4px 4px 0 0; background: rgb(241 235 221 / 0.34); transform-origin: bottom; }
+  .sky h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 500; }
+  .sky ol { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(2px, 0.7vw, 10px); height: clamp(240px, 38vh, 380px); margin: 0; padding: 0 0 2.6rem; list-style: none; }
+  .sky li { position: relative; min-width: 0; }
+  .sky li button { position: relative; }
+  .sky li button { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .sky li button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sky i { display: block; flex: none; height: var(--h); border-radius: 4px 4px 0 0; background: rgb(241 235 221 / 0.34); transform-origin: bottom; }
   .sky li.peak i { background: var(--accent); box-shadow: 0 0 34px -4px var(--accent); }
-  .sky li:hover i { background: var(--card-text); }
+  .sky button:hover i { background: var(--card-text); }
+  .sky.picking li.peak i { background: rgb(228 87 46 / 0.45); box-shadow: none; }
+  .sky.picking b { visibility: hidden; }
+  .sky.picking button[aria-pressed='true'] i { background: var(--accent); box-shadow: 0 0 34px -4px var(--accent); }
+  .sky button[aria-pressed='true'] span { color: var(--accent); font-weight: 500; }
+  .hint { margin: 0.35rem 0 1.25rem; font-family: var(--mono); font-size: 0.8rem; opacity: 0.75; }
+  .readout { margin-bottom: 2.5rem; min-height: 12.5rem; }
+  .period { margin: 0 0 0.5rem; font-family: var(--font-head); font-size: clamp(1.25rem, 2.4vw, 1.75rem); color: var(--accent); }
+  .readout dl { display: flex; flex-wrap: wrap; gap: 0.75rem clamp(1.25rem, 5vw, 3.5rem); margin: 0; }
+  .readout dl div { display: flex; flex-direction: column-reverse; }
+  .readout dt { font-family: var(--mono); font-size: 0.75rem; opacity: 0.75; }
+  .readout dd { margin: 0; font-family: var(--num); font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2.5rem); font-variant-numeric: tabular-nums; }
+  .reset { min-height: 44px; margin-top: 0.75rem; padding: 0 1rem; border: 1px solid var(--card-line); border-radius: var(--r-btn); background: none; color: inherit; font-family: var(--mono); font-size: 0.8rem; cursor: pointer; }
+  .reset[hidden] { display: none; }
+  .tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: 3rem; }
+  .tops ol { margin: 0; padding: 0; list-style: none; }
+  .tops li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; padding: 0.7rem 0; }
+  .tops li[hidden] { display: none; }
+  .tops span { overflow-wrap: break-word; }
+  .tops strong { font-family: var(--num); font-variant-numeric: tabular-nums; }
+  .tops i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--accent); transform-origin: left; transform: scaleX(var(--w)); }
   .sky b { position: absolute; bottom: calc(var(--h) * 0.9 + 2.2rem); left: 50%; transform: translateX(-50%); font-family: var(--num); font-size: clamp(0.72rem, 1.5vw, 1.15rem); white-space: nowrap; color: var(--accent); }
   .sky span[aria-hidden] { position: absolute; top: 100%; left: 0; right: 0; padding-top: 0.5rem; text-align: center; font-family: var(--mono); font-size: 0.7rem; }
   .sky em { display: block; width: max-content; font-style: normal; opacity: 0.7; }
@@ -88,6 +207,7 @@ const months = data.months.map((m, i) => {
     :global(.js) .sky b { opacity: 0; transition: opacity 0.4s 1.9s; }
     :global(.js) .sky.in i { transform: none; }
     :global(.js) .sky.in b { opacity: 1; }
+    .tops i { transition: transform 0.7s cubic-bezier(0.2, 1.2, 0.35, 1); }
   }
 
   @media (max-width: 700px) { .sky li:first-child em { display: none; } }
