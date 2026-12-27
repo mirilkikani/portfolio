@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import data from '../data/sales-dashboard.json';
+
+const pounds = (n: number) => `£${n.toLocaleString('en-US')}`;
+const short = (n: number) => (n >= 1e6 ? `£${(n / 1e6).toFixed(2)}M` : `£${Math.round(n / 1000)}K`);
+const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const max = Math.max(...data.months.map((m) => m.revenue));
+const peakIds = [...data.months].sort((a, b) => b.revenue - a.revenue).slice(0, 2).map((m) => m.month);
+const months = data.months.map((m, i) => {
+  const [year, month] = m.month.split('-');
+  return {
+    ...m,
+    i,
+    name: `${names[Number(month) - 1]} ${year}`,
+    letter: names[Number(month) - 1][0],
+    year: i === 0 || month === '01' ? year : '',
+    height: ((m.revenue / max) * 100).toFixed(1),
+    peak: peakIds.includes(m.month),
+  };
+});
+---
+
+<BaseLayout
+  title="Sales dashboard - Miril Kikani"
+  description="Two years of online shop sales in one dashboard, built from the Online Retail II data."
+>
+  <header class="head">
+    <p class="page-kicker">Online Retail II · cleaned in SQL</p>
+    <h1 class="page-title">Sales dashboard</h1>
+    <p class="page-lead">Two years of a UK online gift shop, December 2009 to December 2011.</p>
+  </header>
+
+  <section class="totals" data-reveal aria-label="Totals">
+    <p class="big"><strong data-count={pounds(data.all.revenue)}>{pounds(data.all.revenue)}</strong><span>revenue</span></p>
+    <ul>
+      <li><strong data-count={data.all.orders.toLocaleString('en-US')}>{data.all.orders.toLocaleString('en-US')}</strong><span>orders</span></li>
+      <li><strong data-count={data.all.customers.toLocaleString('en-US')}>{data.all.customers.toLocaleString('en-US')}</strong><span>customers</span></li>
+    </ul>
+  </section>
+
+  <section class="sky" data-reveal aria-labelledby="sky-title">
+    <h2 id="sky-title">Revenue by month</h2>
+    <ol>
+      {months.map((m) => (
+        <li class:list={{ peak: m.peak }} style={`--h: ${m.height}%; --i: ${m.i}`} title={`${m.name}: ${pounds(m.revenue)}`}>
+          {m.peak && <b aria-hidden="true">{short(m.revenue)}</b>}
+          <i aria-hidden="true"></i>
+          <span aria-hidden="true">{m.letter}<em>{m.year}</em></span>
+          <span class="sr">{m.name}: {pounds(m.revenue)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <p class="source">
+    Data: Online Retail II (Daqing Chen), UCI Machine Learning Repository, CC BY 4.0. Cancelled orders, returns and rows
+    without a customer are removed. The chart leaves out December 2011, which ends on day 9.
+    <a href="/work/online-retail-analysis">How the data was cleaned</a>
+  </p>
+</BaseLayout>
+
+<style>
+  .totals { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+  .totals p, .totals ul { margin: 0; padding: 0; list-style: none; }
+  .totals strong { display: block; font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.04em; }
+  .totals span { display: block; margin-top: 0.4rem; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+  .big { padding: 1.75rem 0; }
+  .big strong { font-size: clamp(2.9rem, 12.4vw, 9.4rem); color: var(--accent); }
+  .totals ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .totals li strong { font-size: clamp(2rem, 6vw, 4rem); }
+
+  .sky { margin-top: 3.5rem; padding: clamp(1rem, 3vw, 2.25rem); border-radius: var(--r-card); background: var(--card); color: var(--card-text); }
+  .sky h2 { margin: 0 0 2.5rem; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 500; }
+  .sky ol { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(2px, 0.7vw, 10px); height: clamp(280px, 52vh, 460px); margin: 0; padding: 0 0 2.6rem; list-style: none; }
+  .sky li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+  .sky i { display: block; height: var(--h); border-radius: 4px 4px 0 0; background: rgb(241 235 221 / 0.34); transform-origin: bottom; }
+  .sky li.peak i { background: var(--accent); box-shadow: 0 0 34px -4px var(--accent); }
+  .sky li:hover i { background: var(--card-text); }
+  .sky b { position: absolute; bottom: calc(var(--h) * 0.9 + 2.2rem); left: 50%; transform: translateX(-50%); font-family: var(--num); font-size: clamp(0.72rem, 1.5vw, 1.15rem); white-space: nowrap; color: var(--accent); }
+  .sky span[aria-hidden] { position: absolute; top: 100%; left: 0; right: 0; padding-top: 0.5rem; text-align: center; font-family: var(--mono); font-size: 0.7rem; }
+  .sky em { display: block; width: max-content; font-style: normal; opacity: 0.7; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* The bars wait flat, then rise one after another when the chart is on screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .sky i { transform: scaleY(0); transition: transform 0.9s cubic-bezier(0.2, 1.35, 0.35, 1); transition-delay: calc(var(--i) * 60ms); }
+    :global(.js) .sky b { opacity: 0; transition: opacity 0.4s 1.9s; }
+    :global(.js) .sky.in i { transform: none; }
+    :global(.js) .sky.in b { opacity: 1; }
+  }
+
+  @media (max-width: 700px) { .sky li:first-child em { display: none; } }
+
+  .source { max-width: 760px; margin: 1.5rem 0 4rem; font-size: 0.95rem; color: var(--muted); }
+</style>
