@@ -43,7 +43,7 @@ void main(){
   float trail=0.,sum=0.;
   for(int i=1;i<22;i++){
     float f=float(i)/21.;
-    float j=b2(q*vec2(3.,5.)-vec2(t*.3,f*1.4))-.47,a=pow(1.-f,1.5);
+    float j=b2(q*vec2(3.,5.)-vec2(t*.3,f*1.4))-.47,a=pow(max(0.,1.-f),1.5); // never below 0: graphics cards then draw nothing
     trail+=a*T(p-vec2(f*u*(.16+.5*haze),-f*u*.1)+vec2(j*.25,j*.75)*u*f*(.5+haze),2.+f*4.);sum+=a;
   }
   trail/=sum;
