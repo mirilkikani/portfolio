@@ -6,7 +6,7 @@ export const imageSize: Record<string, [number, number]> = {
   '/projects/flink-grocery-power-bi.webp': [1280, 741],
   '/projects/nrw-air-quality.webp': [1400, 860],
   '/projects/online-retail-analysis.webp': [1400, 630],
-  '/projects/plant-co-power-bi.webp': [1400, 775],
+  '/projects/plant-co-power-bi.webp': [1327, 736],
 };
 
 // Screenshots with a white background (matplotlib defaults). On the dark site they are shown
