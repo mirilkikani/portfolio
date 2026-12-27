@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AirHero from '../components/AirHero.astro';
-import CleaningChart from '../components/CleaningChart.astro';
+import HeroChart from '../components/HeroChart.astro';
 import Dive from '../components/Dive.astro';
 import MethodHex from '../components/MethodHex.astro';
 import WorkIndex from '../components/WorkIndex.astro';
@@ -29,11 +28,10 @@ const paths = [
 ---
 
 <BaseLayout title="Miril Kikani - Analytics, BI and LLM apps">
-  <AirHero slot="hero" />
+  <HeroChart />
   <Dive />
   <MethodHex />
   <WorkIndex />
-  <CleaningChart />
 
   <section class="block" data-reveal>
     <h2 class="eyebrow">Tools I use most</h2>
