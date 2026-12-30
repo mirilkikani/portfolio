@@ -170,7 +170,7 @@
       raf = visible ? requestAnimationFrame(frame) : 0;
       const g = goal();
       if (s === g) return;
-      s += (g - s) * (1 - Math.pow(0.9, dt));
+      s += (g - s) * (1 - Math.pow(0.84, dt));
       if (Math.abs(g - s) < 0.0008) s = g;
       draw();
     }
@@ -183,6 +183,54 @@
       const to = Math.min(N, level + 1);
       scrollTo({ top: top + (box.offsetHeight - H) * 0.94 * (to / N), behavior: 'smooth' });
     });
+    // Inside the story, one swipe or wheel gesture moves exactly one screen.
+    const at = (n) => scrollY + box.getBoundingClientRect().top + (box.offsetHeight - H) * 0.94 * (n / N);
+    let busy = false, locked = false, lastWheel = 0;
+    function glide(to) {
+      busy = true;
+      const from = scrollY, t0 = performance.now();
+      requestAnimationFrame(function move(t) {
+        const k = clamp((t - t0) / 900);
+        scrollTo({ top: from + (to - from) * smooth(k), behavior: 'instant' });
+        if (k < 1) requestAnimationFrame(move);
+        else busy = false;
+      });
+    }
+    // where this gesture should stop, or null for normal scrolling
+    function stop(delta) {
+      const y = scrollY, first = at(0), last = at(N), gap = at(1) - first;
+      if (delta > 0) {
+        if (y < first - 2) return y + delta >= first ? first : null;
+        if (y >= last - 2) return null;
+        return at(Math.min(N, Math.floor((y - first) / gap + 0.05) + 1));
+      }
+      if (y > last + 2) return y + delta <= last ? last : null;
+      if (y <= first + 2) return null;
+      return at(Math.max(0, Math.ceil((y - first) / gap - 0.05) - 1));
+    }
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || !e.deltaY || e.target.closest?.('dialog')) return;
+      // a trackpad keeps sending events after the swipe: they belong to the same gesture
+      const same = e.timeStamp - lastWheel < 200;
+      lastWheel = e.timeStamp;
+      if (busy || (same && locked)) return e.preventDefault();
+      locked = false;
+      const to = stop(e.deltaY * (e.deltaMode === 1 ? 40 : 1));
+      if (to === null) return;
+      e.preventDefault();
+      locked = true;
+      glide(to);
+    }, { passive: false });
+    let touchY = null;
+    stage.addEventListener('touchstart', (e) => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (touchY === null || busy) return;
+      const d = touchY - e.changedTouches[0].clientY;
+      touchY = null;
+      if (Math.abs(d) < 40) return;
+      const dir = Math.sign(d);
+      glide(stop(dir * H) ?? scrollY + dir * H);
+    });
     addEventListener('resize', size);
     size();
     document.fonts.load(FONT(200)).then(size);
@@ -190,10 +238,11 @@
 </script>
 
 <style>
-  .dive { position: relative; height: 900vh; width: 100vw; margin: clamp(4rem, 9vh, 5.5rem) calc(50% - 50vw) 0; }
+  .dive { position: relative; height: 600vh; width: 100vw; margin: clamp(4rem, 9vh, 5.5rem) calc(50% - 50vw) 0; }
   .dive-stage { --d-ink: #1b1b1b; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f1ebdd; color: var(--d-ink); }
   .dive-stage[data-level='1'], .dive-stage[data-level='3'] { --d-ink: #f1ebdd; }
   .dive-stage[data-level='2'], .dive-stage[data-level='4'] { --d-ink: #111111; }
+  .dive:not(.still) .dive-stage { touch-action: pinch-zoom; }
   .dive-space { position: absolute; inset: 0; width: 100%; height: 100%; }
   .dive-steps { list-style: none; margin: 0; padding: 0; }
   .dive-steps li { position: absolute; left: 1.25rem; right: 1.25rem; top: 64%; text-align: center; opacity: 0; visibility: hidden; translate: 0 1.5rem; transition: opacity 0.3s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.3s; }
