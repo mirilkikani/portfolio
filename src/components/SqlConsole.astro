@@ -191,7 +191,8 @@ const examples = [
   }
 
   box?.addEventListener('toggle', () => {
-    if (box.open) init().then(run).catch((e) => error(e.message));
+    // load the engine early; the result appears only after Run
+    if (box.open) init().catch((e) => error(e.message));
   });
   runBtn?.addEventListener('click', run);
   input?.addEventListener('keydown', (e) => {
@@ -204,7 +205,7 @@ const examples = [
     b.addEventListener('click', () => {
       if (input) input.value = b.dataset.sql ?? '';
       document.querySelectorAll('.sqlc-ex').forEach((x) => x.classList.toggle('active', x === b));
-      run();
+      if (out) out.textContent = ''; // old result belongs to the old query
     }),
   );
 </script>

@@ -170,7 +170,7 @@
       raf = visible ? requestAnimationFrame(frame) : 0;
       const g = goal();
       if (s === g) return;
-      s += (g - s) * (1 - Math.pow(0.84, dt));
+      s += (g - s) * (1 - Math.pow(0.9, dt));
       if (Math.abs(g - s) < 0.0008) s = g;
       draw();
     }
@@ -190,7 +190,7 @@
 </script>
 
 <style>
-  .dive { position: relative; height: 600vh; width: 100vw; margin: clamp(4rem, 9vh, 5.5rem) calc(50% - 50vw) 0; }
+  .dive { position: relative; height: 900vh; width: 100vw; margin: clamp(4rem, 9vh, 5.5rem) calc(50% - 50vw) 0; }
   .dive-stage { --d-ink: #1b1b1b; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f1ebdd; color: var(--d-ink); }
   .dive-stage[data-level='1'], .dive-stage[data-level='3'] { --d-ink: #f1ebdd; }
   .dive-stage[data-level='2'], .dive-stage[data-level='4'] { --d-ink: #111111; }
