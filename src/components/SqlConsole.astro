@@ -194,11 +194,13 @@ const examples = [
     // load the engine early; the result appears only after Run
     if (box.open) init().catch((e) => error(e.message));
   });
-  runBtn?.addEventListener('click', run);
+  // after Run, bring the answer into view so nobody has to look for it
+  const runAndShow = () => run().then(() => out?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  runBtn?.addEventListener('click', runAndShow);
   input?.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      run();
+      runAndShow();
     }
   });
   document.querySelectorAll<HTMLButtonElement>('.sqlc-ex').forEach((b) =>
