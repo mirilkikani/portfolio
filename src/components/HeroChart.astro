@@ -389,7 +389,8 @@ const lines = [0, 1, 2, 3, 4, 5];
   .pic {
     display: grid;
     align-content: space-between;
-    height: 7.5rem;
+    --pic-h: 7.5rem;
+    height: var(--pic-h);
     margin-bottom: 1.75rem;
   }
 
@@ -462,20 +463,64 @@ const lines = [0, 1, 2, 3, 4, 5];
     white-space: nowrap;
   }
 
-  /* motion: the lines fall in crooked, then straighten, then the people stand up */
+  /* the scanner of step 2: a line that moves down and fixes each row; seen only while it moves */
+  .step--clean .pic {
+    position: relative;
+  }
+
+  .step--clean .pic::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -0.6rem;
+    right: -0.6rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--text);
+    opacity: 0;
+  }
+
+  /* motion: 1. the lines fall in, 2. the scanner straightens them one by one,
+     3. the three dark people stand up, then, after a pause, the orange one */
   @media (prefers-reduced-motion: no-preference) {
     .wait .pic > * { opacity: 0; }
     .step--messy.play i { animation: fall 0.6s var(--ease-out) calc(var(--n) * 0.07s) backwards; }
-    .step--clean.play i { animation: tidy 0.8s var(--ease-out) calc(var(--d, 0.7s) + var(--n) * 0.09s) backwards; }
-    .play .people svg { animation: stand 0.6s var(--ease-out) calc(var(--d, 1.6s) + (3 - var(--n)) * 0.13s) backwards; }
+    .step--clean.play { --t: var(--d, 0.9s); }
+    .step--clean.play i {
+      transform-origin: left;
+      animation:
+        appear 0.4s linear var(--t) backwards,
+        straighten 0.45s var(--ease-out) calc(var(--t) + 0.7s + var(--n) * 0.3s) backwards;
+    }
+    .step--clean.play .pic::after { animation: scan 1.7s linear calc(var(--t) + 0.6s) backwards; }
+    .step--found.play .people svg { animation: stand 0.6s var(--ease-out) calc(var(--d, 3.3s) + (3 - var(--n)) * 0.18s) backwards; }
+    .step--found.play .people svg:first-child { animation: stand 0.8s var(--ease-out) calc(var(--d, 3.3s) + 1.3s) backwards; }
   }
+
+  /* the same mess as in step 1 */
+  .step--clean i:nth-child(1) { --mess: rotate(-4deg) scaleX(0.78); }
+  .step--clean i:nth-child(2) { --mess: translateX(30%) rotate(7deg) scaleX(0.46); }
+  .step--clean i:nth-child(3) { --mess: rotate(3deg) scaleX(0.88); }
+  .step--clean i:nth-child(4) { --mess: translateX(8%) rotate(-9deg) scaleX(0.34); }
+  .step--clean i:nth-child(5) { --mess: translateX(22%) rotate(-3deg) scaleX(0.7); }
+  .step--clean i:nth-child(6) { --mess: rotate(5deg) scaleX(0.52); }
 
   @keyframes fall {
     from { opacity: 0; transform: translateY(-3rem) rotate(20deg); }
   }
 
-  @keyframes tidy {
-    from { opacity: 0.35; background: var(--text); transform: translateX(12%) rotate(8deg) scaleX(0.5); }
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+
+  @keyframes straighten {
+    from { background: var(--text); transform: var(--mess); }
+  }
+
+  @keyframes scan {
+    0% { opacity: 1; transform: translateY(-0.6rem); }
+    92% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(var(--pic-h)); }
   }
 
   @keyframes stand {
@@ -589,7 +634,7 @@ const lines = [0, 1, 2, 3, 4, 5];
     }
 
     .pic {
-      height: 6rem;
+      --pic-h: 6rem;
     }
 
     .people svg:first-child {
