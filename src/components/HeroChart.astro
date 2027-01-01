@@ -402,12 +402,22 @@ const lines = [0, 1, 2, 3, 4, 5];
     background: var(--text);
   }
 
-  .step--messy i:nth-child(1) { width: 78%; rotate: -4deg; }
-  .step--messy i:nth-child(2) { width: 46%; margin-left: 30%; rotate: 7deg; opacity: 0.35; }
-  .step--messy i:nth-child(3) { width: 88%; rotate: 3deg; }
-  .step--messy i:nth-child(4) { width: 34%; margin-left: 8%; rotate: -9deg; opacity: 0.35; }
-  .step--messy i:nth-child(5) { width: 70%; margin-left: 22%; rotate: -3deg; }
-  .step--messy i:nth-child(6) { width: 52%; rotate: 5deg; opacity: 0.35; }
+  .step--messy {
+    overflow: clip; /* the lines come from above the card */
+  }
+
+  /* a pile at the bottom */
+  .step--messy .pic {
+    align-content: end;
+    gap: 0.3rem;
+  }
+
+  .step--messy i:nth-child(1) { width: 44%; margin-left: 30%; rotate: -13deg; opacity: 0.35; }
+  .step--messy i:nth-child(2) { width: 62%; margin-left: 12%; rotate: 9deg; }
+  .step--messy i:nth-child(3) { width: 50%; margin-left: 42%; rotate: -8deg; opacity: 0.35; }
+  .step--messy i:nth-child(4) { width: 80%; margin-left: 4%; rotate: 5deg; }
+  .step--messy i:nth-child(5) { width: 58%; margin-left: 36%; rotate: -4deg; opacity: 0.35; }
+  .step--messy i:nth-child(6) { width: 92%; margin-left: 2%; rotate: 1deg; }
   .step--clean i { background: var(--accent); }
 
   .people {
@@ -480,12 +490,12 @@ const lines = [0, 1, 2, 3, 4, 5];
     opacity: 0;
   }
 
-  /* motion: 1. the lines fall in, 2. the scanner straightens them one by one,
+  /* motion: 1. the lines drop onto a pile, 2. the scanner straightens them one by one,
      3. the three dark people stand up, then, after a pause, the orange one */
   @media (prefers-reduced-motion: no-preference) {
     .wait .pic > * { opacity: 0; }
-    .step--messy.play i { animation: fall 0.6s var(--ease-out) calc(var(--n) * 0.07s) backwards; }
-    .step--clean.play { --t: var(--d, 0.9s); }
+    .step--messy.play i { animation: fall 0.95s linear calc((5 - var(--n)) * 0.2s) backwards; }
+    .step--clean.play { --t: var(--d, 1.9s); }
     .step--clean.play i {
       transform-origin: left;
       animation:
@@ -493,11 +503,11 @@ const lines = [0, 1, 2, 3, 4, 5];
         straighten 0.45s var(--ease-out) calc(var(--t) + 0.7s + var(--n) * 0.3s) backwards;
     }
     .step--clean.play .pic::after { animation: scan 1.7s linear calc(var(--t) + 0.6s) backwards; }
-    .step--found.play .people svg { animation: stand 0.6s var(--ease-out) calc(var(--d, 3.3s) + (3 - var(--n)) * 0.18s) backwards; }
-    .step--found.play .people svg:first-child { animation: stand 0.8s var(--ease-out) calc(var(--d, 3.3s) + 1.3s) backwards; }
+    .step--found.play .people svg { animation: stand 0.6s var(--ease-out) calc(var(--d, 4.3s) + (3 - var(--n)) * 0.18s) backwards; }
+    .step--found.play .people svg:first-child { animation: stand 0.8s var(--ease-out) calc(var(--d, 4.3s) + 1.3s) backwards; }
   }
 
-  /* the same mess as in step 1 */
+  /* the mess before the scanner */
   .step--clean i:nth-child(1) { --mess: rotate(-4deg) scaleX(0.78); }
   .step--clean i:nth-child(2) { --mess: translateX(30%) rotate(7deg) scaleX(0.46); }
   .step--clean i:nth-child(3) { --mess: rotate(3deg) scaleX(0.88); }
@@ -505,8 +515,14 @@ const lines = [0, 1, 2, 3, 4, 5];
   .step--clean i:nth-child(5) { --mess: translateX(22%) rotate(-3deg) scaleX(0.7); }
   .step--clean i:nth-child(6) { --mess: rotate(5deg) scaleX(0.52); }
 
+  /* gravity: faster and faster, hit the pile, two small bounces */
   @keyframes fall {
-    from { opacity: 0; transform: translateY(-3rem) rotate(20deg); }
+    0% { transform: translateY(-15rem) rotate(28deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55); }
+    58% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+    72% { transform: translateY(-1.1rem) rotate(-5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+    85% { transform: none; animation-timing-function: ease-out; }
+    92% { transform: translateY(-0.25rem); animation-timing-function: ease-in; }
+    100% { transform: none; }
   }
 
   @keyframes appear {
