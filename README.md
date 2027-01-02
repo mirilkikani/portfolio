@@ -37,7 +37,7 @@ Each project page has the question, the data, the pipeline, trade-offs, results 
 - A broken edit in the theme script stopped one build. Vercel kept the previous version online, so visitors never saw it; I now check the dev server for errors before every push.
 - An editor saved an old open copy of a file over a newer version. Lesson: close changed files without saving before pulling in new changes.
 - The live radar data stood still for a few days in December 2026, because the news API returned no new data to GitHub's servers. The card always shows the date of its data.
-- The radar card showed the newest day, which was sometimes still incomplete: 21 December 2026 went from 22 to 157 headlines one run later. It now shows the last full day, and the radar's daily job starts a new build of this site.
+- The radar card showed the newest day, which was sometimes still incomplete: 21 December 2026 went from 22 to 157 headlines one run later. It now shows the day before, and says that the numbers can still change, and the radar's daily job starts a new build of this site.
 
 ## Project structure
 
